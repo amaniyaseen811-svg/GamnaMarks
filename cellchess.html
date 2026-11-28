@@ -206,7 +206,7 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
 <!-- GAME -->
 <section id="game" class="screen">
   <div class="top"><h3 id="lvTitle">المستوى</h3><button class="ghost" onclick="confirmExit()">خروج</button></div>
-  <div class="hud"><span>النقاط: <b id="score">0</b></span><span>الجملة: <b id="clueNo">0</b>/<b id="clueTot">0</b></span><span id="timerBox">⏱ <b id="timer">40</b></span><span>خرج منك: <b id="lost">0</b></span></div>
+  <div class="hud"><span>النقاط: <b id="score">0</b></span><span>الجملة: <b id="clueNo">0</b>/<b id="clueTot">0</b></span><span id="timerBox">⏱ <b id="timer">40</b></span><span>خرج منك: <b id="lost">0</b></span><span>⏳ <b id="gtime">30:00</b></span></div>
   <div id="pbar"></div><div id="liveBoard"></div><div id="ccHud" class="hud cconly"></div>
   <div class="prog"><i id="progBar"></i></div>
   <div class="clue"><div class="meta" id="turnInfo">دورك</div><div class="q" id="clueText">…</div></div>
@@ -655,7 +655,7 @@ function showFix(c,cb){
 }
 function endGame(kind){
  S.over=true;S.endKind=kind;stopTimer();updHud();document.getElementById('progBar').style.width='100%';
- const t={win:'🏆 كش مات! أسقطتِ ملك المنافس.',lose:'💔 سقط ملكك… لم تُحمَ المادة الوراثية!',draw:'🤝 تعادل: لا حركات متاحة.',done:'🎉 انتهت جمل المستوى!'}[kind];
+ const t={win:'🏆 كش مات! أسقطتِ ملك المنافس.',lose:'💔 سقط ملكك… لم تُحمَ المادة الوراثية!',draw:'🤝 تعادل: لا حركات متاحة.',done:'🎉 انتهت جمل المستوى!',time:'⏰ انتهت الثلاثون دقيقة! هذه نتيجتك.'}[kind];
  try{const k='cellchess_best_'+S.lv;const old=+localStorage.getItem(k)||0;if(S.score>old)localStorage.setItem(k,S.score)}catch(e){}
  openModal(`<h2>${t}</h2><p>نقاطك: <b>${S.score}</b> — خرج منك: <b>${S.lost}</b></p><button class="big" style="margin-top:12px" onclick="closeModal();showCup()">🏆 استلمي الكأس ←</button>`);
 }
@@ -980,6 +980,15 @@ function drawPbar(){
  el.style.display='flex';
  el.innerHTML=S.players.map((p,i)=>`<span class="${i===S.turn?'on':''}">${esc(p.n)}: ${p.s}</span>`).join('');
 }
+/* --- الوقت العام للعبة: 30 دقيقة --- */
+const GAME_SEC=30*60;let GT={left:GAME_SEC,t:null};
+function gtShow(){const m=Math.floor(GT.left/60),s=GT.left%60,el=document.getElementById('gtime');if(el){el.textContent=m+':'+(s<10?'0':'')+s;el.style.color=GT.left<=60?'var(--bad)':''}}
+function gtStop(){if(GT.t){clearInterval(GT.t);GT.t=null}}
+function gtStart(){gtStop();GT.left=GAME_SEC;gtShow();GT.t=setInterval(function(){if(!S||S.over){gtStop();return}
+ if(!document.getElementById('game').classList.contains('on'))return;
+ GT.left--;gtShow();if(GT.left===60)setMsg('⏳ بقيت دقيقة واحدة!','bad');
+ if(GT.left<=0){gtStop();closeModal();stopTimer();S.busy=true;endGame('time')}},1000)}
+const _newGameGT=newGame;newGame=function(lv){_newGameGT(lv);gtStart()};
 /* --- تقرير اللعب الأونلاين كل ثانية --- */
 setInterval(function(){
  try{if(!window.GMLive||!GMLive.active()||!S||!S.clues)return;
@@ -988,7 +997,7 @@ setInterval(function(){
 
 /* --- نهاية الجولة: الكأس --- */
 function showCup(){
- const t={win:'🏆 كش مات! أسقطتِ ملك المنافس',lose:'سقط الملك… لكن معلوماتك ربحت',draw:'🤝 تعادل',done:'🎉 أنهيتِ جمل المستوى'}[S.endKind]||'🎉 أحسنتِ';
+ const t={win:'🏆 كش مات! أسقطتِ ملك المنافس',lose:'سقط الملك… لكن معلوماتك ربحت',draw:'🤝 تعادل',done:'🎉 أنهيتِ جمل المستوى',time:'⏰ انتهت الثلاثون دقيقة'}[S.endKind]||'🎉 أحسنتِ';
  document.getElementById('cupTitle').textContent=t;
  let material=0;B.forEach(p=>{if(p&&p.c==='w'&&p.t!=='K')material++});
  document.getElementById('cupText').innerHTML=`<p>${S.exam?'📝 امتحان الصف — '+esc(MODE.name)+'<br>':''}المستوى ${S.lv} · النقاط: <b>${S.score}</b><br>جمل صحيحة: <b>${S.ok}</b> من ${S.clues.length} · قطعك الباقية: <b>${material}</b> من 15</p>`;
