@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>شطرنج الانقسام – لعبة انقسام الخلية</title>
+<script src="gm-controls.js"></script>
 <style>
 :root{
   --bg:#0f1b2d; --panel:#16263f; --panel2:#1d3252; --ink:#f3f6fb; --muted:#a9b8d0;
@@ -23,7 +24,7 @@ h3{font-size:1.05rem;margin:6px 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font-family:inherit;font-size:1rem;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;color:#10203a;background:var(--accent);font-weight:700}
 button.sec{background:var(--panel2);color:var(--ink)}
-button.ghost{background:transparent;color:var(--muted);border:1px solid #3a5278}
+button.ghost{background:#1d3252;color:var(--accent);border:2px solid var(--accent);font-weight:800}
 button:disabled{opacity:.45;cursor:default}
 .big{width:100%;font-size:1.1rem;padding:15px}
 .menu button{display:block;width:100%;margin-bottom:10px;text-align:right;font-size:1.08rem}

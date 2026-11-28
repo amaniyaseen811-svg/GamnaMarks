@@ -19,6 +19,7 @@
     'babgino':        { ws: [['ورقة عمل المرحلة الأولى', "startWsQuiz('easy');worksheetEasyScreen.classList.remove('hidden')"],
                              ['ورقة عمل المرحلة الثانية', "startGenWorksheet(2);document.getElementById('genWsScreen').classList.remove('hidden')"],
                              ['ورقة عمل المرحلة الثالثة', "startGenWorksheet(3);document.getElementById('genWsScreen').classList.remove('hidden')"]] },
+    'cellchess':      { pre: "if(typeof introEnd==='function')introEnd()", ws: [['أوراق العمل الأربع', "startQuiz(0,true)"]] },
     'castle':         { ws: [['ورقة العمل', "go('pgWin');buildWin();var q=document.getElementById('quizSection'),n=q&&q.previousElementSibling;while(n){n.style.display='none';n=n.previousElementSibling;}window.scrollTo(0,0)"]] },
     'cosette-grammar':{ ws: [['أوراق العمل', "document.getElementById('toWs1').click()"]] },
     'ifclauses':      { ws: [['أوراق التمرين', "screenWorksheets()"]] },
