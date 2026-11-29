@@ -1,7 +1,10 @@
 /* GamnaMarks — مسابقة النقاط الشهرية
    تصميم وإعداد د. أماني ياسين داود
    - النقاط بتنحسب تلقائياً من تقرير كل لعبة (gm-report.js) — ما في داعي تعديل الألعاب
-   - كل شهر في فائزة وحدة للتطبيق كله، والنقاط الشهرية بتبلش من صفر أول كل شهر
+   - كل شهر في فائزة وحدة للتطبيق كله
+   - رصيدين: «الرصيد الدائم» (كل النقاط من أول يوم، ما بيتصفّر أبداً، وعليه الرتبة)
+     و«رصيد مسابقة الشهر» اللي بيبلش أول كل شهر بهدية: 20% من نقاط الشهر الماضي (30% للأولى والثانية والثالثة)
+   - لوحة الشرف: بطلة كل شهر بيضل اسمها محفوظ مع شارة «بطلة شهر ...»
    - الجوائز: 100 شهادة تقدير (للكل) · 300 هدية · 500 علامة إضافية (لطالبات العمرية بس)
    - الزائرة بتاخذ لقب جاهز (ما في كتابة أسماء)، وطالبات العمرية بيظهروا باسمهن الأول
    سطر الإضافة بأي صفحة:  <script src="gm-points.js" defer></script>
@@ -26,8 +29,19 @@
     ws1: 10, ws2: 20, wsExtra: 15,  /* أوراق العمل (حسب العلامة) */
     sessionMax: 100,       /* أعلى نقاط بالجلسة الوحدة */
     gameDayMax: 100,       /* أعلى نقاط من نفس اللعبة باليوم */
-    invite: 10             /* لكل مشتركة جديدة دخلت التطبيق من رابطك (بكود القناة) */
+    invite: 10,            /* لكل مشتركة جديدة دخلت التطبيق من رابطك (بكود القناة) */
+    carry: 0.2,            /* هدية أول الشهر: 20% من نقاط الشهر الماضي */
+    carryTop: 0.3,         /* وللأولى والثانية والثالثة: 30% */
+    firstMonth: '202611'   /* أول شهر للمسابقة (للوحة الشرف) */
   };
+  /* الرتب حسب الرصيد الدائم — الرتبة ما بتنزل أبداً */
+  var RANKS = [
+    { pts: 0, icon: '🌱', label: 'مبتدئة' },
+    { pts: 200, icon: '🥉', label: 'برونزية' },
+    { pts: 600, icon: '🥈', label: 'فضية' },
+    { pts: 1500, icon: '🥇', label: 'ذهبية' },
+    { pts: 3000, icon: '💎', label: 'ماسية' }
+  ];
   var TIERS = [
     { pts: 100, key: 'cert', icon: '📜', label: 'شهادة تقدير', who: 'all' },
     { pts: 300, key: 'gift', icon: '🎁', label: 'هدية', who: 'student' },
@@ -202,21 +216,37 @@
     getDoc(p.pid).then(function (doc) {
       if (doc.banned) { ls(LS_BAN, p.pid); renderAll(); return; }
       var srv = []; try { srv = JSON.parse(doc.log || '[]'); } catch (e) {}
-      return loadInvites(p.pid).then(function (inv) { return { doc: doc, srv: srv, inv: inv }; });
+      return Promise.all([loadInvites(p.pid), topOf(prevMonthKey(), 3).catch(function () { return null; })])
+        .then(function (r) { return { doc: doc, srv: srv, inv: r[0], top3: r[1] }; });
     }).then(function (x) {
       if (!x) return;
-      var doc = x.doc, p = profile();
+      var doc = x.doc, p = profile(), mk = monthKey(), pk = prevMonthKey();
       var log = mergeLogs(mergeLogs(x.srv, x.inv), lsJ(logKey(p.pid), []));
       ls(logKey(p.pid), JSON.stringify(log));
+      /* months = النقاط المكتسبة فعلاً (الرصيد الدائم) — الهدية ما بتنحسب فيه */
       var months = {}; try { months = JSON.parse(doc.months || '{}'); } catch (e) {}
+      var lm = lifeMonthsLocal();
+      Object.keys(lm).forEach(function (k) { months[k] = Math.max(months[k] || 0, lm[k]); });
       var mt = monthTotals(log);
       Object.keys(mt).forEach(function (k) { months[k] = Math.max(months[k] || 0, mt[k]); });
       var total = 0; Object.keys(months).forEach(function (k) { total += months[k]; });
+      ls(lifeKey(p.pid), JSON.stringify(months));
+      /* هدية أول الشهر */
+      var carries = {}; try { carries = JSON.parse(doc.carries || '{}'); } catch (e) {}
+      var lc = lsJ(carryKey(p.pid), {});
+      Object.keys(lc).forEach(function (k) { carries[k] = Math.max(+carries[k] || 0, +lc[k] || 0); });
+      /* الأولى والثانية والثالثة بالشهر الماضي ⬅️ 30% (وبتضل محفوظة إلها طول الشهر) */
+      var top = !!carries['t' + mk] || (x.top3 || []).some(function (t) { return t.pid === p.pid; });
+      if (top) carries['t' + mk] = 1;
+      var gift = Math.floor((months[pk] || 0) * (top ? RULES.carryTop : RULES.carry));
+      carries[mk] = Math.max(carries[mk] || 0, gift);
+      ls(carryKey(p.pid), JSON.stringify(carries));
       var out = { display: displayOf(p), type: p.type, klass: p.klass || '', verified: verifiedOf(p),
-        log: JSON.stringify(log), months: JSON.stringify(months), total: total, updated: new Date().toISOString() };
-      Object.keys(months).forEach(function (k) { if (k >= prevMonthKey()) out['m' + k] = months[k]; });
+        log: JSON.stringify(log), months: JSON.stringify(months), carries: JSON.stringify(carries), total: total, updated: new Date().toISOString() };
+      Object.keys(months).forEach(function (k) { if (k >= pk) out['m' + k] = months[k] + (carries[k] || 0); });
+      if (carries[mk]) out['m' + mk] = (months[mk] || 0) + carries[mk];
       return patchDoc(p.pid, out);
-    }).then(function () { syncing = false; renderAll(); }, function () { syncing = false; });
+    }).then(function () { syncing = false; renderAll(); welcomeMonth(); }, function () { syncing = false; });
   }
 
   /* ---------- ربط اللاعبة بالتقرير ---------- */
@@ -286,7 +316,7 @@
         toast('✋ وصلتي ' + RULES.gameDayMax + ' نقطة من هاي اللعبة اليوم — العبي لعبة ثانية أو ارجعي بكرا لتزيدي نقاطك');
       }
     }
-    if (after > before) creditInviter(p);
+    if (after > before) { creditInviter(p); checkRankUp(); }
     renderAll(); if (important) scheduleSync(1500);
   }
   var capWarned = {};
@@ -332,10 +362,70 @@
   }
   function invitedCount(kind) { kind = kind || 'ref'; return lsJ(logKey(profile().pid), []).filter(function (e) { return e.p === kind; }).length; }
 
+  /* رصيد مسابقة الشهر = نقاط الشهر + هدية أول الشهر */
   function monthPoints(mk) {
-    var p = profile();
-    return monthTotals(lsJ(logKey(p.pid), []))[mk || monthKey()] || 0;
+    mk = mk || monthKey();
+    return earnedMonth(mk) + carryOf(mk);
   }
+  function earnedMonth(mk) { return monthTotals(lsJ(logKey(profile().pid), []))[mk || monthKey()] || 0; }
+
+  /* ---------- الرصيد الدائم والهدية والرتبة ---------- */
+  function lifeKey(pid) { return 'gm_pts_life_' + pid; }
+  function carryKey(pid) { return 'gm_pts_carry_' + pid; }
+  function lifeMonthsLocal() {
+    var p = profile(), m = lsJ(lifeKey(p.pid), {}), mt = monthTotals(lsJ(logKey(p.pid), []));
+    var o = {}; Object.keys(m).forEach(function (k) { if (/^\d{6}$/.test(k)) o[k] = +m[k] || 0; });
+    Object.keys(mt).forEach(function (k) { o[k] = Math.max(o[k] || 0, mt[k]); });
+    return o;
+  }
+  function lifetime() { var m = lifeMonthsLocal(), t = 0; Object.keys(m).forEach(function (k) { t += m[k]; }); return t; }
+  function carryOf(mk) {
+    mk = mk || monthKey();
+    var c = lsJ(carryKey(profile().pid), {});
+    if (c[mk] != null) return +c[mk] || 0;
+    /* قبل أول مزامنة بالشهر الجديد: بنحسب الهدية من الجهاز (20%) */
+    if (mk !== monthKey()) return 0;
+    return Math.floor((lifeMonthsLocal()[prevMonthKey()] || 0) * (c['t' + mk] ? RULES.carryTop : RULES.carry));
+  }
+  function rankOf(pts) {
+    var r = RANKS[0], next = null;
+    RANKS.forEach(function (x, i) { if (pts >= x.pts) { r = x; next = RANKS[i + 1] || null; } });
+    return { r: r, next: next };
+  }
+  /* رسالة لطيفة مرة وحدة أول كل شهر */
+  function welcomeMonth() {
+    var p = profile(), mk = monthKey(), g = carryOf(mk), k = 'gm_pts_welcome_' + mk;
+    if (!g || ls(k) === p.pid || ls(LS_BAN) === p.pid) return;
+    ls(k, p.pid);
+    var top = lsJ(carryKey(p.pid), {})['t' + mk];
+    toast('💛 نقاطك محفوظة في رصيدك الدائم (' + lifetime() + ' نقطة)، وبدأتِ شهر ' + MONTHS[+mk.slice(4) - 1] + ' بـ ' + g + ' نقطة هدية' + (top ? ' 👑' : '') + ' 🎁');
+  }
+  /* رتبة جديدة ⬅️ تهنئة (بتنحفظ عشان ما تتكرر) */
+  function checkRankUp() {
+    var p = profile(), r = rankOf(lifetime()).r, k = 'gm_pts_rank_' + p.pid, old = +ls(k) || 0;
+    if (r.pts > old) { ls(k, String(r.pts)); if (old || r.pts > 0) setTimeout(function () { toast(r.icon + ' مبروك! صرتِ بالرتبة ' + r.label + ' — ورتبتك ما بتنزل أبداً'); }, 5200); }
+  }
+
+  /* ---------- لوحة الشرف: بطلة كل شهر من أول المسابقة ---------- */
+  var hall = null;
+  function pastMonths() {
+    var out = [], d = new Date(); d.setDate(1);
+    for (var i = 0; i < 36; i++) { d.setMonth(d.getMonth() - 1); var k = monthKey(d); if (k < RULES.firstMonth) break; out.push(k); }
+    return out;
+  }
+  function loadHall() {
+    if (hall) return Promise.resolve(hall);
+    try { var sc = JSON.parse(sessionStorage.getItem('gm_pts_hall') || 'null'); if (sc && sc.mk === monthKey()) { hall = sc.list; return Promise.resolve(hall); } } catch (e) {}
+    if (!window.fetch) return Promise.resolve([]);
+    return Promise.all(pastMonths().map(function (mk) {
+      return topOf(mk, 10).then(function (rows) { var w = rows.filter(function (x) { return x.verified; })[0]; return w ? { mk: mk, pid: w.pid, display: w.display, klass: w.klass, type: w.type, pts: w.pts } : null; }, function () { return null; });
+    })).then(function (r) {
+      hall = r.filter(Boolean);
+      try { sessionStorage.setItem('gm_pts_hall', JSON.stringify({ mk: monthKey(), list: hall })); } catch (e) {}
+      return hall;
+    });
+  }
+  function myTitles(pid) { return (hall || []).filter(function (h) { return h.pid === pid; }); }
   function tierOk(t, p) { return t.who === 'all' || p.type === 'student'; }
 
   /* ---------- الدخول بحساب Google (اختياري) ---------- */
@@ -453,7 +543,15 @@
     var h = '<h3>🏆 مسابقة نقاط GamnaMarks</h3><div class="gmpSub">العبي، حلّي أوراق العمل، واجمعي نقاط — فائزة جديدة كل شهر!</div>';
     h += winner ? '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(prevMonthKey())) + '<br><b>' + badgeTxt(winner, winner.display) + '</b> — ' + winner.pts + ' نقطة</div>'
                 : '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(mk)) + ' بتنعلن أول الشهر الجاي — إنتِ ممكن تكوني هي!</div>';
-    h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'نقاطك هالشهر<br><span style="font-size:13px;opacity:.8">' + badgeTxt(p, displayOf(p)) + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
+    h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'رصيد مسابقة الشهر<br><span style="font-size:13px;opacity:.8">' + badgeTxt(p, displayOf(p)) + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
+    if (!banned) {
+      var gift = carryOf(mk), life = lifetime(), rk = rankOf(life), titles = myTitles(p.pid);
+      if (gift) h += '<div style="font-size:13px;margin:-4px 0 8px">🎁 منها ' + gift + ' نقطة هدية من الشهر الماضي</div>';
+      h += '<div class="gmpMe" style="background:rgba(252,211,77,.12)"><div>🔒 رصيدك الدائم<br><span style="font-size:13px;opacity:.85">ما بيتصفّر أبداً · رتبتك: ' + rk.r.icon + ' ' + rk.r.label + '</span></div><b style="color:#fcd34d">' + life + '</b></div>';
+      if (rk.next) h += '<div style="font-size:13px">باقيلك ' + (rk.next.pts - life) + ' نقطة للرتبة ' + rk.next.icon + ' ' + rk.next.label + '</div><div class="gmpBar"><i style="width:' + Math.min(100, Math.round((life - rk.r.pts) / (rk.next.pts - rk.r.pts) * 100)) + '%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></i></div>';
+      if (titles.length) h += '<div style="margin-top:8px">' + titles.map(function (t) { return '<span class="gmpTag" style="font-size:13px;background:rgba(252,211,77,.25);display:inline-block;margin:2px">👑 بطلة شهر ' + esc(monthName(t.mk)) + '</span>'; }).join('') + '</div>';
+      h += '<div style="height:8px"></div>';
+    }
     if (nextT && !banned) h += '<div style="font-size:13px">باقيلك ' + (nextT.pts - mine) + ' نقطة لـ ' + nextT.icon + ' ' + nextT.label + '</div><div class="gmpBar"><i style="width:' + Math.min(100, Math.round(mine / nextT.pts * 100)) + '%"></i></div>';
     h += '<div class="gmpTiers">' + TIERS.map(function (t) {
       var ok = tierOk(t, p), got = ok && mine >= t.pts && !banned;
@@ -466,15 +564,24 @@
     h += '<div style="margin-top:10px;font-weight:800">🔥 الأعلى هالشهر</div>';
     if (!list.length) h += '<div class="gmpNote">لسا ما حدا جمع نقاط هالشهر — كوني الأولى! 🚀</div>';
     list.forEach(function (x, i) {
-      h += '<div class="gmpRow' + (x.pid === p.pid ? ' me' : '') + '"><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="n">' + badgeTxt(x, x.display) + '</span><span class="p">' + x.pts + '</span></div>';
+      var crowns = myTitles(x.pid).length ? ' <span title="بطلة شهر سابق">👑' + (myTitles(x.pid).length > 1 ? '×' + myTitles(x.pid).length : '') + '</span>' : '';
+      h += '<div class="gmpRow' + (x.pid === p.pid ? ' me' : '') + '"><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="n">' + badgeTxt(x, x.display) + crowns + '</span><span class="p">' + x.pts + '</span></div>';
     });
+    if (hall && hall.length) {
+      h += '<div style="margin-top:12px;font-weight:800">🏛 لوحة الشرف — بطلات جيمنا ماركس</div>';
+      hall.forEach(function (w) {
+        h += '<div class="gmpRow" style="background:rgba(252,211,77,.1)"><span class="r">👑</span><span class="n">' + esc(monthName(w.mk)) + ': ' + badgeTxt(w, w.display) + '</span><span class="p">' + w.pts + '</span></div>';
+      });
+    }
     h += '<div class="gmpHow"><b>⭐ كيف تجمعي نقاط؟</b><br>' +
       '🏆 إنهاء اللعبة والكأس: ' + RULES.trophy + ' نقطة<br>' +
       '📝 ورقة العمل 1: حتى ' + RULES.ws1 + ' · ورقة العمل 2: حتى ' + RULES.ws2 + '<br>' +
       '➕ ورقة عمل إضافية: حتى ' + RULES.wsExtra + ' (اختيارية، لزيادة نقاطك)<br>' +
       '✅ كل إجابة صحيحة: ' + RULES.perCorrect + ' · ⏱ كل دقيقتين لعب: ' + RULES.perTwoMin + '<br>' +
       '📤 كل مشتركة جديدة تدخل التطبيق من رابطك وتلعب: ' + RULES.invite + ' · 📺 وإذا اشتركت بالقناة: ' + RULES.invite + ' كمان<br>' +
-      '<span style="font-size:12px;opacity:.75">أعلى نقاط من نفس اللعبة باليوم: ' + RULES.gameDayMax + ' · النقاط الشهرية بتبلش من جديد أول كل شهر</span></div>';
+      '<span style="font-size:12px;opacity:.75">أعلى نقاط من نفس اللعبة باليوم: ' + RULES.gameDayMax + '</span><br>' +
+      '🔒 <b>رصيدك الدائم</b> بيجمع كل نقاطك من أول يوم وما بيتصفّر أبداً، وعليه بتطلع رتبتك (🥉 ' + RANKS[1].pts + ' · 🥈 ' + RANKS[2].pts + ' · 🥇 ' + RANKS[3].pts + ' · 💎 ' + RANKS[4].pts + ')<br>' +
+      '🎁 أول كل شهر بتبلّش المسابقة من جديد، وبتاخدي هدية ' + Math.round(RULES.carry * 100) + '% من نقاط الشهر الماضي (والأولى والثانية والثالثة ' + Math.round(RULES.carryTop * 100) + '%)</div>';
     h += '<div class="gmpBtns">' +
       '<button class="gmpBtn' + (p.chosen ? '' : ' main') + '" data-gmp="choose">' + (p.chosen ? '🔄 طريقة المشاركة' : '🎯 اختاري طريقة مشاركتك') + '</button>' +
       (p.type !== 'student' ? '<button class="gmpBtn" data-gmp="nick">🎭 غيّري لقبك</button>' : '') +
@@ -504,7 +611,7 @@
     css(); el.classList.add('gmp');
     if (boards.indexOf(el) < 0) boards.push(el);
     el.innerHTML = boardHTML(cache); bind(el);
-    loadBoards().then(function () { el.innerHTML = boardHTML(cache); bind(el); });
+    Promise.all([loadBoards(), loadHall().catch(function () { return []; })]).then(function () { el.innerHTML = boardHTML(cache); bind(el); });
   }
   function renderAll() {
     boards.forEach(function (el) { if (document.body.contains(el)) { el.innerHTML = boardHTML(cache); bind(el); } });
@@ -759,6 +866,7 @@
   window.GMPoints = {
     promo: promo,
     award: award, onPlayer: onPlayer, share: shareApp, inviteLink: inviteLink, profile: profile, monthPoints: monthPoints,
+    lifetime: lifetime, carry: carryOf, rank: function () { return rankOf(lifetime()); }, hall: loadHall, RANKS: RANKS,
     mount: mountBoard, open: openBoardModal, choose: chooser, badge: addBadge, sync: sync, google: googleSignIn,
     boards: loadBoards,
     _calc: calc, _totals: monthTotals, _code: claimCode, RULES: RULES, TIERS: TIERS
