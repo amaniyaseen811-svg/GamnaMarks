@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>وصيّة الخليلي | GamnaMarks</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Tahoma,Arial,sans-serif}
+#unity-canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;background:#05060c}
+#gm-cover,#kv{position:fixed;inset:0;overflow:hidden;background:#05060c}
+#gm-cover{z-index:50;transition:opacity .8s}
+#gm-cover.hide{opacity:0;pointer-events:none}
+#gm-cover video,#kv video{position:absolute;inset:0;width:100%;height:100%}
+.vbg{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.15)}
+.vfg{object-fit:contain}
+#gm-ui{position:absolute;left:0;right:0;bottom:0;padding:18px 16px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(5,6,12,.92) 45%)}
+#gm-title{font-size:clamp(28px,5vw,46px);font-weight:900;color:#e8c26a;text-shadow:0 2px 14px #000}
+#gm-sub{font-size:clamp(14px,2.4vw,18px);color:#dfe6f2;margin-top:-6px;text-align:center}
+.gm-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gm-btn{font:bold clamp(17px,2.6vw,22px) Tahoma,Arial,sans-serif;color:#fff;border:0;border-radius:14px;padding:13px 26px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#gm-play,#kv-go{background:linear-gradient(135deg,#7a1f2b,#3d0d16);border:2px solid #e8c26a;font-size:clamp(20px,3.2vw,26px);padding:15px 40px;animation:gm-pulse 1.8s infinite}
+.gm-soft{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35)}
+#gm-home{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;z-index:3;background:rgba(0,0,0,.45);border:2px solid rgba(232,194,106,.7);color:#e8c26a;font-size:20px;border-radius:12px;padding:8px 14px;text-decoration:none}
+@keyframes gm-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#gm-load{display:none;width:min(420px,86vw);text-align:center;color:#fff}
+#gm-bar{height:14px;border-radius:8px;background:rgba(255,255,255,.16);overflow:hidden;direction:ltr}
+#gm-fill{height:100%;width:0;background:linear-gradient(90deg,#e8c26a,#7a1f2b);transition:width .3s}
+#gm-msg{font-size:15px;margin-bottom:8px;line-height:1.7}
+#gm-pct{font-size:20px;font-weight:bold;margin-top:6px}
+/* شاشة فيديو المستوى */
+#kv{display:none;z-index:60}
+#kv.on{display:block}
+#kv-top{position:absolute;top:max(10px,env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:3;color:#e8c26a;font-size:clamp(18px,3vw,26px);font-weight:900;text-shadow:0 2px 10px #000}
+#kv-bottom{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#kv-go{display:none}
+#kv-skip{display:none}
+#gm-rotate{display:none;position:fixed;inset:0;z-index:40;background:#05060c;color:#e8c26a;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.8;padding:30px}
+#gm-rotate b{font-size:70px;animation:gm-turn 2s infinite}
+@keyframes gm-turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (pointer:coarse) and (orientation:portrait){body.playing:not(.vid) #gm-rotate{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+
+<div id="gm-rotate"><b>📱</b><div>لفّ الجوال بالعرض<br>عشان تلعب</div></div>
+
+<div id="gm-cover">
+  <video id="cv-bg" class="vbg" muted loop playsinline webkit-playsinline autoplay preload="auto"></video>
+  <video id="cv-fg" class="vfg" muted loop playsinline webkit-playsinline autoplay preload="auto"></video>
+  <a id="gm-home" href="../index.html" title="الألعاب">🏠</a>
+  <div id="gm-ui">
+    <div id="gm-title">وصيّة الخليلي</div>
+    <div id="gm-sub">لغز البيت المسكون • حقوق الملكية الفكرية • لطلبة الجامعة</div>
+    <div class="gm-row" id="gm-btns">
+      <button class="gm-btn" id="gm-play">▶ ادخل البيت</button>
+      <button class="gm-btn gm-soft" id="gm-intro">🎬 الفيديو التعريفي</button>
+    </div>
+    <div id="gm-load">
+      <div id="gm-msg">جاري تحميل اللعبة...<br>أول مرة بتاخد شوية وقت، استنّى وما تسكّر الصفحة</div>
+      <div id="gm-bar"><div id="gm-fill"></div></div>
+      <div id="gm-pct">0%</div>
+    </div>
+  </div>
+</div>
+
+<div id="kv">
+  <video id="kv-bg" class="vbg" muted playsinline webkit-playsinline preload="auto"></video>
+  <video id="kv-fg" class="vfg" playsinline webkit-playsinline preload="auto" controls controlsList="nodownload"></video>
+  <div id="kv-top"></div>
+  <div id="kv-bottom">
+    <button class="gm-btn" id="kv-go">▶ ابدأ المستوى</button>
+    <button class="gm-btn gm-soft" id="kv-skip">⏭ تخطّي الفيديو</button>
+  </div>
+</div>
+
+<script>
+/* ملفات اللعبة — ملف البيانات مقسوم لأجزاء صغيرة عشان GitHub (بتنعبّى وقت الرفع) */
+var GM_PARTS = [];
+var GM_NAME = "khalili";
+var GAME = "وصيّة الخليلي";
+
+/* الفيديوهات: عرضي للشاشات العريضة، وطولي للجوال الواقف */
+var VIDS = {
+  0: { t: 'الفيديو التعريفي', h: 'videos/intro-h.mp4', v: 'videos/intro-v.mp4' },
+  1: { t: 'المستوى الأول — الطابق الأرضي: حق المؤلف', h: 'videos/level1-h.mp4', v: 'videos/level1-v.mp4' },
+  2: { t: 'المستوى الثاني — الطابق الأول: العلامات والأسرار التجارية والتصميم الصناعي', h: 'videos/level2-h.mp4', v: 'videos/level2-v.mp4' },
+  3: { t: 'المستوى الثالث — القبو: براءة الاختراع والترخيص', h: 'videos/level3-h.mp4', v: 'videos/level3-v.mp4' }
+};
+function portrait() { return window.innerHeight > window.innerWidth; }
+function pick(n) { var x = VIDS[n]; return portrait() ? x.v : x.h; }
+
+/* الغلاف: الفيديو التعريفي بدون صوت */
+var cbg = document.getElementById('cv-bg'), cfg = document.getElementById('cv-fg');
+cbg.src = cfg.src = pick(0);
+setInterval(function () { if (Math.abs(cbg.currentTime - cfg.currentTime) > 0.3) cbg.currentTime = cfg.currentTime; }, 1000);
+
+/* ---------- مشغّل فيديوهات المستويات ---------- */
+var kv = document.getElementById('kv'), kbg = document.getElementById('kv-bg'), kfg = document.getElementById('kv-fg');
+var kvGo = document.getElementById('kv-go'), kvSkip = document.getElementById('kv-skip'), kvLevel = -1;
+function seen(n) { try { return localStorage.getItem('khalili_seen_' + n) === '1'; } catch (e) { return false; } }
+function markSeen(n) { try { localStorage.setItem('khalili_seen_' + n, '1'); } catch (e) {} }
+function openVideo(n) {
+  kvLevel = n;
+  cfg.pause(); cbg.pause();
+  document.body.classList.add('vid');
+  document.getElementById('kv-top').textContent = VIDS[n].t;
+  kvGo.textContent = n === 0 ? '✔ رجوع' : '▶ ابدأ المستوى';
+  kvGo.style.display = 'none';
+  kvSkip.style.display = (n === 0 || seen(n)) ? 'inline-block' : 'none';
+  kbg.src = kfg.src = pick(n);
+  kv.classList.add('on');
+  kfg.muted = false; kfg.currentTime = 0;
+  kfg.play().catch(function () { kfg.muted = true; kfg.play().catch(function () {}); });
+  kbg.play().catch(function () {});
+}
+setInterval(function () { if (kv.classList.contains('on') && Math.abs(kbg.currentTime - kfg.currentTime) > 0.3) kbg.currentTime = kfg.currentTime; }, 1000);
+kfg.addEventListener('play', function () { kbg.play().catch(function () {}); });
+kfg.addEventListener('pause', function () { kbg.pause(); });
+kfg.addEventListener('ended', function () { markSeen(kvLevel); kvGo.style.display = 'inline-block'; kvSkip.style.display = 'none'; });
+kfg.addEventListener('error', function () { kvGo.style.display = 'inline-block'; }); /* لو الفيديو ما اشتغل ما منعلّق اللاعب */
+function closeVideo() {
+  kfg.pause(); kbg.pause(); kfg.removeAttribute('src'); kbg.removeAttribute('src'); kfg.load(); kbg.load();
+  kv.classList.remove('on'); document.body.classList.remove('vid');
+  var n = kvLevel; kvLevel = -1;
+  if (n === 0) { if (!started) { cfg.play().catch(function(){}); cbg.play().catch(function(){}); } return; }
+  if (window.gmUnity) { try { window.gmUnity.SendMessage('KhaliliWebBridge', 'OnVideoDone', String(n)); } catch (e) {} }
+}
+kvGo.onclick = closeVideo;
+kvSkip.onclick = function () { closeVideo(); };
+document.getElementById('gm-intro').onclick = function () { openVideo(0); };
+
+/* يونتي بتنادي هاي قبل كل مستوى (عن طريق KhaliliWeb.jslib) */
+window.khaliliLevelVideo = function (n) { n = Number(n) || 1; if (!VIDS[n]) n = 1; openVideo(n); };
+
+/* ---------- الاسم: من صفحة الاسم الموحّدة للمنصة → للشهادة جوّا اللعبة ---------- */
+function playerName() {
+  try { var d = window.GMReport && GMReport.data && GMReport.data(); if (d && d.name) return d.name; } catch (e) {}
+  try { return localStorage.getItem('gm_student_name') || ''; } catch (e) { return ''; }
+}
+var sentName = '';
+function pushName() {
+  var n = playerName();
+  if (!n || !window.gmUnity || n === sentName) return;
+  try { window.gmUnity.SendMessage('KhaliliWebBridge', 'SetPlayerName', n); sentName = n; } catch (e) {}
+}
+setInterval(pushName, 1500);
+window.khaliliReady = function () { sentName = ''; setTimeout(pushName, 300); };
+
+/* ---------- النقاط والتقرير (gm-report.js → مسابقة النقاط gm-points.js) ---------- */
+var LV = {};
+window.khaliliLevelResult = function (level, score, max, correct, wrong, hints, timeBonus) {
+  if (!window.GMReport) return;
+  if (!LV[level]) { GMReport.correct(correct); GMReport.wrong(wrong); }
+  LV[level] = 1;
+  var names = { 1: 'المستوى الأول — حق المؤلف', 2: 'المستوى الثاني — العلامات والأسرار والتصميم', 3: 'المستوى الثالث — براءة الاختراع والترخيص' };
+  GMReport.add(names[level] || ('المستوى ' + level), score, max);
+};
+window.khaliliFinished = function (total, max, rank, name) {
+  if (!window.GMReport) return;
+  GMReport.score(total);
+  GMReport.add('المجموع' + (rank ? ' — ' + rank : ''), total, max);
+  GMReport.trophy();
+  setTimeout(function () { try { GMReport.finish(); } catch (e) {} }, 12000);
+};
+
+/* ---------- تحميل يونتي ---------- */
+function setP(p, msg) {
+  p = Math.max(0, Math.min(100, Math.round(p)));
+  document.getElementById('gm-fill').style.width = p + '%';
+  document.getElementById('gm-pct').textContent = p + '%';
+  if (msg) document.getElementById('gm-msg').innerHTML = msg;
+}
+function fail(e) { setP(0, 'تعذّر تحميل اللعبة 😔<br>تأكد من الإنترنت، وحدّث الصفحة وجرّب مرة ثانية'); console.error(e); }
+function fitCanvas() { var c = document.getElementById('unity-canvas'); c.style.width = window.innerWidth + 'px'; c.style.height = window.innerHeight + 'px'; }
+window.addEventListener('resize', fitCanvas); fitCanvas();
+function resumeAudio() { try { var w = window.WEBAudio; if (w && w.audioContext && w.audioContext.state !== 'running') w.audioContext.resume(); } catch (e) {} }
+['touchstart', 'mousedown', 'keydown', 'click'].forEach(function (ev) { document.addEventListener(ev, resumeAudio, true); });
+
+var started = false;
+document.getElementById('gm-play').onclick = function () {
+  if (started) return; started = true;
+  document.getElementById('gm-btns').style.display = 'none';
+  document.getElementById('gm-load').style.display = 'block';
+  try { var el = document.documentElement; if (/iPhone|iPad|Android/i.test(navigator.userAgent) && el.requestFullscreen) el.requestFullscreen().catch(function(){}); } catch (e) {}
+  start();
+};
+function start() {
+  var config = {
+    arguments: [],
+    dataUrl: "Build/" + GM_NAME + ".data.unityweb",
+    frameworkUrl: "Build/" + GM_NAME + ".framework.js.unityweb",
+    codeUrl: "Build/" + GM_NAME + ".wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "GamnaMarks", productName: GAME, productVersion: "1.0"
+  };
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+  var chain = Promise.resolve(), bufs = [], done = 0, total = GM_PARTS.length, base = total ? 85 : 0;
+  GM_PARTS.forEach(function (p) {
+    chain = chain.then(function () {
+      return fetch('Build/' + p).then(function (r) { if (!r.ok) throw new Error('missing ' + p); return r.arrayBuffer(); })
+        .then(function (b) { bufs.push(b); done++; setP(base * done / total); });
+    });
+  });
+  chain.then(function () {
+    if (total) { config.dataUrl = URL.createObjectURL(new Blob(bufs)); bufs = null;
+      config.cacheControl = function (url) { return url.indexOf('blob:') === 0 ? 'no-store' : 'must-revalidate'; }; }
+    setP(base, 'خلص التحميل تقريبًا... عم نفتح باب البيت 🕯️');
+    var s = document.createElement('script');
+    s.src = "Build/" + GM_NAME + ".loader.js";
+    s.onload = function () {
+      createUnityInstance(document.getElementById('unity-canvas'), config, function (p) { setP(base + (100 - base) * p); })
+        .then(function (u) {
+          window.gmUnity = u; pushName();
+          document.body.classList.add('playing');
+          var c = document.getElementById('gm-cover'); c.classList.add('hide');
+          setTimeout(function () { cfg.pause(); cbg.pause(); c.style.display = 'none'; }, 900);
+          resumeAudio();
+        }).catch(fail);
+    };
+    s.onerror = fail;
+    document.body.appendChild(s);
+  }).catch(fail);
+}
+</script>
+<script>
+/* على الجوال: لمس الشاشة → كبسات ماوس */
+(function () {
+  var cv = document.getElementById('unity-canvas'); if (!cv || window.__gmTouchFix) return; window.__gmTouchFix = 1;
+  var id = null;
+  function fire(type, t, btns) { cv.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY, button: 0, buttons: btns })); }
+  function find(list) { for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i]; return null; }
+  window.addEventListener('touchstart', function (e) { if (e.target !== cv) return; e.preventDefault(); e.stopImmediatePropagation(); if (id !== null) return; var t = e.changedTouches[0]; id = t.identifier; fire('mousemove', t, 0); fire('mousedown', t, 1); }, { capture: true, passive: false });
+  window.addEventListener('touchmove', function (e) { if (id === null) return; e.preventDefault(); e.stopImmediatePropagation(); var t = find(e.changedTouches); if (t) fire('mousemove', t, 1); }, { capture: true, passive: false });
+  function end(e) { if (id === null) return; e.preventDefault(); e.stopImmediatePropagation(); var t = find(e.changedTouches); if (!t) return; fire('mouseup', t, 0); id = null; }
+  window.addEventListener('touchend', end, { capture: true, passive: false });
+  window.addEventListener('touchcancel', end, { capture: true, passive: false });
+})();
+</script>
+<script src="../gm-report.js" data-game="وصيّة الخليلي"></script>
+</body>
+</html>
