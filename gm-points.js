@@ -640,10 +640,10 @@
       h += '<div class="gmpRow' + (x.pid === p.pid ? ' me' : '') + '"><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="n">' + badgeTxt(x, x.display) + crowns + '</span><span class="p">' + x.pts + '</span></div>';
     });
     if (c.jumps && c.jumps.length) {
-      h += '<div style="margin-top:12px;font-weight:800">🚀 الأكثر تقدّماً هالأسبوع</div><div style="font-size:12px;opacity:.75;margin-bottom:4px">اللي نقاطها ارتفعت أكثر من الأسبوع الماضي</div>';
+      h += '<div style="margin-top:12px;font-weight:800">🚀 الأكثر تقدّماً هالأسبوع</div><div style="font-size:12px;opacity:.75;margin-bottom:4px">مقارنة نقاط آخر ٧ أيام بالأسبوع اللي قبله (مش مجموع الشهر)</div>';
       c.jumps.forEach(function (x) {
         h += '<div class="gmpRow' + (x.pid === p.pid ? ' me' : '') + '" style="background:rgba(34,197,94,.1)"><span class="r">🚀</span><span class="n">' + badgeTxt(x, x.display) +
-          glowBadges(x, x.pid === p.pid) + '<br><span style="font-size:12px;opacity:.8">من ' + (x.wkPrev || 0) + ' إلى ' + (x.wkNow || 0) + ' نقطة</span></span><span class="p" style="color:#86efac">+' + x.jump + '</span></div>';
+          glowBadges(x, x.pid === p.pid) + '<br><span style="font-size:12px;opacity:.85">نقاط هالأسبوع ' + (x.wkNow || 0) + ' · الأسبوع الماضي ' + (x.wkPrev || 0) + (x['m' + mk] != null ? ' · مجموع الشهر ' + x['m' + mk] : '') + '</span></span><span class="p" style="color:#86efac">+' + x.jump + '</span></div>';
       });
     }
     if (hall && hall.length) {
