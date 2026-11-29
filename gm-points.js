@@ -37,11 +37,11 @@
   /* الرتب حسب الرصيد الدائم — الرتبة ما بتنزل أبداً */
   var RANKS = [
     { pts: 0, icon: '🌱', label: 'مبتدئة' },
-    { pts: 1000, icon: '🥉', label: 'برونزية' },
-    { pts: 2000, icon: '🥈', label: 'فضية' },
-    { pts: 4000, icon: '🥇', label: 'ذهبية' },
-    { pts: 8000, icon: '💎', label: 'ماسية' },
-    { pts: 16000, icon: '💎✨', label: 'ماسية بلس' }
+    { pts: 1000, icon: '🥉', label: 'برونزية', img: 'bronze' },
+    { pts: 2000, icon: '🥈', label: 'فضية', img: 'silver' },
+    { pts: 4000, icon: '🥇', label: 'ذهبية', img: 'gold' },
+    { pts: 8000, icon: '💎', label: 'ماسية', img: 'diamond' },
+    { pts: 16000, icon: '💎✨', label: 'ماسية بلس', img: 'diamond-plus' }
   ];
   var TIERS = [
     { pts: 100, key: 'cert', icon: '📜', label: 'شهادة تقدير', who: 'all' },
@@ -535,6 +535,13 @@
       '@keyframes gmpTw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
       '.gmpGlow{display:inline-block;margin-inline-start:4px;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;color:#fff;animation:gmpGlow 1.8s ease-in-out infinite}' +
       '@keyframes gmpGlow{0%,100%{box-shadow:0 0 4px var(--g),0 0 8px var(--g);filter:brightness(1)}50%{box-shadow:0 0 10px var(--g),0 0 22px var(--g);filter:brightness(1.35)}}' +
+      '.gmpRk{position:relative;display:inline-block;vertical-align:middle;width:36px;height:36px;margin-inline-start:5px;border-radius:50%;overflow:hidden;animation:gmpRkG 1.8s ease-in-out infinite}' +
+      '.gmpRk.big{width:56px;height:56px}' +
+      '.gmpRk img{width:100%;height:100%;display:block;border-radius:50%;animation:gmpRkB 1.8s ease-in-out infinite}' +
+      '.gmpRk::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:rotate(25deg);animation:gmpRkS 2.6s ease-in-out infinite}' +
+      '@keyframes gmpRkG{0%,100%{box-shadow:0 0 5px var(--g),0 0 10px var(--g)}50%{box-shadow:0 0 12px var(--g),0 0 26px var(--g),0 0 40px var(--g)}}' +
+      '@keyframes gmpRkB{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.4) saturate(1.3)}}' +
+      '@keyframes gmpRkS{0%,55%{left:-60%}100%{left:130%}}' +
       '@media print{body>*:not(#gmpCert){display:none!important}#gmpCert .noPrint{display:none}}';
     document.head.appendChild(s);
   }
@@ -558,7 +565,8 @@
   function glow(txt, color, title) { return '<span class="gmpGlow" title="' + esc(title || '') + '" style="--g:' + color + ';background:' + color + '33;border:1px solid ' + color + '">' + txt + '</span>'; }
   function glowBadges(x, me) {
     var h = '', life = me ? lifetime() : (+x.total || 0), r = rankOf(life).r;
-    if (r.pts > 0) h += glow(r.icon + ' ' + r.label, RANK_GLOW[r.label] || '#a78bfa', 'الرتبة الدائمة');
+    if (r.pts > 0) h += '<span class="gmpRk' + (me === 'big' ? ' big' : '') + '" title="الرتبة ' + esc(r.label) + '" style="--g:' + (RANK_GLOW[r.label] || '#a78bfa') + '"><img src="' + ROOT + 'badges/rank-' + r.img + '.webp" alt="' + esc(r.label) + '"></span>' +
+      (me === 'big' ? glow(r.label, RANK_GLOW[r.label] || '#a78bfa', 'الرتبة الدائمة') : '');
     if ((cache.jumps || []).some(function (j) { return j.pid === x.pid; })) h += glow('🚀 صاعدة', '#22c55e', 'من الأكثر تقدّماً هالأسبوع');
     var n = myTitles(x.pid).length;
     if (n) h += glow('👑' + (n > 1 ? '×' + n : '') + ' بطلة', '#facc15', 'بطلة شهر سابق');
@@ -586,7 +594,7 @@
     var h = '<h3>🏆 مسابقة نقاط GamnaMarks</h3><div class="gmpSub">العبي، حلّي أوراق العمل، واجمعي نقاط — فائزة جديدة كل شهر!</div>';
     h += winner ? '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(prevMonthKey())) + '<br><b>' + badgeTxt(winner, winner.display) + '</b> — ' + winner.pts + ' نقطة</div>'
                 : '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(mk)) + ' بتنعلن أول الشهر الجاي — إنتِ ممكن تكوني هي!</div>';
-    h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'رصيد مسابقة الشهر<br><span style="font-size:13px">' + badgeTxt(p, displayOf(p)) + glowBadges(p, true) + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
+    h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'رصيد مسابقة الشهر<br><span style="font-size:13px">' + badgeTxt(p, displayOf(p)) + glowBadges(p, 'big') + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
     if (!banned) {
       var gift = carryOf(mk), life = lifetime(), rk = rankOf(life), titles = myTitles(p.pid);
       if (gift) h += '<div style="font-size:13px;margin:-4px 0 8px">🎁 منها ' + gift + ' نقطة هدية من الشهر الماضي</div>';

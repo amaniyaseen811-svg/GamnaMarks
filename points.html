@@ -33,6 +33,12 @@
   .hit{outline:3px solid #22c55e}
   @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)} .hideM{display:none}}
 .glw{display:inline-block;margin:2px 4px 0 0;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:800;animation:glw 1.8s ease-in-out infinite}
+  .rk{position:relative;display:inline-block;vertical-align:middle;width:34px;height:34px;margin:0 4px;border-radius:50%;overflow:hidden;animation:rkG 1.8s ease-in-out infinite}
+  .rk img{width:100%;height:100%;display:block;animation:rkB 1.8s ease-in-out infinite}
+  .rk::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:rotate(25deg);animation:rkS 2.6s ease-in-out infinite}
+  @keyframes rkG{0%,100%{box-shadow:0 0 5px var(--g),0 0 10px var(--g)}50%{box-shadow:0 0 12px var(--g),0 0 26px var(--g)}}
+  @keyframes rkB{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+  @keyframes rkS{0%,55%{left:-60%}100%{left:130%}}
   @keyframes glw{0%,100%{box-shadow:0 0 4px var(--g),0 0 8px var(--g)}50%{box-shadow:0 0 10px var(--g),0 0 22px var(--g);filter:brightness(1.35)}}
 </style>
 </head>
@@ -159,9 +165,9 @@
     $('jumps').innerHTML='<b>🚀 الأكثر تقدّماً هالأسبوع</b> <span style="font-size:12px;opacity:.75">(نقاط آخر ٧ أيام مقارنة بالأسبوع اللي قبله)</span><br>'+
       (jumps.length?jumps.map(function(o,i){return (i+1)+'. <b>'+esc(o.x.display)+'</b> '+icon(o.x)+(o.x.klass?' — '+esc(o.x.klass):'')+' · من '+o.b+' إلى '+o.a+' · <b style="color:#86efac">+'+o.j+'</b>'}).join('<br>'):'لسا ما في تقدّم واضح هالأسبوع');
     var jset={};jumps.forEach(function(o){jset[o.x.pid]=1});
-    var RK=[[16000,'💎✨ ماسية بلس','#e879f9'],[8000,'💎 ماسية','#22d3ee'],[4000,'🥇 ذهبية','#fbbf24'],[2000,'🥈 فضية','#cbd5e1'],[1000,'🥉 برونزية','#cd7f32']];
+    var RK=[[16000,'ماسية بلس','#e879f9','diamond-plus'],[8000,'ماسية','#22d3ee','diamond'],[4000,'ذهبية','#fbbf24','gold'],[2000,'فضية','#cbd5e1','silver'],[1000,'برونزية','#cd7f32','bronze']];
     var gl=function(t,c){return '<span class="glw" style="--g:'+c+';background:'+c+'33;border:1px solid '+c+'">'+t+'</span>'};
-    var badges=function(x){var r=RK.filter(function(k){return (x.total||0)>=k[0]})[0];return (r?gl(r[1],r[2]):'')+(jset[x.pid]?gl('🚀 صاعدة','#22c55e'):'')};
+    var badges=function(x){var r=RK.filter(function(k){return (x.total||0)>=k[0]})[0];return (r?'<span class="rk" style="--g:'+r[2]+'" title="'+r[1]+'"><img src="badges/rank-'+r[3]+'.webp" alt=""></span>'+gl(r[1],r[2]):'')+(jset[x.pid]?gl('🚀 صاعدة','#22c55e'):'')};
     var rank=0;
     $('rows').innerHTML=filtered.map(function(x){
       rank=list.indexOf(x)+1;
