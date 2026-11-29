@@ -37,11 +37,11 @@
   /* الرتب حسب الرصيد الدائم — الرتبة ما بتنزل أبداً */
   var RANKS = [
     { pts: 0, icon: '🌱', label: 'مبتدئة' },
-    { pts: 1000, icon: '🥉', label: 'برونزية', img: 'bronze' },
-    { pts: 2000, icon: '🥈', label: 'فضية', img: 'silver' },
-    { pts: 4000, icon: '🥇', label: 'ذهبية', img: 'gold' },
-    { pts: 8000, icon: '💎', label: 'ماسية', img: 'diamond' },
-    { pts: 16000, icon: '💎✨', label: 'ماسية بلس', img: 'diamond-plus' }
+    { pts: 1000, icon: '🥉', label: 'برونزية', img: 'bronze', desc: 'بداية طريق التميّز' },
+    { pts: 2000, icon: '🥈', label: 'فضية', img: 'silver', desc: 'مثابرة واستمرار' },
+    { pts: 4000, icon: '🥇', label: 'ذهبية', img: 'gold', desc: 'نجمة متألّقة' },
+    { pts: 8000, icon: '💎', label: 'ماسية', img: 'diamond', desc: 'نادرة ولامعة' },
+    { pts: 16000, icon: '💎✨', label: 'ماسية بلس', img: 'diamond-plus', desc: 'أعلى رتبة في جيمنا ماركس' }
   ];
   var TIERS = [
     { pts: 100, key: 'cert', icon: '📜', label: 'شهادة تقدير', who: 'all' },
@@ -563,10 +563,28 @@
   /* شارات مضيئة جنب الاسم: الرتبة الدائمة · 🚀 صاعدة · 👑 بطلة شهر سابق */
   var RANK_GLOW = { 'برونزية': '#cd7f32', 'فضية': '#cbd5e1', 'ذهبية': '#fbbf24', 'ماسية': '#22d3ee', 'ماسية بلس': '#e879f9' };
   function glow(txt, color, title) { return '<span class="gmpGlow" title="' + esc(title || '') + '" style="--g:' + color + ';background:' + color + '33;border:1px solid ' + color + '">' + txt + '</span>'; }
+  /* تعريف بالشارات فوق النقاط */
+  function rankLegend(life) {
+    var cur = life >= 0 ? rankOf(life).r : null;
+    var h = '<div style="margin:4px 0 10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(252,211,77,.3)">' +
+      '<div style="font-weight:800;margin-bottom:6px">🏅 شارات الرتب الدائمة</div>' +
+      '<div style="font-size:12px;opacity:.8;margin-bottom:8px">بتاخديها حسب رصيدك الدائم، وما بتنزل أبداً</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">';
+    RANKS.slice(1).forEach(function (r) {
+      var c = RANK_GLOW[r.label] || '#a78bfa', mine = cur && cur.label === r.label;
+      h += '<div style="flex:1 1 30%;min-width:92px;text-align:center;padding:8px 4px;border-radius:14px;background:' + c + '1a;border:' + (mine ? '2px solid ' + c : '1px solid ' + c + '55') + '">' +
+        '<span class="gmpRk big" style="--g:' + c + ';margin:0"><img src="' + ROOT + 'badges/rank-' + r.img + '.webp" alt="' + esc(r.label) + '"></span>' +
+        '<div style="font-weight:800;color:' + c + ';margin-top:4px">' + esc(r.label) + '</div>' +
+        '<div style="font-size:12px">من ' + r.pts + ' نقطة</div>' +
+        '<div style="font-size:11px;opacity:.8">' + esc(r.desc) + '</div>' +
+        (mine ? '<div style="font-size:11px;font-weight:800;color:' + c + '">⭐ رتبتك</div>' : '') + '</div>';
+    });
+    return h + '</div></div>';
+  }
   function glowBadges(x, me) {
     var h = '', life = me ? lifetime() : (+x.total || 0), r = rankOf(life).r;
     if (r.pts > 0) h += '<span class="gmpRk' + (me === 'big' ? ' big' : '') + '" title="الرتبة ' + esc(r.label) + '" style="--g:' + (RANK_GLOW[r.label] || '#a78bfa') + '"><img src="' + ROOT + 'badges/rank-' + r.img + '.webp" alt="' + esc(r.label) + '"></span>' +
-      (me === 'big' ? glow(r.label, RANK_GLOW[r.label] || '#a78bfa', 'الرتبة الدائمة') : '');
+      glow(r.label, RANK_GLOW[r.label] || '#a78bfa', 'الرتبة الدائمة');
     if ((cache.jumps || []).some(function (j) { return j.pid === x.pid; })) h += glow('🚀 صاعدة', '#22c55e', 'من الأكثر تقدّماً هالأسبوع');
     var n = myTitles(x.pid).length;
     if (n) h += glow('👑' + (n > 1 ? '×' + n : '') + ' بطلة', '#facc15', 'بطلة شهر سابق');
@@ -594,6 +612,7 @@
     var h = '<h3>🏆 مسابقة نقاط GamnaMarks</h3><div class="gmpSub">العبي، حلّي أوراق العمل، واجمعي نقاط — فائزة جديدة كل شهر!</div>';
     h += winner ? '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(prevMonthKey())) + '<br><b>' + badgeTxt(winner, winner.display) + '</b> — ' + winner.pts + ' نقطة</div>'
                 : '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(mk)) + ' بتنعلن أول الشهر الجاي — إنتِ ممكن تكوني هي!</div>';
+    h += rankLegend(banned ? -1 : lifetime());
     h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'رصيد مسابقة الشهر<br><span style="font-size:13px">' + badgeTxt(p, displayOf(p)) + glowBadges(p, 'big') + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
     if (!banned) {
       var gift = carryOf(mk), life = lifetime(), rk = rankOf(life), titles = myTitles(p.pid);
