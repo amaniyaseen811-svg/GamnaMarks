@@ -32,6 +32,8 @@
   .note{font-size:13px;opacity:.75;text-align:center;margin-top:8px}
   .hit{outline:3px solid #22c55e}
   @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)} .hideM{display:none}}
+.glw{display:inline-block;margin:2px 4px 0 0;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:800;animation:glw 1.8s ease-in-out infinite}
+  @keyframes glw{0%,100%{box-shadow:0 0 4px var(--g),0 0 8px var(--g)}50%{box-shadow:0 0 10px var(--g),0 0 22px var(--g);filter:brightness(1.35)}}
 </style>
 </head>
 <body>
@@ -62,6 +64,7 @@
     </div>
     <div class="stats" id="stats"></div>
     <div class="win" id="winner"></div>
+    <div class="win" id="jumps" style="background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5);text-align:right"></div>
   </div>
 
   <div class="card">
@@ -144,6 +147,21 @@
       '<div class="stat"><b>'+list.filter(function(x){return x.pts>=100}).length+'</b>وصلوا 100+</div><div class="stat"><b>'+list.reduce(function(s,x){return s+x.pts},0)+'</b>مجموع النقاط</div>';
     $('winner').innerHTML=winner?'👑 '+(mk===mkOf(new Date())?'المتصدرة حالياً':'فائزة الشهر')+': <b>'+esc(winner.display)+'</b> '+icon(winner)+(winner.klass?' — '+esc(winner.klass):'')+' — '+winner.pts+' نقطة'+
       (mk!==mkOf(new Date())?'<br><span style="font-size:13px">🔐 كود الفائزة: <b style="direction:ltr;display:inline-block">'+code(winner.pid,mk,'win')+'</b> — بيطلعلها احتفال أول ما تفتح التطبيق'+(winner.type!=='student'?'، ومعه زر واتساب لتتواصل معك':'')+'</span>':''):'لسا ما في فائزة لهاد الشهر';
+    /* 🚀 الأكثر تقدّماً: نقاط آخر 7 أيام مقارنة بالـ 7 أيام اللي قبلها */
+    var now=new Date(),d7=new Date(now),d14=new Date(now);d7.setDate(now.getDate()-6);d14.setDate(now.getDate()-13);
+    var dk=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},k7=dk(d7),k14=dk(d14);
+    var jumps=ALL.filter(function(x){return !x.banned}).map(function(x){
+      var g={},a=0,b=0;
+      (x.logArr||[]).forEach(function(e){if(!e||!e.d||e.d<k14)return;var gp=(e.p==='game'||e.p==='index')?e.p+'~'+(e.g||''):e.p;g[e.d+'|'+gp]=(g[e.d+'|'+gp]||0)+(e.n||0)});
+      Object.keys(g).forEach(function(k){var v=Math.min(100,g[k]);if(k.split('|')[0]>=k7)a+=v;else b+=v});
+      return {x:x,a:a,b:b,j:a-b};
+    }).filter(function(o){return o.j>=20}).sort(function(p,q){return q.j-p.j}).slice(0,10);
+    $('jumps').innerHTML='<b>🚀 الأكثر تقدّماً هالأسبوع</b> <span style="font-size:12px;opacity:.75">(نقاط آخر ٧ أيام مقارنة بالأسبوع اللي قبله)</span><br>'+
+      (jumps.length?jumps.map(function(o,i){return (i+1)+'. <b>'+esc(o.x.display)+'</b> '+icon(o.x)+(o.x.klass?' — '+esc(o.x.klass):'')+' · من '+o.b+' إلى '+o.a+' · <b style="color:#86efac">+'+o.j+'</b>'}).join('<br>'):'لسا ما في تقدّم واضح هالأسبوع');
+    var jset={};jumps.forEach(function(o){jset[o.x.pid]=1});
+    var RK=[[16000,'💎✨ ماسية بلس','#e879f9'],[8000,'💎 ماسية','#22d3ee'],[4000,'🥇 ذهبية','#fbbf24'],[2000,'🥈 فضية','#cbd5e1'],[1000,'🥉 برونزية','#cd7f32']];
+    var gl=function(t,c){return '<span class="glw" style="--g:'+c+';background:'+c+'33;border:1px solid '+c+'">'+t+'</span>'};
+    var badges=function(x){var r=RK.filter(function(k){return (x.total||0)>=k[0]})[0];return (r?gl(r[1],r[2]):'')+(jset[x.pid]?gl('🚀 صاعدة','#22c55e'):'')};
     var rank=0;
     $('rows').innerHTML=filtered.map(function(x){
       rank=list.indexOf(x)+1;
@@ -154,7 +172,7 @@
       var log=(x.logArr||[]).filter(function(e){return(e.d||'').slice(0,4)+(e.d||'').slice(5,7)===mk}).slice().reverse().map(function(e){
         return esc(e.d)+' · '+esc(e.g)+' · <b>'+e.n+'</b> ('+esc(e.b||'')+')';
       }).join('<br>');
-      return '<tr class="'+(x.banned?'banned':'')+(x.pid===hitPid?' hit':'')+'"><td>'+rank+'</td><td><b>'+esc(x.display)+'</b> <span class="tag">'+icon(x)+'</span>'+(x.klass?'<br><span style="font-size:12px;opacity:.75">'+esc(x.klass)+'</span>':'')+(x.banned?'<br><span class="tag">🚫 محظورة</span>':'')+
+      return '<tr class="'+(x.banned?'banned':'')+(x.pid===hitPid?' hit':'')+'"><td>'+rank+'</td><td><b>'+esc(x.display)+'</b> <span class="tag">'+icon(x)+'</span>'+badges(x)+(x.klass?'<br><span style="font-size:12px;opacity:.75">'+esc(x.klass)+'</span>':'')+(x.banned?'<br><span class="tag">🚫 محظورة</span>':'')+
         '<div class="log" style="display:none" id="log_'+esc(x.pid)+'">'+(log||'ما في تفاصيل')+'</div></td>'+
         '<td><b style="color:#fcd34d;font-size:17px">'+x.pts+'</b></td><td class="hideM">'+(x.total||0)+'</td><td>'+(cl||'—')+'</td>'+
         '<td><button data-log="'+esc(x.pid)+'">🔍</button> <button class="'+(x.banned?'green':'red')+'" data-ban="'+esc(x.pid)+'">'+(x.banned?'رفع الحظر':'🚫 حظر')+'</button></td></tr>';

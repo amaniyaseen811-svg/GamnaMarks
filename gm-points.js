@@ -154,6 +154,19 @@
     });
     return months;
   }
+  /* نقاط آخر 7 أيام والـ 7 أيام اللي قبلها (عشان «الأكثر تقدّماً») */
+  function weekJump(log) {
+    var now = new Date(), d7 = new Date(now), d14 = new Date(now);
+    d7.setDate(now.getDate() - 6); d14.setDate(now.getDate() - 13);
+    var k7 = dayKey(d7), k14 = dayKey(d14), byGD = {}, a = 0, b = 0;
+    (log || []).forEach(function (e) {
+      if (!e || !e.d || e.d < k14) return;
+      var gp = (e.p === 'game' || e.p === 'index') ? e.p + '~' + (e.g || '') : e.p;
+      byGD[e.d + '|' + gp] = (byGD[e.d + '|' + gp] || 0) + (e.n || 0);
+    });
+    Object.keys(byGD).forEach(function (k) { var v = Math.min(RULES.gameDayMax, byGD[k]); if (k.split('|')[0] >= k7) a += v; else b += v; });
+    return { now: a, prev: b, jump: Math.max(0, a - b) };
+  }
   function mergeLogs(a, b) {
     var m = {};
     (a || []).concat(b || []).forEach(function (e) {
@@ -206,6 +219,19 @@
     });
   }
 
+  /* الأكثر تقدّماً: أكبر فرق بين نقاط هالأسبوع والأسبوع اللي قبله */
+  function topJumps(limit) {
+    var d = new Date(); d.setDate(d.getDate() - 6); var since = dayKey(d);
+    return fetch(DOCS + ':runQuery?key=' + API_KEY, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: COLL }], orderBy: [{ field: { fieldPath: 'jump' }, direction: 'DESCENDING' }], limit: 40 } })
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      return (rows || []).filter(function (x) { return x.document; }).map(function (x) {
+        var o = unf(x.document.fields); o.pid = x.document.name.split('/').pop(); return o;
+      }).filter(function (o) { return !o.banned && o.jump >= 20 && (o.jumpDay || '') >= since; }).slice(0, limit || 5);
+    }).catch(function () { return []; });
+  }
+
   /* ---------- المزامنة ---------- */
   var syncTimer = null, syncing = false;
   function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms == null ? 2500 : ms); }
@@ -244,6 +270,8 @@
       ls(carryKey(p.pid), JSON.stringify(carries));
       var out = { display: displayOf(p), type: p.type, klass: p.klass || '', verified: verifiedOf(p),
         log: JSON.stringify(log), months: JSON.stringify(months), carries: JSON.stringify(carries), total: total, updated: new Date().toISOString() };
+      var wj = weekJump(log);
+      out.wkNow = wj.now; out.wkPrev = wj.prev; out.jump = wj.jump; out.jumpDay = dayKey();
       Object.keys(months).forEach(function (k) { if (k >= pk) out['m' + k] = months[k] + (carries[k] || 0); });
       if (carries[mk]) out['m' + mk] = (months[mk] || 0) + carries[mk];
       return patchDoc(p.pid, out);
@@ -505,6 +533,8 @@
       '#gmpPromo .crown{background:linear-gradient(90deg,rgba(252,211,77,.2),rgba(244,114,182,.2));border-radius:14px;padding:9px;font-size:15px;margin-bottom:12px}' +
       '#gmpPromo .st{position:absolute;color:#fcd34d;animation:gmpTw 2s ease-in-out infinite;pointer-events:none}' +
       '@keyframes gmpTw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
+      '.gmpGlow{display:inline-block;margin-inline-start:4px;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;color:#fff;animation:gmpGlow 1.8s ease-in-out infinite}' +
+      '@keyframes gmpGlow{0%,100%{box-shadow:0 0 4px var(--g),0 0 8px var(--g);filter:brightness(1)}50%{box-shadow:0 0 10px var(--g),0 0 22px var(--g);filter:brightness(1.35)}}' +
       '@media print{body>*:not(#gmpCert){display:none!important}#gmpCert .noPrint{display:none}}';
     document.head.appendChild(s);
   }
@@ -523,13 +553,25 @@
     return esc(name) + k + '<span class="gmpTag">' + ic + '</span>';
   }
 
+  /* شارات مضيئة جنب الاسم: الرتبة الدائمة · 🚀 صاعدة · 👑 بطلة شهر سابق */
+  var RANK_GLOW = { 'برونزية': '#cd7f32', 'فضية': '#cbd5e1', 'ذهبية': '#fbbf24', 'ماسية': '#22d3ee', 'ماسية بلس': '#e879f9' };
+  function glow(txt, color, title) { return '<span class="gmpGlow" title="' + esc(title || '') + '" style="--g:' + color + ';background:' + color + '33;border:1px solid ' + color + '">' + txt + '</span>'; }
+  function glowBadges(x, me) {
+    var h = '', life = me ? lifetime() : (+x.total || 0), r = rankOf(life).r;
+    if (r.pts > 0) h += glow(r.icon + ' ' + r.label, RANK_GLOW[r.label] || '#a78bfa', 'الرتبة الدائمة');
+    if ((cache.jumps || []).some(function (j) { return j.pid === x.pid; })) h += glow('🚀 صاعدة', '#22c55e', 'من الأكثر تقدّماً هالأسبوع');
+    var n = myTitles(x.pid).length;
+    if (n) h += glow('👑' + (n > 1 ? '×' + n : '') + ' بطلة', '#facc15', 'بطلة شهر سابق');
+    return h;
+  }
+
   var cache = { cur: null, prev: null, at: 0 };
   function loadBoards(force) {
     if (!window.fetch) return Promise.resolve(cache);
     if (!force && cache.cur && Date.now() - cache.at < 60000) return Promise.resolve(cache);
     try { var sc = JSON.parse(sessionStorage.getItem('gm_pts_boards') || 'null'); if (!force && sc && Date.now() - sc.at < 300000) { cache = sc; return Promise.resolve(cache); } } catch (e) {}
-    return Promise.all([topOf(monthKey(), 15), topOf(prevMonthKey(), 10)]).then(function (r) {
-      cache = { cur: r[0], prev: r[1], at: Date.now() };
+    return Promise.all([topOf(monthKey(), 15), topOf(prevMonthKey(), 10), topJumps(5)]).then(function (r) {
+      cache = { cur: r[0], prev: r[1], jumps: r[2], at: Date.now() };
       try { sessionStorage.setItem('gm_pts_boards', JSON.stringify(cache)); } catch (e) {}
       return cache;
     }).catch(function () { return cache; });
@@ -544,10 +586,12 @@
     var h = '<h3>🏆 مسابقة نقاط GamnaMarks</h3><div class="gmpSub">العبي، حلّي أوراق العمل، واجمعي نقاط — فائزة جديدة كل شهر!</div>';
     h += winner ? '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(prevMonthKey())) + '<br><b>' + badgeTxt(winner, winner.display) + '</b> — ' + winner.pts + ' نقطة</div>'
                 : '<div class="gmpWin">👑 فائزة شهر ' + esc(monthName(mk)) + ' بتنعلن أول الشهر الجاي — إنتِ ممكن تكوني هي!</div>';
-    h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'رصيد مسابقة الشهر<br><span style="font-size:13px;opacity:.8">' + badgeTxt(p, displayOf(p)) + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
+    h += '<div class="gmpMe"><div>' + (banned ? '🚫 هاد الحساب موقوف من المعلمة' : 'رصيد مسابقة الشهر<br><span style="font-size:13px">' + badgeTxt(p, displayOf(p)) + glowBadges(p, true) + '</span>') + '</div><b>' + mine + ' ⭐</b></div>';
     if (!banned) {
       var gift = carryOf(mk), life = lifetime(), rk = rankOf(life), titles = myTitles(p.pid);
       if (gift) h += '<div style="font-size:13px;margin:-4px 0 8px">🎁 منها ' + gift + ' نقطة هدية من الشهر الماضي</div>';
+      var wj = weekJump(lsJ(logKey(p.pid), []));
+      if (wj.jump) h += '<div style="font-size:13px;margin:-4px 0 8px;color:#86efac">🚀 تقدّمتِ هالأسبوع +' + wj.jump + ' نقطة عن الأسبوع الماضي — كمّلي!</div>';
       h += '<div class="gmpMe" style="background:rgba(252,211,77,.12)"><div>🔒 رصيدك الدائم<br><span style="font-size:13px;opacity:.85">ما بيتصفّر أبداً · رتبتك: ' + rk.r.icon + ' ' + rk.r.label + '</span></div><b style="color:#fcd34d">' + life + '</b></div>';
       if (rk.next) h += '<div style="font-size:13px">باقيلك ' + (rk.next.pts - life) + ' نقطة للرتبة ' + rk.next.icon + ' ' + rk.next.label + '</div><div class="gmpBar"><i style="width:' + Math.min(100, Math.round((life - rk.r.pts) / (rk.next.pts - rk.r.pts) * 100)) + '%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></i></div>';
       if (titles.length) h += '<div style="margin-top:8px">' + titles.map(function (t) { return '<span class="gmpTag" style="font-size:13px;background:rgba(252,211,77,.25);display:inline-block;margin:2px">👑 بطلة شهر ' + esc(monthName(t.mk)) + '</span>'; }).join('') + '</div>';
@@ -565,9 +609,16 @@
     h += '<div style="margin-top:10px;font-weight:800">🔥 الأعلى هالشهر</div>';
     if (!list.length) h += '<div class="gmpNote">لسا ما حدا جمع نقاط هالشهر — كوني الأولى! 🚀</div>';
     list.forEach(function (x, i) {
-      var crowns = myTitles(x.pid).length ? ' <span title="بطلة شهر سابق">👑' + (myTitles(x.pid).length > 1 ? '×' + myTitles(x.pid).length : '') + '</span>' : '';
+      var crowns = glowBadges(x, x.pid === p.pid);
       h += '<div class="gmpRow' + (x.pid === p.pid ? ' me' : '') + '"><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="n">' + badgeTxt(x, x.display) + crowns + '</span><span class="p">' + x.pts + '</span></div>';
     });
+    if (c.jumps && c.jumps.length) {
+      h += '<div style="margin-top:12px;font-weight:800">🚀 الأكثر تقدّماً هالأسبوع</div><div style="font-size:12px;opacity:.75;margin-bottom:4px">اللي نقاطها ارتفعت أكثر من الأسبوع الماضي</div>';
+      c.jumps.forEach(function (x) {
+        h += '<div class="gmpRow' + (x.pid === p.pid ? ' me' : '') + '" style="background:rgba(34,197,94,.1)"><span class="r">🚀</span><span class="n">' + badgeTxt(x, x.display) +
+          glowBadges(x, x.pid === p.pid) + '<br><span style="font-size:12px;opacity:.8">من ' + (x.wkPrev || 0) + ' إلى ' + (x.wkNow || 0) + ' نقطة</span></span><span class="p" style="color:#86efac">+' + x.jump + '</span></div>';
+      });
+    }
     if (hall && hall.length) {
       h += '<div style="margin-top:12px;font-weight:800">🏛 لوحة الشرف — بطلات جيمنا ماركس</div>';
       hall.forEach(function (w) {
