@@ -427,7 +427,9 @@
   }
   function badgeTxt(p, name) {
     var ic = p.type === 'student' ? '🏫' : p.type === 'google' ? '✅' : '👤';
-    return esc(name) + '<span class="gmpTag">' + ic + '</span>';
+    /* الطالبة بيظهر جنب اسمها صفها وشعبتها */
+    var k = p.type === 'student' && p.klass ? ' <span style="font-size:12px;opacity:.8">(' + esc(p.klass) + ')</span>' : '';
+    return esc(name) + k + '<span class="gmpTag">' + ic + '</span>';
   }
 
   var cache = { cur: null, prev: null, at: 0 };
