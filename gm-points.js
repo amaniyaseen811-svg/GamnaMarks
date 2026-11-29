@@ -25,7 +25,8 @@
     trophy: 30,            /* إنهاء اللعبة / الكأس */
     ws1: 10, ws2: 20, wsExtra: 15,  /* أوراق العمل (حسب العلامة) */
     sessionMax: 100,       /* أعلى نقاط بالجلسة الوحدة */
-    gameDayMax: 100        /* أعلى نقاط من نفس اللعبة باليوم */
+    gameDayMax: 100,       /* أعلى نقاط من نفس اللعبة باليوم */
+    invite: 10             /* لكل مشتركة جديدة دخلت التطبيق من رابطك (بكود القناة) */
   };
   var TIERS = [
     { pts: 100, key: 'cert', icon: '📜', label: 'شهادة تقدير', who: 'all' },
@@ -201,7 +202,11 @@
     getDoc(p.pid).then(function (doc) {
       if (doc.banned) { ls(LS_BAN, p.pid); renderAll(); return; }
       var srv = []; try { srv = JSON.parse(doc.log || '[]'); } catch (e) {}
-      var log = mergeLogs(srv, lsJ(logKey(p.pid), []));
+      return loadInvites(p.pid).then(function (inv) { return { doc: doc, srv: srv, inv: inv }; });
+    }).then(function (x) {
+      if (!x) return;
+      var doc = x.doc, p = profile();
+      var log = mergeLogs(mergeLogs(x.srv, x.inv), lsJ(logKey(p.pid), []));
       ls(logKey(p.pid), JSON.stringify(log));
       var months = {}; try { months = JSON.parse(doc.months || '{}'); } catch (e) {}
       var mt = monthTotals(log);
@@ -281,9 +286,42 @@
         toast('✋ وصلتي ' + RULES.gameDayMax + ' نقطة من هاي اللعبة اليوم — العبي لعبة ثانية أو ارجعي بكرا لتزيدي نقاطك');
       }
     }
+    if (after > before) creditInviter(p);
     renderAll(); if (important) scheduleSync(1500);
   }
   var capWarned = {};
+
+  /* ---------- المشاركة برابط دعوة ----------
+     كل طالبة إلها رابط خاص. المشتركة الجديدة لازم تفوت على القناة وتاخذ الكود وتدخل التطبيق وتلعب،
+     وبعدها صاحبة الرابط بتاخذ 10 نقاط. الجهاز الواحد بينحسب مرة وحدة بس. */
+  var ROOT = (function () { var s = document.currentScript; return s && s.src ? s.src.replace(/gm-points\.js(\?.*)?$/i, '') : location.href.replace(/[^\/]*([?#].*)?$/, ''); })();
+  function inviteLink() { return ROOT + '?ref=' + encodeURIComponent(profile().pid); }
+  function creditInviter(p) {
+    var by = ls('gm_ref_by');
+    if (!by || ls('gm_ref_done') || by === p.pid || !window.fetch) return;
+    ls('gm_ref_done', '1');
+    patchDoc('ref_' + deviceId(), { kind: 'ref', refBy: by, date: dayKey(), updated: new Date().toISOString() })
+      .catch(function () { ls('gm_ref_done', null); });
+  }
+  function loadInvites(pid) {
+    return fetch(DOCS + ':runQuery?key=' + API_KEY, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: COLL }], where: { fieldFilter: { field: { fieldPath: 'refBy' }, op: 'EQUAL', value: { stringValue: pid } } }, limit: 500 } })
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      return (rows || []).filter(function (x) { return x.document; }).map(function (x) {
+        var o = unf(x.document.fields);
+        return { s: 'ref_' + x.document.name.split('/').pop(), d: o.date || dayKey(), p: 'ref', g: 'مشاركة التطبيق', n: RULES.invite, b: '📤' + RULES.invite };
+      });
+    }).catch(function () { return []; });
+  }
+  function shareApp() {
+    var url = inviteLink();
+    var text = '🎮 تعالي العبي وتعلّمي معي على تطبيق جيمنا ماركس GamnaMarks! ادخلي من هاد الرابط واشتركي بالقناة وخذي الكود:';
+    if (navigator.share) { navigator.share({ title: 'GamnaMarks', text: text, url: url }).catch(function () {}); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank');
+  }
+  function invitedCount() { return lsJ(logKey(profile().pid), []).filter(function (e) { return e.p === 'ref'; }).length; }
+
   function monthPoints(mk) {
     var p = profile();
     return monthTotals(lsJ(logKey(p.pid), []))[mk || monthKey()] || 0;
@@ -423,11 +461,13 @@
       '📝 ورقة العمل 1: حتى ' + RULES.ws1 + ' · ورقة العمل 2: حتى ' + RULES.ws2 + '<br>' +
       '➕ ورقة عمل إضافية: حتى ' + RULES.wsExtra + ' (اختيارية، لزيادة نقاطك)<br>' +
       '✅ كل إجابة صحيحة: ' + RULES.perCorrect + ' · ⏱ كل دقيقتين لعب: ' + RULES.perTwoMin + '<br>' +
+      '📤 كل مشتركة جديدة تدخل التطبيق من رابطك وتاخذ الكود من القناة وتلعب: ' + RULES.invite + '<br>' +
       '<span style="font-size:12px;opacity:.75">أعلى نقاط من نفس اللعبة باليوم: ' + RULES.gameDayMax + ' · النقاط الشهرية بتبلش من جديد أول كل شهر</span></div>';
     h += '<div class="gmpBtns">' +
       '<button class="gmpBtn' + (p.chosen ? '' : ' main') + '" data-gmp="choose">' + (p.chosen ? '🔄 طريقة المشاركة' : '🎯 اختاري طريقة مشاركتك') + '</button>' +
       (p.type !== 'student' ? '<button class="gmpBtn" data-gmp="nick">🎭 غيّري لقبك</button>' : '') +
       (mine >= TIERS[0].pts && !banned ? '<button class="gmpBtn" data-gmp="cert">📜 شهادتي</button>' : '') +
+      (!banned ? '<button class="gmpBtn main" data-gmp="share" style="flex-basis:100%">📤 شاركي التطبيق (+' + RULES.invite + ' لكل مشتركة جديدة) · دعيتي ' + invitedCount() + '</button>' : '') +
       '</div>';
     h += '<div class="gmpNote">🏫 طالبات مدرسة عمر بن عبد العزيز الثانوية للبنات: بتدخلي باسمك وكودك السري، وبتنربط نقاطك باسمك من أي جهاز.<br>' +
       '✅ فائزة الشهر لازم تكون طالبة أو حساب مأكّد · 👤 الزائرات بيظهروا بلقب، والإيميل ما بينحفظ ولا بيظهر لحدا.</div>';
@@ -443,6 +483,7 @@
         else if (a === 'nick') pickNick();
         else if (a === 'cert') showCert();
         else if (a === 'close') closeModal();
+        else if (a === 'share') shareApp();
       };
     });
   }
@@ -675,7 +716,7 @@
 
   window.GMPoints = {
     promo: promo,
-    award: award, onPlayer: onPlayer, profile: profile, monthPoints: monthPoints,
+    award: award, onPlayer: onPlayer, share: shareApp, inviteLink: inviteLink, profile: profile, monthPoints: monthPoints,
     mount: mountBoard, open: openBoardModal, choose: chooser, badge: addBadge, sync: sync, google: googleSignIn,
     boards: loadBoards,
     _calc: calc, _totals: monthTotals, _code: claimCode, RULES: RULES, TIERS: TIERS
