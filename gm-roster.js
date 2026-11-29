@@ -9,7 +9,6 @@ window.GM_ROSTER = {
     nutrihouse: [9],   /* NutriHouse بيت المغذيات */
     island:     [10],  /* الجزيرة المسحورة */
     aladdin:    [10],  /* علاء الدين */
-    smurfs:     [10],  /* السنافر */
     lumo:       [10]   /* عالم اللومو */
   },
   sections: []  /* لا تحطي أسماء هون */
