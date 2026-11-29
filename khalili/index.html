@@ -39,10 +39,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
 #gm-rotate b{font-size:70px;animation:gm-turn 2s infinite}
 @keyframes gm-turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (pointer:coarse) and (orientation:portrait){body.playing:not(.vid) #gm-rotate{display:flex}}
+/* عصا التحكّم للجوال */
+#kjoy{display:none;position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10);border:3px solid rgba(232,194,106,.55);z-index:30;touch-action:none}
+#kjoy i{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f5dca0,#b8862e);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#kjoy-tip{display:none;position:fixed;left:0;right:0;bottom:max(184px,calc(env(safe-area-inset-bottom) + 184px));text-align:left;padding-left:24px;color:#e8c26a;font-size:14px;z-index:30;text-shadow:0 1px 6px #000;pointer-events:none}
+@media (pointer:coarse){body.playing:not(.vid) #kjoy{display:block}body.playing:not(.vid) #kjoy-tip{display:block}}
 </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+<div id="kjoy"><i></i></div>
+<div id="kjoy-tip">حرّك الدائرة للمشي • اسحب بإصبعك على الشاشة لتلفّ الكاميرا</div>
 
 <div id="gm-rotate"><b>📱</b><div>لفّ الجوال بالعرض<br>عشان تلعب</div></div>
 
@@ -110,6 +118,7 @@ function openVideo(n) {
   kvGo.style.display = 'none';
   kvSkip.style.display = (n === 0 || seen(n)) ? 'inline-block' : 'none';
   kbg.src = kfg.src = pick(n);
+  if (window.khaliliJoyReset) khaliliJoyReset();
   kv.classList.add('on');
   kfg.muted = false; kfg.currentTime = 0;
   kfg.play().catch(function () { kfg.muted = true; kfg.play().catch(function () {}); });
@@ -236,6 +245,36 @@ function start() {
   function end(e) { if (id === null) return; e.preventDefault(); e.stopImmediatePropagation(); var t = find(e.changedTouches); if (!t) return; fire('mouseup', t, 0); id = null; }
   window.addEventListener('touchend', end, { capture: true, passive: false });
   window.addEventListener('touchcancel', end, { capture: true, passive: false });
+})();
+</script>
+<script>
+/* عصا التحكّم: بتحوّل حركة الإصبع لأسهم الكيبورد اللي بتفهمها اللعبة */
+(function () {
+  var pad = document.getElementById('kjoy'), knob = pad.querySelector('i'), cv = document.getElementById('unity-canvas');
+  var KEYS = { up: ['ArrowUp', 38], down: ['ArrowDown', 40], left: ['ArrowLeft', 37], right: ['ArrowRight', 39] };
+  var held = {}, tid = null;
+  function send(type, k) {
+    var e = new KeyboardEvent(type, { key: KEYS[k][0], code: KEYS[k][0], keyCode: KEYS[k][1], which: KEYS[k][1], bubbles: true, cancelable: true });
+    cv.dispatchEvent(e);
+  }
+  function setKey(k, on) { if (!!held[k] === on) return; held[k] = on; send(on ? 'keydown' : 'keyup', k); }
+  function update(dx, dy) {
+    var r = 50, d = Math.sqrt(dx * dx + dy * dy);
+    if (d > r) { dx = dx * r / d; dy = dy * r / d; }
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    var t = 16;
+    setKey('up', dy < -t); setKey('down', dy > t); setKey('left', dx < -t); setKey('right', dx > t);
+  }
+  function center() { var b = pad.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }
+  function find(list) { for (var i = 0; i < list.length; i++) if (list[i].identifier === tid) return list[i]; return null; }
+  pad.addEventListener('touchstart', function (e) { e.preventDefault(); e.stopPropagation(); if (tid !== null) return; var t = e.changedTouches[0]; tid = t.identifier; var c = center(); update(t.clientX - c[0], t.clientY - c[1]); }, { passive: false });
+  pad.addEventListener('touchmove', function (e) { e.preventDefault(); e.stopPropagation(); var t = find(e.changedTouches); if (!t) return; var c = center(); update(t.clientX - c[0], t.clientY - c[1]); }, { passive: false });
+  function end(e) { var t = find(e.changedTouches); if (!t) return; e.preventDefault(); tid = null; update(0, 0); }
+  pad.addEventListener('touchend', end, { passive: false });
+  pad.addEventListener('touchcancel', end, { passive: false });
+  /* لما يطلع فيديو أو تختفي الصفحة: نفلت كل الأسهم */
+  document.addEventListener('visibilitychange', function () { tid = null; update(0, 0); });
+  window.khaliliJoyReset = function () { tid = null; update(0, 0); };
 })();
 </script>
 <script src="../gm-report.js" data-game="وصيّة الخليلي"></script>
