@@ -135,6 +135,8 @@
   for (var i = 0; i < subs.length; i++){
     subs[i].addEventListener("click", function(){
       clicked = true; leftAt = Date.now();
+      /* مدعوّة جديدة كبست اشتراك بالقناة ⬅️ صاحبة الرابط بتاخذ 10 نقاط للقناة */
+      try{ if (localStorage.getItem("gm_ref_by")) localStorage.setItem("gm_ref_sub","1"); }catch(e){}
       if (codeBox.style.display !== "flex" && enterRow.style.display !== "flex") wait.style.display = "block";
       setTimeout(function(){ if (enterRow.style.display !== "flex") unlock(); }, 10000);
     });

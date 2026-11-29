@@ -298,10 +298,19 @@
   function inviteLink() { return ROOT + '?ref=' + encodeURIComponent(profile().pid); }
   function creditInviter(p) {
     var by = ls('gm_ref_by');
-    if (!by || ls('gm_ref_done') || by === p.pid || !window.fetch) return;
-    ls('gm_ref_done', '1');
-    patchDoc('ref_' + deviceId(), { kind: 'ref', refBy: by, date: dayKey(), updated: new Date().toISOString() })
-      .catch(function () { ls('gm_ref_done', null); });
+    if (!by || by === p.pid || !window.fetch) return;
+    /* 10 للتطبيق (دخلت ولعبت) */
+    if (!ls('gm_ref_done')) {
+      ls('gm_ref_done', '1');
+      patchDoc('ref_' + deviceId(), { kind: 'ref', refBy: by, date: dayKey(), updated: new Date().toISOString() })
+        .catch(function () { ls('gm_ref_done', null); });
+    }
+    /* و10 للقناة (كبست اشتراك من صفحة الدخول) */
+    if (ls('gm_ref_sub') === '1' && !ls('gm_ref_sub_done')) {
+      ls('gm_ref_sub_done', '1');
+      patchDoc('refsub_' + deviceId(), { kind: 'refsub', refBy: by, date: dayKey(), updated: new Date().toISOString() })
+        .catch(function () { ls('gm_ref_sub_done', null); });
+    }
   }
   function loadInvites(pid) {
     return fetch(DOCS + ':runQuery?key=' + API_KEY, {
@@ -310,7 +319,8 @@
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
       return (rows || []).filter(function (x) { return x.document; }).map(function (x) {
         var o = unf(x.document.fields);
-        return { s: 'ref_' + x.document.name.split('/').pop(), d: o.date || dayKey(), p: 'ref', g: 'مشاركة التطبيق', n: RULES.invite, b: '📤' + RULES.invite };
+        var sub = o.kind === 'refsub';
+        return { s: 'ref_' + x.document.name.split('/').pop(), d: o.date || dayKey(), p: sub ? 'refsub' : 'ref', g: sub ? 'اشتراك بالقناة' : 'مشاركة التطبيق', n: RULES.invite, b: (sub ? '📺' : '📤') + RULES.invite };
       });
     }).catch(function () { return []; });
   }
@@ -320,7 +330,7 @@
     if (navigator.share) { navigator.share({ title: 'GamnaMarks', text: text, url: url }).catch(function () {}); return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank');
   }
-  function invitedCount() { return lsJ(logKey(profile().pid), []).filter(function (e) { return e.p === 'ref'; }).length; }
+  function invitedCount(kind) { kind = kind || 'ref'; return lsJ(logKey(profile().pid), []).filter(function (e) { return e.p === kind; }).length; }
 
   function monthPoints(mk) {
     var p = profile();
@@ -461,13 +471,13 @@
       '📝 ورقة العمل 1: حتى ' + RULES.ws1 + ' · ورقة العمل 2: حتى ' + RULES.ws2 + '<br>' +
       '➕ ورقة عمل إضافية: حتى ' + RULES.wsExtra + ' (اختيارية، لزيادة نقاطك)<br>' +
       '✅ كل إجابة صحيحة: ' + RULES.perCorrect + ' · ⏱ كل دقيقتين لعب: ' + RULES.perTwoMin + '<br>' +
-      '📤 كل مشتركة جديدة تدخل التطبيق من رابطك وتاخذ الكود من القناة وتلعب: ' + RULES.invite + '<br>' +
+      '📤 كل مشتركة جديدة تدخل التطبيق من رابطك وتلعب: ' + RULES.invite + ' · 📺 وإذا اشتركت بالقناة: ' + RULES.invite + ' كمان<br>' +
       '<span style="font-size:12px;opacity:.75">أعلى نقاط من نفس اللعبة باليوم: ' + RULES.gameDayMax + ' · النقاط الشهرية بتبلش من جديد أول كل شهر</span></div>';
     h += '<div class="gmpBtns">' +
       '<button class="gmpBtn' + (p.chosen ? '' : ' main') + '" data-gmp="choose">' + (p.chosen ? '🔄 طريقة المشاركة' : '🎯 اختاري طريقة مشاركتك') + '</button>' +
       (p.type !== 'student' ? '<button class="gmpBtn" data-gmp="nick">🎭 غيّري لقبك</button>' : '') +
       (mine >= TIERS[0].pts && !banned ? '<button class="gmpBtn" data-gmp="cert">📜 شهادتي</button>' : '') +
-      (!banned ? '<button class="gmpBtn main" data-gmp="share" style="flex-basis:100%">📤 شاركي التطبيق (+' + RULES.invite + ' لكل مشتركة جديدة) · دعيتي ' + invitedCount() + '</button>' : '') +
+      (!banned ? '<button class="gmpBtn main" data-gmp="share" style="flex-basis:100%">📤 شاركي التطبيق (+' + RULES.invite + ' للتطبيق و+' + RULES.invite + ' للقناة) · دخلوا ' + invitedCount() + ' · اشتركوا ' + invitedCount('refsub') + '</button>' : '') +
       '</div>';
     h += '<div class="gmpNote">🏫 طالبات مدرسة عمر بن عبد العزيز الثانوية للبنات: بتدخلي باسمك وكودك السري، وبتنربط نقاطك باسمك من أي جهاز.<br>' +
       '✅ فائزة الشهر لازم تكون طالبة أو حساب مأكّد · 👤 الزائرات بيظهروا بلقب، والإيميل ما بينحفظ ولا بيظهر لحدا.</div>';
