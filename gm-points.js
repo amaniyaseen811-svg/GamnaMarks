@@ -39,8 +39,9 @@
     { pts: 0, icon: '🌱', label: 'مبتدئة' },
     { pts: 1000, icon: '🥉', label: 'برونزية' },
     { pts: 2000, icon: '🥈', label: 'فضية' },
-    { pts: 3000, icon: '🥇', label: 'ذهبية' },
-    { pts: 5000, icon: '💎', label: 'ماسية' }
+    { pts: 4000, icon: '🥇', label: 'ذهبية' },
+    { pts: 8000, icon: '💎', label: 'ماسية' },
+    { pts: 16000, icon: '💎✨', label: 'ماسية بلس' }
   ];
   var TIERS = [
     { pts: 100, key: 'cert', icon: '📜', label: 'شهادة تقدير', who: 'all' },
@@ -580,7 +581,7 @@
       '✅ كل إجابة صحيحة: ' + RULES.perCorrect + ' · ⏱ كل دقيقتين لعب: ' + RULES.perTwoMin + '<br>' +
       '📤 كل مشتركة جديدة تدخل التطبيق من رابطك وتلعب: ' + RULES.invite + ' · 📺 وإذا اشتركت بالقناة: ' + RULES.invite + ' كمان<br>' +
       '<span style="font-size:12px;opacity:.75">أعلى نقاط من نفس اللعبة باليوم: ' + RULES.gameDayMax + '</span><br>' +
-      '🔒 <b>رصيدك الدائم</b> بيجمع كل نقاطك من أول يوم وما بيتصفّر أبداً، وعليه بتطلع رتبتك (🥉 ' + RANKS[1].pts + ' · 🥈 ' + RANKS[2].pts + ' · 🥇 ' + RANKS[3].pts + ' · 💎 ' + RANKS[4].pts + ')<br>' +
+      '🔒 <b>رصيدك الدائم</b> بيجمع كل نقاطك من أول يوم وما بيتصفّر أبداً، وعليه بتطلع رتبتك (' + RANKS.slice(1).map(function (r) { return r.icon + ' ' + r.label + ' ' + r.pts; }).join(' · ') + ')<br>' +
       '🎁 أول كل شهر بتبلّش المسابقة من جديد، وبتاخدي هدية ' + Math.round(RULES.carry * 100) + '% من نقاط الشهر الماضي (والأولى والثانية والثالثة ' + Math.round(RULES.carryTop * 100) + '%)</div>';
     h += '<div class="gmpBtns">' +
       '<button class="gmpBtn' + (p.chosen ? '' : ' main') + '" data-gmp="choose">' + (p.chosen ? '🔄 طريقة المشاركة' : '🎯 اختاري طريقة مشاركتك') + '</button>' +
