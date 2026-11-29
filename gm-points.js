@@ -37,10 +37,10 @@
   /* الرتب حسب الرصيد الدائم — الرتبة ما بتنزل أبداً */
   var RANKS = [
     { pts: 0, icon: '🌱', label: 'مبتدئة' },
-    { pts: 200, icon: '🥉', label: 'برونزية' },
-    { pts: 600, icon: '🥈', label: 'فضية' },
-    { pts: 1500, icon: '🥇', label: 'ذهبية' },
-    { pts: 3000, icon: '💎', label: 'ماسية' }
+    { pts: 1000, icon: '🥉', label: 'برونزية' },
+    { pts: 2000, icon: '🥈', label: 'فضية' },
+    { pts: 3000, icon: '🥇', label: 'ذهبية' },
+    { pts: 5000, icon: '💎', label: 'ماسية' }
   ];
   var TIERS = [
     { pts: 100, key: 'cert', icon: '📜', label: 'شهادة تقدير', who: 'all' },
