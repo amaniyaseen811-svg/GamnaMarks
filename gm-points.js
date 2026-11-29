@@ -127,7 +127,9 @@
     var byGD = {}, months = {};
     (log || []).forEach(function (e) {
       if (!e || !e.d) return;
-      var k = e.d + '|' + e.p;
+      /* الجلسات القديمة لحرّر آدم والسمّ الصامت انحفظت باسم واحد (game) ⬅️ بنفرّقهن باسم اللعبة عشان ترجع نقاطهن */
+      var gp = (e.p === 'game' || e.p === 'index') ? e.p + '~' + (e.g || '') : e.p;
+      var k = e.d + '|' + gp;
       byGD[k] = (byGD[k] || 0) + (e.n || 0);
     });
     Object.keys(byGD).forEach(function (k) {
@@ -270,9 +272,18 @@
     if (after > before) {
       toast('⭐ +' + (after - before) + ' نقطة · مجموعك هالشهر ' + after);
       TIERS.forEach(function (t) { if (before < t.pts && after >= t.pts && tierOk(t, p)) setTimeout(function () { toast(t.icon + ' مبروك! وصلتي ' + t.pts + ' نقطة: ' + t.label); }, 2600); });
+    } else if (!capWarned[rec.page || '']) {
+      /* النقاط ما زادت لأنها وصلت حد اللعبة اليوم ⬅️ نفهّمها بدل ما تفكر في خلل */
+      var today = dayKey(new Date(rec.date || Date.now())), gameToday = 0;
+      lsJ(logKey(p.pid), []).forEach(function (e) { if (e.d === today && e.p === (rec.page || '')) gameToday += e.n || 0; });
+      if (gameToday >= RULES.gameDayMax) {
+        capWarned[rec.page || ''] = true;
+        toast('✋ وصلتي ' + RULES.gameDayMax + ' نقطة من هاي اللعبة اليوم — العبي لعبة ثانية أو ارجعي بكرا لتزيدي نقاطك');
+      }
     }
     renderAll(); if (important) scheduleSync(1500);
   }
+  var capWarned = {};
   function monthPoints(mk) {
     var p = profile();
     return monthTotals(lsJ(logKey(p.pid), []))[mk || monthKey()] || 0;

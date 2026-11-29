@@ -17,7 +17,13 @@
   var LS_NAME = 'gm_student_name';
   var LS_CLASS = 'gm_student_class';
 
-  var page = (location.pathname.split('/').pop() || 'game').replace(/\.html?$/i, '');
+  /* الألعاب اللي بمجلد (palace/ و poison/) بتاخذ اسم المجلد، عشان ما يصير إلهن نفس الاسم ويتشاركوا حد النقاط اليومي */
+  var page = (function () {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var last = parts.pop() || 'game';
+    if (/^index(\.html?)?$/i.test(last) && parts.length) last = parts.pop();
+    return last.replace(/\.html?$/i, '') || 'game';
+  })();
   var sc = document.currentScript;
   var GAME = (sc && sc.getAttribute('data-game')) || '';
   /* قوائم الطالبات (gm-roster.js بنفس مجلد هاد الملف) */
