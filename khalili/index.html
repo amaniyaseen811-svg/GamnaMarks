@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>وصيّة الخليلي — GamnaMarks</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#07050c;color:#fff;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+#kh-canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;background:#000;outline:none}
+.kh-screen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box}
+#kh-home{background:radial-gradient(circle at 50% 35%,rgba(120,60,10,.35),rgba(5,3,10,.95) 65%),url(../khalili-cover.jpg) center/cover;z-index:60}
+#kh-home h1{font-size:clamp(34px,7vw,64px);margin:0 0 6px;color:#f0c45c;text-shadow:0 0 24px rgba(255,140,30,.6)}
+#kh-home p{margin:4px 0;font-size:clamp(15px,2.6vw,20px);opacity:.92;line-height:1.7}
+.kh-btn{font:bold 22px Tahoma,Arial,sans-serif;color:#1a0f02;background:linear-gradient(#f6d27a,#d99a2b);border:0;border-radius:14px;padding:14px 34px;margin:8px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.kh-btn.sec{background:rgba(255,255,255,.12);color:#fff;border:2px solid #f0c45c;font-size:18px}
+.kh-btn:disabled{opacity:.45}
+#kh-load{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;width:min(420px,80vw);text-align:center;font-size:14px}
+#kh-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;direction:ltr;margin-top:6px}
+#kh-fill{height:100%;width:0;background:linear-gradient(90deg,#f0c45c,#ff7b2e);transition:width .3s}
+#kh-video{background:#000;z-index:80;padding:0}
+#kh-video video{width:100%;height:100%;object-fit:contain;background:#000}
+#kh-vtitle{position:absolute;top:12px;left:0;right:0;font-size:18px;color:#f0c45c;pointer-events:none}
+#kh-skip{position:absolute;top:12px;left:14px;font:bold 16px Tahoma;color:#fff;background:rgba(40,25,5,.8);border:2px solid #f0c45c;border-radius:10px;padding:8px 18px;display:none}
+#kh-vplay{position:absolute}
+#kh-rotate{display:none;background:#07050c;z-index:90}
+#kh-rotate b{font-size:70px;display:block;margin-bottom:12px;animation:kt 2s infinite}
+#kh-rotate div{font-size:22px;line-height:1.8;color:#f0c45c}
+@keyframes kt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (pointer:coarse) and (orientation:portrait){body.kh-playing #kh-rotate{display:flex}}
+#kh-ctl{display:none;position:fixed;inset:0;z-index:40;pointer-events:none}
+body.kh-touch.kh-playing:not(.kh-panel) #kh-ctl{display:block}
+#kh-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:18px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(240,196,92,.6);pointer-events:auto;touch-action:none}
+#kh-knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(240,196,92,.75)}
+.kh-pad{position:absolute;bottom:22px;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(240,196,92,.6);color:#fff;font-size:28px;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.kh-pad.on{background:rgba(240,196,92,.6)}
+#kh-tl{right:calc(max(18px,env(safe-area-inset-right)) + 160px)}
+#kh-tr{right:max(18px,env(safe-area-inset-right))}
+#kh-run{right:calc(max(18px,env(safe-area-inset-right)) + 80px);bottom:100px;font-size:15px;font-weight:bold}
+#kh-done{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:45;display:none}
+body.kh-touch.kh-playing #gmRepBtn{display:none!important}
+#kh-err{margin-top:8px;font-size:12px;opacity:.6;direction:ltr}
+</style>
+<script src="../gm-report.js" data-game="وصيّة الخليلي"></script>
+</head>
+<body>
+<canvas id="kh-canvas" tabindex="-1"></canvas>
+
+<div id="kh-home" class="kh-screen">
+  <h1>وصيّة الخليلي</h1>
+  <p>لعبة غموض عن حقوق الملكية الفكرية — ثلاثة مستويات في البيت المسكون</p>
+  <p style="opacity:.75;font-size:15px">قبل كل مستوى فيديو قصير فيه القصة والمعلومات اللي بتحتاجيها</p>
+  <div style="margin-top:18px">
+    <button class="kh-btn" id="kh-go" disabled>▶ ابدئي</button>
+  </div>
+  <p id="kh-hint" style="font-size:14px;opacity:.7">اكتبي اسمك أول، لأنه رح يطلع على شهادتك</p>
+</div>
+
+<div id="kh-load"><span id="kh-ltxt">جاري تحميل اللعبة… 0%</span><div id="kh-bar"><div id="kh-fill"></div></div><div id="kh-err"></div></div>
+
+<div id="kh-rotate" class="kh-screen"><b>📱</b><div>لفّي الموبايل بالعرض<br>عشان تلعبي</div></div>
+
+<div id="kh-ctl">
+  <div id="kh-stick"><div id="kh-knob"></div></div>
+  <div class="kh-pad" id="kh-run">ركض</div>
+  <div class="kh-pad" id="kh-tl">↺</div>
+  <div class="kh-pad" id="kh-tr">↻</div>
+</div>
+<button class="kh-btn" id="kh-done">🏅 خلصت — احفظي نتيجتي</button>
+
+<script>
+(function () {
+  var BUILD = 'Build/';
+  var FILES = window.KH_FILES = {"dataUrl": ["khalili.data.unityweb.part1", "khalili.data.unityweb.part2", "khalili.data.unityweb.part3", "khalili.data.unityweb.part4", "khalili.data.unityweb.part5", "khalili.data.unityweb.part6", "khalili.data.unityweb.part7"]};
+  var VID = {
+    1: { h: '../khalili-l1-h.mp4', v: '../khalili-l1-v.mp4', t: 'المستوى الأول: حقّ المؤلِّف' },
+    2: { h: '../khalili-l2-h.mp4', v: '../khalili-l2-v.mp4', t: 'المستوى الثاني: العلامات والأسرار التجارية والتصميم الصناعي' },
+    3: { h: '../khalili-l3-h.mp4', v: '../khalili-l3-v.mp4', t: 'المستوى الثالث: براءة الاختراع والترخيص' }
+  };
+  var INTRO = window.KH_INTRO || null;   // { h:'..', v:'..' }
+  var touch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  if (touch) document.body.classList.add('kh-touch');
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- الاسم من نظام التقارير ---------- */
+  function studentName() {
+    try { if (window.GMReport && GMReport.started()) { var n = GMReport.data().name; if (n && n !== 'بدون اسم') return n; } } catch (e) {}
+    return '';
+  }
+  var nameTimer = setInterval(function () {
+    var ok = window.GMReport && GMReport.started();
+    $('kh-go').disabled = !ok;
+    $('kh-hint').textContent = ok ? ('أهلين ' + (studentName() || '') + ' 🌙 الاسم اللي رح يطلع على شهادتك: ' + (studentName() || '—')) : 'اكتبي اسمك أول، لأنه رح يطلع على شهادتك';
+  }, 400);
+
+  /* ---------- الفيديو ---------- */
+  var seen = {};
+  function playVideo(src, title, done) {
+    var o = document.createElement('div'); o.id = 'kh-video'; o.className = 'kh-screen';
+    o.innerHTML = '<video playsinline webkit-playsinline preload="auto"></video><div id="kh-vtitle"></div>' +
+      '<button class="kh-btn" id="kh-vplay">▶ شغّلي الفيديو</button><button id="kh-skip">تخطّي ⏭</button>';
+    document.body.appendChild(o);
+    var v = o.querySelector('video'), pl = o.querySelector('#kh-vplay'), sk = o.querySelector('#kh-skip'), fin = false;
+    o.querySelector('#kh-vtitle').textContent = title || '';
+    function end() { if (fin) return; fin = true; try { v.pause(); } catch (e) {} o.remove(); resumeAudio(); done && done(); }
+    v.onended = end; v.onerror = end; sk.onclick = end;
+    function go() { var p = v.play(); var s = function () { pl.style.display = 'none'; sk.style.display = 'block'; }; if (p && p.then) p.then(s, function () { pl.style.display = ''; }); else s(); }
+    pl.onclick = go;
+    v.src = src; go();
+  }
+  function pick(o) { var portrait = window.innerHeight > window.innerWidth; return portrait ? o.v : o.h; }
+  function levelVideo(n, done) {
+    if (seen[n] || !VID[n]) { done && done(); return; }
+    seen[n] = true;
+    exitFs();
+    playVideo(pick(VID[n]), VID[n].t, function () { enterFs(); done && done(); });
+  }
+
+  /* ---------- ملء الشاشة على الجوال ---------- */
+  function enterFs() { if (!touch) return; try { var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }
+  function exitFs() { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
+
+  /* ---------- تحميل يونتي (بيبلّش من أول ما تفتح الصفحة) ---------- */
+  var cfg = null, loaded = 0, total = 0;
+  function setP(p, msg) { $('kh-fill').style.width = Math.round(p) + '%'; $('kh-ltxt').textContent = msg || ('جاري تحميل اللعبة… ' + Math.round(p) + '%'); }
+  function fail(e) { setP(0, 'تعذّر تحميل اللعبة 😔 تأكدي من الإنترنت وحدّثي الصفحة'); $('kh-err').textContent = String(e && e.message || e); }
+  Object.keys(FILES).forEach(function (k) { total += FILES[k].length; });
+  var types = { codeUrl: 'application/wasm', frameworkUrl: 'application/javascript' };
+  var fetched = Promise.all(Object.keys(FILES).map(function (k) {
+    return Promise.all(FILES[k].map(function (p) {
+      return fetch(BUILD + p).then(function (r) { if (!r.ok) throw new Error('missing ' + p); return r.arrayBuffer(); })
+        .then(function (b) { loaded++; setP(85 * loaded / total); return b; });
+    })).then(function (bufs) { return [k, URL.createObjectURL(new Blob(bufs, types[k] ? { type: types[k] } : undefined))]; });
+  })).then(function (pairs) {
+    cfg = { companyName: 'GamnaMarks', productName: 'Khalili', productVersion: '1.0', streamingAssetsUrl: 'StreamingAssets',
+      cacheControl: function (u) { return u.indexOf('blob:') === 0 ? 'no-store' : 'must-revalidate'; } };
+    pairs.forEach(function (p) { cfg[p[0]] = p[1]; });
+    cfg.frameworkUrl = BUILD + 'khalili.framework.js.unityweb'; cfg.codeUrl = BUILD + 'khalili.wasm.unityweb';
+    if (touch) cfg.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    setP(85, 'خلص التحميل تقريبًا ✨');
+    return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BUILD + 'khalili.loader.js'; s.onload = res; s.onerror = rej; document.body.appendChild(s); });
+  }).catch(fail);
+
+  var started = false, unity = null;
+  function startUnity() {
+    if (started) return; started = true;
+    window.khaliliName = studentName();
+    document.body.classList.add('kh-playing');
+    enterFs();
+    $('kh-load').style.display = '';
+    fetched.then(function () {
+      if (!cfg) return;
+      return createUnityInstance($('kh-canvas'), cfg, function (p) { setP(85 + 15 * p); });
+    }).then(function (u) {
+      if (!u) return;
+      unity = u; window.khaliliUnity = u; $('kh-load').style.display = 'none';
+      try { $('kh-canvas').focus(); } catch (e) {}
+    }).catch(fail);
+  }
+
+  $('kh-go').onclick = function () {
+    window.khaliliName = studentName();
+    $('kh-home').style.display = 'none';
+    var go1 = function () { seen[1] = true; playVideo(pick(VID[1]), VID[1].t, startUnity); };
+    if (INTRO) playVideo(pick(INTRO), 'وصيّة الخليلي', go1); else go1();
+  };
+
+  /* ---------- نداءات اللعبة ---------- */
+  window.khaliliLevel = function (n) { if (n >= 2) levelVideo(n); };
+  window.khaliliPanel = function (on) { document.body.classList.toggle('kh-panel', !!on); if (on) resetJoy(); };
+  window.khaliliLevelDone = function (lv, score, max) {
+    var names = { 1: 'المستوى الأول: حقّ المؤلِّف', 2: 'المستوى الثاني: العلامات والأسرار التجارية', 3: 'المستوى الثالث: براءة الاختراع والترخيص' };
+    try { if (window.GMReport) GMReport.add(names[lv] || ('المستوى ' + lv), score, max); } catch (e) {}
+  };
+  window.khaliliGameDone = function (total, max, rank) {
+    try { if (window.GMReport) { GMReport.add('اللقب: ' + rank, 0, 0); GMReport.trophy(); } } catch (e) {}
+    $('kh-done').style.display = 'block';
+  };
+  $('kh-done').onclick = function () { exitFs(); if (window.GMReport) GMReport.finish(); };
+
+  /* ---------- صوت iPhone ---------- */
+  function resumeAudio() { try { var w = window.WEBAudio; if (w && w.audioContext && w.audioContext.state !== 'running') w.audioContext.resume(); } catch (e) {} }
+  ['touchstart', 'touchend', 'mousedown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, resumeAudio, true); });
+
+  /* ---------- أزرار الجوال: [يمين/يسار، قدّام/ورا، لف، ركض] ---------- */
+  var J = window.khaliliJoy = [0, 0, 0, 0];
+  function resetJoy() { J[0] = J[1] = J[2] = J[3] = 0; $('kh-knob').style.transform = ''; document.querySelectorAll('.kh-pad').forEach(function (b) { b.classList.remove('on'); }); }
+  var stick = $('kh-stick'), knob = $('kh-knob'), sid = null;
+  function stickMove(t) {
+    var r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
+    var dx = t.clientX - cx, dy = t.clientY - cy, d = Math.sqrt(dx * dx + dy * dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    J[0] = dx / R; J[1] = -dy / R;
+  }
+  stick.addEventListener('touchstart', function (e) { e.preventDefault(); var t = e.changedTouches[0]; sid = t.identifier; stickMove(t); }, { passive: false });
+  stick.addEventListener('touchmove', function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === sid) stickMove(e.changedTouches[i]); }, { passive: false });
+  var stickEnd = function (e) { for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === sid) { sid = null; J[0] = J[1] = 0; knob.style.transform = ''; } };
+  stick.addEventListener('touchend', stickEnd); stick.addEventListener('touchcancel', stickEnd);
+  function hold(id, on, off) {
+    var b = $(id);
+    b.addEventListener('touchstart', function (e) { e.preventDefault(); b.classList.add('on'); on(); }, { passive: false });
+    var up = function (e) { e.preventDefault(); b.classList.remove('on'); off(); };
+    b.addEventListener('touchend', up, { passive: false }); b.addEventListener('touchcancel', up, { passive: false });
+  }
+  hold('kh-tl', function () { J[2] = -1; }, function () { J[2] = 0; });
+  hold('kh-tr', function () { J[2] = 1; }, function () { J[2] = 0; });
+  hold('kh-run', function () { J[3] = 1; }, function () { J[3] = 0; });
+
+  /* ---------- زر الرئيسية بالتقرير: نطلع مجلد لفوق ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('#gmHome2,#gmLeave');
+    if (!t) return; e.stopImmediatePropagation(); e.preventDefault();
+    setTimeout(function () { location.href = '../index.html'; }, 150);
+  }, true);
+})();
+</script>
+</body>
+</html>
