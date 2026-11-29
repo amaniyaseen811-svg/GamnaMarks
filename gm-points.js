@@ -212,7 +212,7 @@
       var mt = monthTotals(log);
       Object.keys(mt).forEach(function (k) { months[k] = Math.max(months[k] || 0, mt[k]); });
       var total = 0; Object.keys(months).forEach(function (k) { total += months[k]; });
-      var out = { display: displayOf(p), type: p.type, klass: p.type === 'student' ? p.klass : '', verified: verifiedOf(p),
+      var out = { display: displayOf(p), type: p.type, klass: p.klass || '', verified: verifiedOf(p),
         log: JSON.stringify(log), months: JSON.stringify(months), total: total, updated: new Date().toISOString() };
       Object.keys(months).forEach(function (k) { if (k >= prevMonthKey()) out['m' + k] = months[k]; });
       return patchDoc(p.pid, out);
@@ -350,7 +350,7 @@
       loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js').then(function () { return loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth-compat.js'); });
     return ready.then(go).then(function (res) {
       var old = profile();
-      var np = { pid: 'go_' + res.user.uid, type: 'google', nick: old.nick || randomNick(), name: '', klass: '', chosen: true };
+      var np = { pid: 'go_' + res.user.uid, type: 'google', nick: old.nick || randomNick(), name: '', klass: old.type === 'student' ? '' : (old.klass || ''), chosen: true };
       /* نقاط الزائرة على هاد الجهاز بتنتقل للحساب (الإيميل نفسه ما بينحفظ) */
       if (old.type === 'guest') ls(logKey(np.pid), JSON.stringify(mergeLogs(lsJ(logKey(np.pid), []), lsJ(logKey(old.pid), []))));
       saveProfile(np); scheduleSync(0);
@@ -428,7 +428,7 @@
   function badgeTxt(p, name) {
     var ic = p.type === 'student' ? '🏫' : p.type === 'google' ? '✅' : '👤';
     /* الطالبة بيظهر جنب اسمها صفها وشعبتها */
-    var k = p.type === 'student' && p.klass ? ' <span style="font-size:12px;opacity:.8">(' + esc(p.klass) + ')</span>' : '';
+    var k = p.klass ? ' <span style="font-size:12px;opacity:.8">(' + esc(p.klass) + ')</span>' : '';
     return esc(name) + k + '<span class="gmpTag">' + ic + '</span>';
   }
 
@@ -570,18 +570,48 @@
     var box = document.createElement('div'); box.className = 'gmp';
     box.innerHTML = '<h3>🎯 كيف بدك تشاركي بالمسابقة؟</h3><div class="gmpSub">اختاري وحدة — وبتقدري تغيّريها بعدين</div>' +
       '<button class="gmpBtn main gmpBig" data-c="student">🏫 طالبة (مدرسة عمر بن عبد العزيز الثانوية للبنات)<small>نقاطك بتنحسب باسمك من أي جهاز، وإلك كل الجوائز</small></button>' +
+      '<button class="gmpBtn gmpBig" data-c="outside">🎒 طالبة من مدرسة ثانية<small>بتختاري صفك وشعبتك ومدرستك، وبتظهري بلقب</small></button>' +
       '<button class="gmpBtn gmpBig" data-c="google">✅ حساب Google<small>نقاطك محفوظة من أي جهاز، وبتظهري بلقب</small></button>' +
       '<button class="gmpBtn gmpBig" data-c="guest">👤 زائرة<small>بلقب جاهز، ونقاطك محفوظة على هاد الجهاز بس</small></button>' +
-      (p.chosen ? '<div class="gmpNote">طريقتك الحالية: ' + (p.type === 'student' ? '🏫 طالبة — ' + esc(p.name) : p.type === 'google' ? '✅ Google' : '👤 زائرة') + '</div>' : '') +
+      (p.chosen ? '<div class="gmpNote">طريقتك الحالية: ' + (p.type === 'student' ? '🏫 طالبة — ' + esc(p.name) : (p.type === 'google' ? '✅ Google' : '👤 زائرة') + (p.klass ? ' — ' + esc(p.klass) : '')) + '</div>' : '') +
       '<div class="gmpBtns"><button class="gmpBtn" id="gmpX">إغلاق</button></div>';
     openModal(box);
     box.querySelector('[data-c="student"]').onclick = studentInfo;
     box.querySelector('[data-c="google"]').onclick = function () { closeModal(); googleSignIn(); };
+    box.querySelector('[data-c="outside"]').onclick = outsideInfo;
     box.querySelector('[data-c="guest"]').onclick = function () {
       var q = profile(); if (q.type !== 'guest') q = guestProfile();
       q.chosen = true; saveProfile(q); scheduleSync(0); pickNick();
     };
     box.querySelector('#gmpX').onclick = closeModal;
+  }
+  /* طالبة من خارج العمرية: بتختار صفها وشعبتها وبتكتب اسم مدرستها، واسمها بيضل لقب */
+  var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
+  var SECS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+  function outsideInfo() {
+    var g = '', sc = '';
+    var box = document.createElement('div'); box.className = 'gmp';
+    function draw() {
+      box.innerHTML = '<h3>🎒 طالبة من مدرسة ثانية</h3><div class="gmpSub">اختاري صفك</div>' +
+        '<div class="gmpPick" style="grid-template-columns:repeat(3,1fr)">' + GRADES.map(function (x) { return '<button class="gmpBtn' + (g === x ? ' main' : '') + '" data-g="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="gmpSub">اختاري شعبتك</div><div class="gmpPick" style="grid-template-columns:repeat(6,1fr)">' + SECS.map(function (x) { return '<button class="gmpBtn' + (sc === x ? ' main' : '') + '" data-s="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="gmpSub">اسم مدرستك</div><input id="gmpSch" maxlength="30" autocomplete="off" placeholder="مثلاً: مدرسة الأمل" style="width:100%;padding:10px;border-radius:14px;border:2px solid #8b5cf6;background:#1b1238;color:#fff;font-size:17px">' +
+        '<div class="gmpNote" id="gmpOutNote"></div><div class="gmpBtns"><button class="gmpBtn" id="gmpBk">↩ رجوع</button><button class="gmpBtn main" id="gmpGo">حفظ ✔</button></div>';
+      var inp = box.querySelector('#gmpSch'); inp.value = box._sch || '';
+      inp.oninput = function () { box._sch = inp.value; };
+      Array.prototype.forEach.call(box.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { g = b.getAttribute('data-g'); draw(); }; });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { sc = b.getAttribute('data-s'); draw(); }; });
+      box.querySelector('#gmpBk').onclick = chooser;
+      box.querySelector('#gmpGo').onclick = function () {
+        var school = String(box._sch || '').replace(/[<>]/g, '').trim().slice(0, 30);
+        if (!g || !sc) { box.querySelector('#gmpOutNote').textContent = 'اختاري صفك وشعبتك ✍'; return; }
+        var q = profile(); if (q.type === 'student') q = guestProfile();
+        q.klass = g + ' ' + sc + (school ? ' — ' + school : ''); q.school = school; q.chosen = true;
+        saveProfile(q); scheduleSync(0); closeModal();
+        toast('🎒 أهلاً فيكِ! بتظهري: ' + (q.nick || '') + ' (' + q.klass + ')');
+      };
+    }
+    openModal(box); draw();
   }
   /* الرمز الشخصي بيضل جوّا الألعاب بس: هون بس بنشرحلها كيف تربط نقاطها */
   function studentInfo() {
