@@ -1,5 +1,5 @@
 // وصيّة الخليلي — جسر اللعبة مع صفحة منصة GamnaMarks
-// مكانه: Assets/HauntedCabin/Plugins/KhaliliWeb.jslib
+// مكانه: Assets/Plugins/WebGL/KhaliliWeb.jslib
 mergeInto(LibraryManager.library, {
   KW_Ready: function () {
     if (typeof window.khaliliReady === 'function') window.khaliliReady();
