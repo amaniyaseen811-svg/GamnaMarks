@@ -8,8 +8,8 @@ window.GM_CHAMP = {
   points: 12698,
   month: 'تشرين الثاني ٢٠٢٦',
   photo: 'champ/misk.jpg',
-  videoV: 'champ/misk-v.mp4',   /* طولي للجوال */
-  videoH: 'champ/misk-h.mp4',   /* عرضي للكمبيوتر والآيباد */
+  videoV: 'champ/misk-v.mp4?v=3',   /* طولي للجوال */
+  videoH: 'champ/misk-h.mp4?v=3',   /* عرضي للكمبيوتر والآيباد */
   until: '2026-12-31'
 };
 (function () {
