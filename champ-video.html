@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GamnaMarks — بطلة الشهر</title>
 <script>/* لازم تمر من صفحة الكود أول */try{if(sessionStorage.getItem("gm_entered")!=="1"){location.replace("subscribe.html");}}catch(e){}</script>
-<script src="gm-month-champ.js?v=3"></script>
+<script src="gm-month-champ.js?v=4"></script>
 <style>
   html,body{margin:0;height:100%;background:#070B22;overflow:hidden;font-family:system-ui,Tahoma,sans-serif}
   video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#070B22}
   #snd{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;
        padding:12px 24px;border:none;border-radius:30px;font:inherit;font-size:18px;font-weight:900;color:#2a1150;cursor:pointer;
        background:linear-gradient(90deg,#fde68a,#fbbf24);box-shadow:0 0 22px rgba(251,191,36,.8)}
-  #skip{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;
-        padding:12px 26px;border:none;border-radius:30px;font:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+  #bar{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;z-index:5;display:flex;gap:10px;justify-content:center}
+  #next,#skip{
+        padding:12px 22px;border:none;border-radius:30px;font:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
         background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899,#f97316);box-shadow:0 6px 20px rgba(139,92,246,.55)}
 </style>
 </head>
 <body>
 <video id="v" playsinline preload="auto"></video>
 <button id="snd">🔊 شغّلي الصوت</button>
-<button id="skip">ادخلي التطبيق 🚀</button>
+<div id="bar"><button id="next">التالي ⏭</button><button id="skip">ادخلي التطبيق 🚀</button></div>
 <script>
   var Q = new URLSearchParams(location.search);
   var NEXT = 'champions.html' + (Q.get('embed') ? '?embed=1' : '');
@@ -32,19 +33,26 @@
   if (!window.GM_CHAMP_ON || !GM_CHAMP_ON()) go();
   else {
     var v = document.getElementById('v'), snd = document.getElementById('snd');
-    /* الجوال (طولي) بياخذ الفيديو الطولي، والكمبيوتر والآيباد العرضي */
-    v.src = (innerHeight >= innerWidth) ? C.videoV : C.videoH;
-    v.addEventListener('ended', go);
-    v.addEventListener('error', go);
+    var tall = innerHeight >= innerWidth;
+    /* أول إشي فيديو البطلة الأولى، وبعده فيديوهات باقي البطلات */
+    var list = [C].concat(C.others || []), idx = 0, soundOk = true;
     try { if (pm) pm.pause(); } catch (e) {}
-    v.muted = false; v.volume = 1;
-    var p = v.play();
-    if (p && p.catch) p.catch(function(){
-      /* المتصفح منع الصوت التلقائي: نشغّل بدون صوت ونطلّع زر الصوت */
-      v.muted = true; v.play().catch(function(){});
-      snd.style.display = 'block';
-    });
-    snd.addEventListener('click', function(){ v.muted = false; v.play(); snd.style.display = 'none'; });
+    function playIdx(){
+      if (idx >= list.length) { go(); return; }
+      v.src = tall ? list[idx].videoV : list[idx].videoH;
+      document.getElementById('next').style.display = (idx < list.length - 1) ? '' : 'none';
+      v.muted = !soundOk; v.volume = 1;
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){
+        soundOk = false; v.muted = true; v.play().catch(function(){});
+        snd.style.display = 'block';
+      });
+    }
+    v.addEventListener('ended', function(){ idx++; playIdx(); });
+    v.addEventListener('error', function(){ idx++; playIdx(); });
+    snd.addEventListener('click', function(){ soundOk = true; v.muted = false; v.play(); snd.style.display = 'none'; });
+    document.getElementById('next').addEventListener('click', function(){ idx++; playIdx(); });
+    playIdx();
     document.getElementById('skip').addEventListener('click', go);
   }
 </script>

@@ -8,8 +8,15 @@ window.GM_CHAMP = {
   points: 12698,
   month: 'تشرين الثاني ٢٠٢٦',
   photo: 'champ/misk.jpg',
-  videoV: 'champ/misk-v.mp4?v=3',   /* طولي للجوال */
-  videoH: 'champ/misk-h.mp4?v=3',   /* عرضي للكمبيوتر والآيباد */
+  videoV: 'champ/misk-v.mp4?v=4',   /* طولي للجوال */
+  videoH: 'champ/misk-h.mp4?v=4',   /* عرضي للكمبيوتر والآيباد */
+  poster: 'champ/misk-poster.jpg?v=4',   /* أول صورة من الفيديو: بتطلع قبل الكود */
+  /* فيديوهات باقي البطلات: بيشتغلوا بعد فيديو البطلة الأولى */
+  others: [
+    { name: 'ميرال عليان', videoV: 'champ/meral-v.mp4?v=4', videoH: 'champ/meral-h.mp4?v=4' },
+    { name: 'صبا الكرمي', videoV: 'champ/saba-v.mp4?v=4', videoH: 'champ/saba-h.mp4?v=4' },
+    { name: 'منة الله جلاد', videoV: 'champ/menna-v.mp4?v=4', videoH: 'champ/menna-h.mp4?v=4' }
+  ],
   until: '2026-12-31'
 };
 (function () {
