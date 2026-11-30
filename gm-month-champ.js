@@ -10,7 +10,8 @@ window.GM_CHAMP = {
   photo: 'champ/misk.jpg',
   videoV: 'champ/misk-v.mp4?v=4',   /* طولي للجوال */
   videoH: 'champ/misk-h.mp4?v=4',   /* عرضي للكمبيوتر والآيباد */
-  poster: 'champ/misk-poster.jpg?v=4',   /* أول صورة من الفيديو: بتطلع قبل الكود */
+  poster: 'champ/misk-poster.jpg?v=4',   /* أول صورة من الفيديو */
+  loopV: 'champ/misk-loop-v.mp4?v=5', loopH: 'champ/misk-loop-h.mp4?v=5',   /* الصورة المتحركة (إضاءة وجنية) قبل الكود */
   /* فيديوهات باقي البطلات: بيشتغلوا بعد فيديو البطلة الأولى */
   others: [
     { name: 'ميرال عليان', videoV: 'champ/meral-v.mp4?v=4', videoH: 'champ/meral-h.mp4?v=4' },
