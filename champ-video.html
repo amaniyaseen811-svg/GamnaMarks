@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GamnaMarks — بطلة الشهر</title>
+<script>/* لازم تمر من صفحة الكود أول */try{if(sessionStorage.getItem("gm_entered")!=="1"){location.replace("subscribe.html");}}catch(e){}</script>
+<script src="gm-month-champ.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#070B22;overflow:hidden;font-family:system-ui,Tahoma,sans-serif}
+  video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#070B22}
+  #skip{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;
+        padding:12px 26px;border:none;border-radius:30px;font:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+        background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899,#f97316);box-shadow:0 6px 20px rgba(139,92,246,.55)}
+</style>
+</head>
+<body>
+<video id="v" autoplay muted playsinline preload="auto"></video>
+<button id="skip">ادخلي التطبيق 🚀</button>
+<script>
+  var Q = new URLSearchParams(location.search);
+  var NEXT = 'champions.html' + (Q.get('embed') ? '?embed=1' : '');
+  var C = window.GM_CHAMP, left = false;
+  function go(){ if (left) return; left = true; location.href = NEXT; }
+  if (!window.GM_CHAMP_ON || !GM_CHAMP_ON()) go();
+  else {
+    var v = document.getElementById('v');
+    /* الجوال (طولي) بياخذ الفيديو الطولي، والكمبيوتر والآيباد العرضي */
+    v.src = (innerHeight >= innerWidth) ? C.videoV : C.videoH;
+    v.muted = true;   /* موسيقى التطبيق بتضل شغالة من صفحة الكود */
+    v.addEventListener('ended', go);
+    v.addEventListener('error', go);
+    var p = v.play(); if (p && p.catch) p.catch(function(){});
+    document.getElementById('skip').addEventListener('click', go);
+  }
+</script>
+</body>
+</html>
