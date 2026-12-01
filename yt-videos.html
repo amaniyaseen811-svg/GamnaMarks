@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فيديوهات قناة GamnaMarks</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo','Tajawal',sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 20% 0%,#3b1d6e 0%,transparent 55%),radial-gradient(circle at 90% 100%,#0e4a6b 0%,transparent 50%),#0a0a1a}
+header{position:sticky;top:0;z-index:5;background:rgba(10,10,26,.88);backdrop-filter:blur(10px);
+  padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+header h1{font-size:19px;margin:0;flex:1}
+.btn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:30px;
+  padding:8px 16px;font:700 14px 'Cairo',sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.red{background:#e11d48;border-color:#e11d48}
+.summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px 12px 4px}
+.summary span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px}
+.tools input{flex:1;min-width:200px;max-width:420px;border-radius:30px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.06);color:#fff;padding:9px 16px;font:15px 'Cairo',sans-serif}
+.tools .btn.on{background:#7c3aed;border-color:#7c3aed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:12px 16px 40px;max-width:1300px;margin:auto}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;
+  text-decoration:none;color:#fff;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(124,58,237,.35)}
+.thumb{position:relative;aspect-ratio:16/9;background:#000}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rank{position:absolute;top:8px;inset-inline-start:8px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1a1a;
+  font-weight:900;border-radius:20px;padding:2px 10px;font-size:13px}
+.title{padding:10px 12px 4px;font-weight:700;font-size:15px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 12px;margin-top:auto}
+.meta span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.meta .views{background:rgba(225,29,72,.25);border-color:rgba(225,29,72,.6);font-size:15px}
+@media(max-width:520px){header h1{font-size:15px}header .btn{padding:7px 12px;font-size:13px}}
+.msg{text-align:center;padding:50px 20px;font-size:17px;opacity:.85}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" href="index.html">🏠 الرئيسية</a>
+  <h1>🎬 فيديوهات قناة جيمنا ماركس</h1>
+  <a class="btn red" href="https://www.youtube.com/@GamnaMarks?sub_confirmation=1" target="_blank" rel="noopener">▶️ اشتركي</a>
+</header>
+<div class="summary" id="summary"></div>
+<div class="tools">
+  <input id="q" type="search" placeholder="🔍 ابحثي عن فيديو…">
+  <button class="btn on" data-sort="new">الأحدث</button>
+  <button class="btn" data-sort="views">الأكثر مشاهدة</button>
+</div>
+<div class="grid" id="grid"><div class="msg">⏳ جاري تحميل الفيديوهات…</div></div>
+
+<script>
+var KEY = "AIzaSyDrShjOuJfLwdupvDl4YSHdYDhVAklEeW0", HANDLE = "GamnaMarks";
+var API = "https://www.googleapis.com/youtube/v3/";
+var CACHE = "gm_yt_videos", HOURS = 1;
+var videos = [], sortBy = "new";
+
+function fmt(n){ return (Number(n)||0).toLocaleString("en"); }
+function esc(s){ return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function get(path){ return fetch(API+path+"&key="+KEY).then(function(r){return r.json();}); }
+function ago(d){
+  var days = Math.floor((Date.now()-new Date(d))/86400000);
+  if (days < 1) return "اليوم"; if (days < 2) return "أمس";
+  if (days < 30) return "قبل " + days + " يوم";
+  var m = Math.floor(days/30); if (m < 12) return "قبل " + m + " شهر";
+  return "قبل " + Math.floor(m/12) + " سنة";
+}
+
+function render(){
+  var q = document.getElementById("q").value.trim();
+  var list = videos.filter(function(v){ return !q || v.title.indexOf(q) !== -1; });
+  var byViews = videos.slice().sort(function(a,b){return b.views-a.views;});
+  list.sort(sortBy === "views" ? function(a,b){return b.views-a.views;} : function(a,b){return a.date < b.date ? 1 : -1;});
+  var total = videos.reduce(function(s,v){return s+v.views;},0);
+  document.getElementById("summary").innerHTML =
+    "<span>🎬 " + fmt(videos.length) + " فيديو</span><span>👁️ " + fmt(total) + " مشاهدة لكل الفيديوهات</span>";
+  var g = document.getElementById("grid");
+  if (!list.length){ g.innerHTML = '<div class="msg">ما في فيديوهات بهالاسم</div>'; return; }
+  g.innerHTML = list.map(function(v){
+    var r = byViews.indexOf(v) + 1;
+    return '<a class="card" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">'
+      + '<div class="thumb"><img loading="lazy" src="' + esc(v.thumb) + '" alt="">'
+      + (r <= 3 && v.views > 0 ? '<span class="rank">🏆 ' + r + '</span>' : '') + '</div>'
+      + '<div class="title">' + esc(v.title) + '</div>'
+      + '<div class="meta"><span class="views">👁️ ' + fmt(v.views) + ' مشاهدة</span>'
+      + '<span>👍 ' + fmt(v.likes) + '</span><span>🕒 ' + ago(v.date) + '</span></div></a>';
+  }).join("");
+}
+
+function load(){
+  var c = null;
+  try { c = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch(e){}
+  if (c && c.v && c.v.length){ videos = c.v; render(); if (Date.now() - c.t < HOURS*3600000) return; }
+  get("channels?part=contentDetails&forHandle=" + HANDLE).then(function(j){
+    var up = j.items[0].contentDetails.relatedPlaylists.uploads, ids = [];
+    function page(tok){
+      return get("playlistItems?part=contentDetails&maxResults=50&playlistId=" + up + (tok ? "&pageToken=" + tok : "")).then(function(p){
+        (p.items||[]).forEach(function(it){ ids.push(it.contentDetails.videoId); });
+        return p.nextPageToken ? page(p.nextPageToken) : ids;
+      });
+    }
+    return page("");
+  }).then(function(ids){
+    var batches = [];
+    for (var i = 0; i < ids.length; i += 50) batches.push(ids.slice(i, i+50));
+    return Promise.all(batches.map(function(b){ return get("videos?part=snippet,statistics&id=" + b.join(",")); }));
+  }).then(function(res){
+    var out = [];
+    res.forEach(function(r){ (r.items||[]).forEach(function(v){
+      var t = v.snippet.thumbnails || {};
+      out.push({ id: v.id, title: v.snippet.title, date: v.snippet.publishedAt,
+        thumb: (t.medium || t.high || t.default || {}).url || "",
+        views: Number(v.statistics.viewCount)||0, likes: Number(v.statistics.likeCount)||0 });
+    }); });
+    videos = out;
+    try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), v: out })); } catch(e){}
+    render();
+  }).catch(function(){
+    if (!videos.length) document.getElementById("grid").innerHTML = '<div class="msg">⚠️ ما قدرنا نجيب الفيديوهات هلأ، جرّبي كمان شوي</div>';
+  });
+}
+
+document.getElementById("q").addEventListener("input", render);
+document.querySelectorAll("[data-sort]").forEach(function(b){
+  b.addEventListener("click", function(){
+    sortBy = b.getAttribute("data-sort");
+    document.querySelectorAll("[data-sort]").forEach(function(x){ x.classList.toggle("on", x === b); });
+    render();
+  });
+});
+load();
+</script>
+</body>
+</html>
