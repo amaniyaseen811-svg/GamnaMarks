@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GamnaMarks — بطلة الشهر</title>
 <script>/* لازم تمر من صفحة الكود أول */try{if(sessionStorage.getItem("gm_entered")!=="1"){location.replace("subscribe.html");}}catch(e){}</script>
-<script src="gm-month-champ.js?v=5"></script>
+<script src="gm-month-champ.js?v=6"></script>
 <style>
   html,body{margin:0;height:100%;background:#070B22;overflow:hidden;font-family:system-ui,Tahoma,sans-serif}
   video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#070B22}
@@ -24,12 +24,13 @@
 <div id="bar"><button id="next">التالي ⏭</button><button id="skip">ادخلي التطبيق 🚀</button></div>
 <script>
   var Q = new URLSearchParams(location.search);
-  var NEXT = 'champions.html' + (Q.get('embed') ? '?embed=1' : '');
+  /* بعد فيديوهات البطلات الأربعة: صفحة المسابقة مباشرة (شاشة الترتيب والجوائز مخفية) */
+  var NEXT = 'contest.html';
   var C = window.GM_CHAMP, left = false;
   /* موسيقى صفحة الكود (إذا الفيديو جوّا إطارها) بتوقف وقت الفيديو، وبترجع بعده */
   var pm = null; try { pm = parent && parent !== window ? parent.document.getElementById('gmMus') : null; } catch (e) {}
   var pmWas = pm && !pm.paused;
-  function go(){ if (left) return; left = true; try { if (pm && pmWas) pm.play(); } catch (e) {} location.href = NEXT; }
+  function go(){ if (left) return; left = true; try { if (Q.get('embed') && parent !== window) { parent.location.href = NEXT; return; } } catch (e) {} location.href = NEXT; }
   if (!window.GM_CHAMP_ON || !GM_CHAMP_ON()) go();
   else {
     var v = document.getElementById('v'), snd = document.getElementById('snd');
