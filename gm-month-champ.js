@@ -31,6 +31,8 @@ window.GM_CHAMP = {
     '@keyframes gmcPop{from{transform:scale(.6);opacity:0}}' +
     '.gmcRing{position:relative;display:inline-block;border-radius:50%;padding:4px;isolation:isolate;animation:gmcGlow 2s ease-in-out infinite}' +
     '.gmcRing::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(#fcd34d,#fff7d6,#f472b6,#8b5cf6,#38bdf8,#fcd34d);animation:gmcSpin 2.6s linear infinite}' +
+    '@keyframes gmcBeat{0%,100%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.5);filter:brightness(1.3) drop-shadow(0 0 14px rgba(252,211,77,1))}55%{transform:scale(1.42);filter:brightness(1.25) drop-shadow(0 0 18px rgba(244,114,182,.9))}}' +
+    '.gmcPulse{display:inline-block;position:relative;z-index:6;animation:gmcBeat 2.6s ease-in-out infinite;transform-origin:center}' +
     '.gmcRing img{display:block;border-radius:50%;object-fit:cover;border:3px solid #160c35}';
   var st = document.createElement('style'); st.textContent = css;
   (document.head || document.documentElement).appendChild(st);

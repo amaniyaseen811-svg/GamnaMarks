@@ -2532,7 +2532,7 @@ function startPlayverse(){
   </div>
   <div class="app-slogan">Learn . Play . Compete</div>
   <div class="stats-bar">
-    <div class="stat" id="gmChampStat" style="display:none;gap:8px;align-items:center"></div>
+    <div class="stat" id="gmChampStat" style="display:none;gap:10px;align-items:center;overflow:visible;padding-inline-start:14px"></div>
     <div class="stat">🎯 <span id="gameCount">0</span> <span data-i18n="statGames">لعبة</span></div>
     <div class="stat">📚 <span id="subjectCount">0</span> <span data-i18n="statSubjects">مادة</span></div>
     <div class="stat" id="gmVisitorCounter" style="display:none" title="">👥 <span id="gmVisitorsNum">0</span> زائر</div>
@@ -3351,13 +3351,13 @@ function skipGameIntro(){
 <script src="gm-winner.js" defer></script>
 <script src="gm-hub.js" defer></script>
 <script src="gm-yt-stats.js" defer></script>
-<script src="gm-month-champ.js?v=6"></script>
+<script src="gm-month-champ.js?v=7"></script>
 <script>
 /* بطلة الشهر بدائرة مضيئة جنب عدد الزيارات */
 (function(){
   if(!window.GM_CHAMP_ON||!GM_CHAMP_ON())return;
   var el=document.getElementById('gmChampStat'); if(!el)return;
-  el.innerHTML=GM_CHAMP_RING(50)+'<span style="display:inline-flex;flex-direction:column;line-height:1.15;text-align:right">'+
+  el.innerHTML='<span class="gmcPulse">'+GM_CHAMP_RING(50)+'</span>'+'<span style="display:inline-flex;flex-direction:column;line-height:1.15;text-align:right">'+
     '<b style="color:#fcd34d;font-size:.8em">👑 بطلة الشهر</b><span>'+GM_CHAMP.name+'</span>'+
     '<small style="font-size:.72em;opacity:.9;color:#fff;text-shadow:none">'+GM_CHAMP.klass+' · '+GM_CHAMP.points.toLocaleString('en')+' نقطة</small></span>';
   el.style.display='inline-flex';
