@@ -7,6 +7,19 @@
   var DOC = "projects/cursed-castle-bb43b/databases/(default)/documents/gm_stats/games";
   var BASE = "https://firestore.googleapis.com/v1/";
   var stats = {};
+  /* أرقام حقيقية من النتائج المحفوظة قبل بدء العدّ (١ كانون الأول ٢٠٢٦):
+     زيارة = مرة لعب محفوظة، زائر = بنت مختلفة */
+  var BASE_COUNTS = {
+    g_lumo_html:       { visits: 34, visitors: 13 },
+    g_sally_html:      { visits: 6,  visitors: 6 },
+    g_castle_html:     { visits: 5,  visitors: 4 },
+    g_ifclauses_html:  { visits: 4,  visitors: 3 },
+    g_room90_html:     { visits: 3,  visitors: 2 }
+  };
+  function withBase(id){
+    var s = stats[id] || { visits: 0, visitors: 0 }, b = BASE_COUNTS[id] || { visits: 0, visitors: 0 };
+    return { visits: s.visits + b.visits, visitors: s.visitors + b.visitors };
+  }
 
   function idOf(href){
     var f = String(href || "").split("#")[0].split("?")[0].split("/").pop();
@@ -50,11 +63,19 @@
       + "background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e8e8ff}";
     document.head.appendChild(st);
   }
+  function note(){
+    var grid = document.getElementById("gamesGrid");
+    if (!grid || document.getElementById("gmGStatsNote")) return;
+    var n = document.createElement("div"); n.id = "gmGStatsNote";
+    n.style.cssText = "text-align:center;font-size:13px;color:#cfd2ff;opacity:.85;margin:6px 12px 10px";
+    n.textContent = "👁️ العدّ لكل لعبة بدأ من ١ كانون الأول ٢٠٢٦";
+    grid.parentNode.insertBefore(n, grid);
+  }
   function paint(){
     var cards = document.querySelectorAll("#gamesGrid a.game-card");
     for (var i = 0; i < cards.length; i++){
       var c = cards[i], info = c.querySelector(".game-info"); if (!info) continue;
-      var s = stats[idOf(c.getAttribute("href"))] || { visits: 0, visitors: 0 };
+      var s = withBase(idOf(c.getAttribute("href")));
       var box = info.querySelector(".gm-gstats");
       if (!box){ box = document.createElement("div"); box.className = "gm-gstats"; info.appendChild(box); }
       var html = "<span>👁️ " + fmt(s.visits) + " زيارة</span><span>👥 " + fmt(s.visitors) + " زائر</span>";
@@ -75,7 +96,7 @@
     }).catch(function(){});
   }
   function init(){
-    css(); paint(); load();
+    css(); note(); paint(); load();
     var grid = document.getElementById("gamesGrid");
     if (grid && window.MutationObserver){
       var t = null;
