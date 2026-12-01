@@ -762,22 +762,35 @@ body{
     return a;
   }
 
+  var wanted = false; // هل لازم موسيقى البداية تشتغل الآن؟
   window.playPickerMusic = function(){
     var au = el();
     if (!au) return;
+    wanted = true;
     try {
       au.volume = 0.55;
       if (au.readyState === 0) { try { au.load(); } catch(e){} }
       var pr = au.play();
       if (pr && pr.catch) pr.catch(function(){
-        // retry once after a beat (mobile autoplay guard)
-        setTimeout(function(){ var p2 = au.play(); if (p2 && p2.catch) p2.catch(function(){}); }, 350);
+        // retry once after a beat (mobile autoplay guard) — فقط إذا لسا مطلوبة
+        setTimeout(function(){
+          if (!wanted) return;
+          var p2 = au.play(); if (p2 && p2.catch) p2.catch(function(){});
+        }, 350);
       });
     } catch(e){}
+  };
+  // إيقاف فوري بدون تلاشي (يُستدعى عند بدء موسيقى الشاشة الرئيسية)
+  window.killPickerMusic = function(){
+    wanted = false;
+    var au = el();
+    if (!au) return;
+    try { au.pause(); au.currentTime = 0; } catch(e){}
   };
 
   // تلاشي تدريجي عند الخروج (بدل القطع المفاجئ)
   window.stopPickerMusic = function(){
+    wanted = false;
     var au = el();
     if (!au) return;
     try {
@@ -852,6 +865,8 @@ body{
   // تشغيل بتلاشي تدريجي للأعلى
   window.playHomeMusic = function(){
     wantPlay = true;
+    // ضمان: موسيقى البداية (bg.mp3) لازم توقف قبل ما تبدأ موسيقى الرئيسية
+    try { if (typeof window.killPickerMusic === 'function') window.killPickerMusic(); } catch(e){}
     var b = btn();
     if (b) b.style.display = 'flex';
     paintBtn();
@@ -911,6 +926,7 @@ body{
 
   // فتح قفل التشغيل: يجب أن يُستدعى داخل لمسة المستخدم مباشرة (شرط iOS/Safari)
   window.unlockHomeAudio = function(){
+    try { if (typeof window.killPickerMusic === 'function') window.killPickerMusic(); } catch(e){}
     if (muted) return;
     var au = el();
     if (!au) return;
