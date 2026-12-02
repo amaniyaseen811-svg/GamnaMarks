@@ -5,6 +5,7 @@
 window.GM_CHAMP = {
   name: 'مسك شلبي',
   klass: 'التاسع د',
+  country: 'فلسطين',   /* بيظهر تحت الاسم بين قوسين بالشاشة الرئيسية */
   points: 12698,
   month: 'تشرين الثاني ٢٠٢٦',
   photo: 'champ/misk.jpg',
