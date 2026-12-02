@@ -18,8 +18,8 @@
 <meta name="twitter:title" content="GamnaMarks - تعلّم بالمغامرة">
 <meta name="twitter:description" content="منصة تعليمية تفاعلية جديدة - العبي واتعلمي بطريقة ممتعة!">
 <link rel="manifest" href="manifest.json?v=2">
-<link rel="apple-touch-icon" href="gamnamarks-logo.png?v=2">
-<link rel="icon" type="image/png" href="gamnamarks-logo.png?v=2">
+<link rel="apple-touch-icon" href="gamnamarks-icon-192.png">
+<link rel="icon" type="image/png" href="gamnamarks-icon-192.png">
 <meta name="apple-mobile-web-app-title" content="GamnaMarks">
 <title>GamnaMarks - تعلّم بالمغامرة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
@@ -353,9 +353,6 @@ body{
   0%,100%{ box-shadow:0 0 26px rgba(124,58,237,.5), inset 0 0 20px rgba(0,0,0,.4); }
   50%    { box-shadow:0 0 46px rgba(6,182,212,.7), inset 0 0 20px rgba(0,0,0,.4); }
 }
-@media (prefers-reduced-motion: reduce){
-  .ml-ring,.ml-ring2,.ml-spark,.ml-core{ animation:none !important; }
-}
 
 /* ===== شاشة اختيار اللغة: اللوجو + الحلقات ===== */
 .pick-logo{
@@ -459,7 +456,7 @@ body{
 @keyframes lbSpin{ to{ transform:rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce){
-  .pl-orbit,.pl-orbit2,.pl-spark,.pl-img,.lang-btn::before{ animation:none !important; }
+  .lang-btn::before{ animation:none !important; }
 }
 
 /* ===== خلفية سحرية متوهّجة خلف اللوجو ===== */
@@ -502,9 +499,6 @@ body{
   0%  { transform:rotate(0deg)   scale(1);    }
   50% { transform:rotate(180deg) scale(1.08); }
   100%{ transform:rotate(360deg) scale(1);    }
-}
-@media (prefers-reduced-motion: reduce){
-  .ml-aura,.ml-nebula{ animation:none !important; }
 }
 
 /* اللغة المختارة سابقاً */
@@ -700,7 +694,7 @@ body{
     <div class="pl-orbit"></div>
     <div class="pl-orbit pl-orbit2"></div>
     <div class="pl-spark"></div>
-    <video autoplay muted loop playsinline style="position:absolute;width:60%;height:60%;object-fit:contain;"><source src="gamnamarks-logo.mp4" type="video/mp4">Your browser does not support the video tag.</video>
+    <img src="gamnamarks-logo-spin.webp" alt="GamnaMarks" decoding="async" style="position:absolute;width:60%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%">
   </div>
 
   <div id="pickerTitle" style="font-size:18px;font-weight:900;color:#e2e8f0;text-align:center;line-height:1.7">
@@ -715,9 +709,7 @@ body{
   
   <!-- اللوجو المتحرك (الفيديو) -->
   <div style="position:relative;width:160px;height:160px;margin-top:30px;display:flex;align-items:center;justify-content:center;border:3px solid rgba(74,222,128,.5);border-radius:50%;background:rgba(74,222,128,.05);box-shadow:0 0 30px rgba(74,222,128,.2)">
-    <video autoplay muted loop playsinline preload="auto" style="width:90%;height:90%;object-fit:contain;border-radius:50%">
-      <source src="gamnamarks-logo.mp4" type="video/mp4">
-    </video>
+    <img src="gamnamarks-logo-spin.webp" alt="GamnaMarks" decoding="async" style="width:90%;height:90%;object-fit:contain;border-radius:50%">
   </div>
 
   <!-- النص الرئيسي -->
@@ -1055,7 +1047,7 @@ body{
     <div class="gate-spark"></div>
     <div class="gate-spark s2"></div>
     <div class="gate-spark s3"></div>
-    <video autoplay muted loop playsinline preload="auto" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:55%;height:55%;object-fit:contain;z-index:10;border-radius:50%;"><source src="gamnamarks-logo.mp4" type="video/mp4">Your browser does not support video</video>
+    <img src="gamnamarks-logo-spin.webp" alt="GamnaMarks" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:55%;height:55%;object-fit:contain;z-index:10;border-radius:50%;">
   </div>
   <div class="gate-title" style="display:none;">GamnaMarks</div>
   <div class="gate-tap" id="gateTapTxt">✨ اضغط للدخول ✨</div>
@@ -1090,6 +1082,10 @@ function enterFromGate(){
     gate.style.opacity = '0';
     setTimeout(function(){ gate.style.display = 'none'; }, 450);
   }
+  /* اللغة بتنطلب أول مرة بس؛ بعدها بتنحفظ (وبتتغيّر من زر اللغة فوق) */
+  var saved = null;
+  try { saved = localStorage.getItem('pv_lang'); } catch(e){}
+  if (saved && typeof setLang === 'function') { setLang(saved); return; }
   var p = document.getElementById('langPicker');
   if (p) p.style.display = 'flex';
 }
@@ -1755,12 +1751,10 @@ function setLang(l){
   var p = document.getElementById('langPicker');
   if (p) p.style.display = 'none';
   
-  // إظهار صفحة العرض المجاني بدل الشاشة الرئيسية مباشرة
-  var freeOffer = document.getElementById('freeOfferScreen');
-  if (freeOffer) freeOffer.style.display = 'flex';
-  
+  // صفحة «مجاني الآن» مخفية: بعد اختيار اللغة على الشاشة الرئيسية مباشرة
   applyLang();
   try { if (typeof stopPickerMusic === 'function') stopPickerMusic(); } catch(e){}
+  startPlayverse();
 }
 
 // ===== دالة البدء من صفحة العرض المجاني =====
@@ -1768,8 +1762,9 @@ function startPlayverse(){
   var freeOffer = document.getElementById('freeOfferScreen');
   if (freeOffer) freeOffer.style.display = 'none';
   
+  /* شاشة «ابدأ المغامرة» مخفية: على شاشة الألعاب مباشرة */
   var sp = document.getElementById('splashScreen');
-  if (sp) sp.style.visibility = '';
+  if (sp) sp.style.display = 'none';
   
   // (1) نفتح قفل صوت الشاشة الرئيسية
   try { if (typeof unlockHomeAudio === 'function') unlockHomeAudio(); } catch(e){}
@@ -2273,7 +2268,7 @@ function startPlayverse(){
     <div class="shooting-star" style="top:30%;left:0;animation-delay:0s"></div>
     <div class="shooting-star" style="top:60%;left:0;animation-delay:1s"></div>
     <div class="shooting-star" style="top:20%;right:0;animation-delay:1.5s;animation-direction:reverse"></div>
-    <video id="splashLogo" autoplay muted loop playsinline preload="auto" style="border-radius:50%;max-height:55vh"><source src="gamnamarks-logo.mp4" type="video/mp4"></video>
+    <img id="splashLogo" src="gamnamarks-logo-spin.webp" alt="GamnaMarks" style="border-radius:50%;max-height:55vh;width:min(55vh,80vw);height:auto">
     <div class="splash-sparkle" style="top:25%;left:15%;animation-delay:0.5s"></div>
     <div class="splash-sparkle" style="top:30%;right:20%;animation-delay:1s"></div>
     <div class="splash-sparkle" style="bottom:30%;left:25%;animation-delay:1.5s"></div>
@@ -2544,7 +2539,7 @@ function startPlayverse(){
     <div class="ml-ring"></div>
     <div class="ml-ring ml-ring2"></div>
     <div class="ml-spark"></div>
-    <div class="ml-core"><img src="gamnamarks-logo.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>
+    <div class="ml-core"><img src="gamnamarks-logo-spin.webp" alt="GamnaMarks" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>
   </div>
   <div class="app-slogan">Learn . Play . Compete</div>
   <div class="stats-bar">
@@ -3294,7 +3289,7 @@ function skipGameIntro(){
 
 </script>
 
-<script src="gamnamarks-lock.js"></script>
+
 
 
 <!-- ===== خلفية مغبّشة للفيديوهات العامودية على الشاشات العريضة ===== -->

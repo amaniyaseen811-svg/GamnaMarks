@@ -35,8 +35,8 @@
   else {
     var v = document.getElementById('v'), snd = document.getElementById('snd');
     var tall = innerHeight >= innerWidth;
-    /* أول إشي فيديو البطلة الأولى، وبعده فيديوهات باقي البطلات */
-    var list = [C].concat(C.others || []), idx = 0, soundOk = true;
+    /* بعد الكود: فيديوهات باقي البطلات بس */
+    var list = (C.others && C.others.length) ? C.others : [C], idx = 0, soundOk = true; /* فيديو البطلة الأولى بيطلع قبل الكود بس */
     try { if (pm) pm.pause(); } catch (e) {}
     function playIdx(){
       if (idx >= list.length) { go(); return; }
