@@ -1665,7 +1665,7 @@ let qTimer = null, qLeft = 20;
 const Q_SECONDS = 20;
 
 /* --- تنقّل --- */
-function goScreen(id, remember){
+function goScreen(id, remember){ if(id==='ws'&&window.GMHardWS){GMHardWS.open();return;}
   if(remember !== false){
     const cur = document.querySelector('.screen.active');
     if(cur && cur.id !== id) screenStack.push(cur.id);
@@ -1779,7 +1779,7 @@ document.getElementById('cvVideo').addEventListener('click', ()=>{
 });
 
 /* --- أوراق العمل --- */
-function loadSheet(which){
+function loadSheet(which){ if(window.GMHardWS&&which!=='key')return;
   if(which === 'key'){
     const pass = prompt('كلمة مرور المعلمة لعرض مفتاح الإجابة:');
     if(pass !== 'amani2026'){ alert('كلمة المرور غير صحيحة.'); return; }
@@ -3801,6 +3801,7 @@ if(INTRO_VIDEO){
 <script src="pvkit.js"></script>
 <script src="gm-report.js"></script>
 <script src="hardws/mgmt.js"></script>
-<script src="gm-hardws.js" data-bank="mgmtfunc" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="mgmtfunc" data-soft="1" data-after="0"></script>
 </body>
 </html>

@@ -2115,7 +2115,7 @@ function openCup(){if(window.GMReport&&GMReport.trophy)GMReport.trophy();
     + '<br>الآن حان وقت ورقتَي العمل ✏️';
   clearBG(); pushScore(true); beep('win'); show('s-cup');
 }
-function showWS(n){ show(n===1?'s-ws1':'s-ws2'); }
+function showWS(n){ if(window.GMHardWS){GMHardWS.open();return;} show(n===1?'s-ws1':'s-ws2'); }
 
 /* ===== الجائزة ===== */
 
@@ -2241,6 +2241,7 @@ function showResult(){
 </script>
 <script src="gm-report.js"></script>
 <script src="hardws/lang-math.js"></script>
-<script src="gm-hardws.js" data-bank="letters" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="letters" data-soft="1" data-after="0"></script>
 </body>
 </html>

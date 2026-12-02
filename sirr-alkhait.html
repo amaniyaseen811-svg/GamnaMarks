@@ -1468,7 +1468,7 @@ function showTrophy(){if(window.GMReport&&GMReport.trophy)GMReport.trophy();
  $('s-trophy').appendChild(b);go('s-trophy');}
 
 /* ============ أوراق العمل ============ */
-function openWs(){sTap();$('wsPaper').style.display='none';$('wsPrintBtn').style.display='none';go('s-ws');}
+function openWs(){if(window.GMHardWS){GMHardWS.open();return;}sTap();$('wsPaper').style.display='none';$('wsPrintBtn').style.display='none';go('s-ws');}
 const LET=()=>lang==='ar'?['أ','ب','ج','د']:['A','B','C','D'];
 function wsLine(n){return '<span class="wline"></span>'.repeat(n||1);}
 function wsOne(q,i,key){
@@ -1676,6 +1676,7 @@ setBg(BG.cover);
 <script src="pvkit.js"></script>
 <script src="gm-report.js"></script>
 <script src="hardws/mgmt.js"></script>
-<script src="gm-hardws.js" data-bank="fashion" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="fashion" data-soft="1" data-after="0"></script>
 </body>
 </html>

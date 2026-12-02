@@ -2188,7 +2188,7 @@ function burst(n){
 }
 
 /* ================= أوراق العمل ================= */
-function openWorksheetPicker(){
+function openWorksheetPicker(){ if(window.GMHardWS){GMHardWS.open();return;}
   document.getElementById('wsSheet').innerHTML=
     `<div class="ws-head"><h2>أوراق عمل خليج الأبطال</h2><p>لكل مستوى ورقتان: عادية للتدريب، وصعبة للتحدي</p></div>`+
     LEVELS.map((lv,i)=>`<div class="ws-sec" style="margin-top:18px">${lv.title}</div>
@@ -2230,7 +2230,7 @@ function openHardWorksheet(idx){
       👩‍🏫 المعلّمة: ______________ &nbsp;&nbsp; التقدير: ______________</div>`;
   setBG('cover'); showScreen('scWorksheet');
 }
-function openWorksheet(idx,hard){
+function openWorksheet(idx,hard){ if(window.GMHardWS){GMHardWS.open();return;}
   if(hard) return openHardWorksheet(idx);
   const lv=LEVELS[idx], qs=buildQuestions(idx);
   const rows=qs.map((q,i)=>`<div class="ws-q"><span>${ar(i+1)}) ${ar(q.a)} × ${ar(q.b)} =</span><i></i></div>`).join('');
@@ -2396,6 +2396,7 @@ renderHome();
 </script>
 <script src="gm-report.js"></script>
 <script src="hardws/lang-math.js"></script>
-<script src="gm-hardws.js" data-bank="multiply" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="multiply" data-soft="1" data-after="0"></script>
 </body>
 </html>

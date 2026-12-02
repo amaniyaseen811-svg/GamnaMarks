@@ -516,7 +516,7 @@ table.dash tr.top td{color:var(--signal)}
       </button>
     </div>
     <div class="tools">
-      <button class="icon-btn" id="wsPre"><b>📄</b><span data-i18n="wsPre">ورقة قبل اللعب</span></button>
+      <button class="icon-btn" id="wsPre"><b>📄</b><span data-i18n="wsBtn">ورقة عمل</span></button>
       <button class="icon-btn" id="wsPost"><b>📝</b><span data-i18n="wsPost">ورقة بعد اللعب</span></button>
       <button class="icon-btn" id="wsKey"><b>🔑</b><span data-i18n="wsKey">نموذج الإجابة</span></button>
     </div>
@@ -4878,10 +4878,11 @@ function doPrint(html){
   const wasOn=musicOn; if(wasOn&&!bgm.paused) bgm.pause();
   setTimeout(()=>{ window.print(); if(wasOn) tryPlay(); },250);
 }
-$('wsPre').onclick=()=>doPrint(sheetPre());
-$('wsPost').onclick=()=>doPrint(sheetPost());
+const gmWs=()=>{ if(window.GMHardWS) GMHardWS.open(); };
+$('wsPre').onclick=gmWs; $('wsPost').style.display='none'; $('wsKey').style.display='none';
+/* $('wsPost') مخفي */
 $('wsKey').onclick=()=>doPrint(sheetKey());
-$('wsPost2').onclick=()=>doPrint(sheetPost());
+$('wsPost2').onclick=gmWs;
 $('certBtn').onclick=()=>doPrint(cert());
 
 $('musicBtn').onclick=toggleMusic;
@@ -5330,6 +5331,7 @@ window.addEventListener('load', () => {
 
 <script src="gm-report.js"></script>
 <script src="hardws/sci-a.js"></script>
-<script src="gm-hardws.js" data-bank="ph" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="ph" data-soft="1" data-after="0"></script>
 </body>
 </html>

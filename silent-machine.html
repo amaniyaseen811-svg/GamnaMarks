@@ -1670,7 +1670,7 @@ function paintGears(lit){
 
 /* ---------- ٥) التنقل ---------- */
 let stack = [];
-function show(id, push=true){
+function show(id, push=true){ if(id==='worksheets'&&window.GMHardWS){GMHardWS.open();return;}
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
   $(id).classList.add("on");
   if(push && stack[stack.length-1] !== id) stack.push(id);
@@ -2083,6 +2083,7 @@ window.addEventListener("popstate", () => {
 <script src="pvkit.js"></script>
 <script src="gm-report.js"></script>
 <script src="hardws/mgmt.js"></script>
-<script src="gm-hardws.js" data-bank="mgmtschools" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="mgmtschools" data-soft="1" data-after="0"></script>
 </body>
 </html>

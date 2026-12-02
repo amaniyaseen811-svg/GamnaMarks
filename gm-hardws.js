@@ -14,6 +14,8 @@
    hardws/basic.js = أوراق أساسية للألعاب اللي كان ناقصها (المصنع 47: الأولى والثانية؛ القصر والبرج والقفل: الثانية)
    data-after="3" = اللعبة فيها 3 أوراق أصلاً، فالجديدات بيصيروا الرابعة والخامسة
    data-manual="1" = اللعبة بتنادي GMHardWS.unlock() بنفسها لما تخلص الورقة الثانية
+   hardws/levels4.js = تدرّج حقيقي بأربع أوراق (أساسية ← متوسطة ← صعبة ← الأصعب) للألعاب اللي كانت أوراقها ورق طباعة:
+     خليج الأبطال · نُونا · إلمورا · نوران · العينة X · الآلة الصامتة · سر الخيط الأخير
    للتجربة: افتحي اللعبة وفي آخر الرابط  ?hwtest=1  */
 (function () {
   if (window.GMHardWS) return;
@@ -541,7 +543,7 @@
   function unlock() {
     if (S.unlocked || !getBank()) return;
     S.unlocked = true; S.fromWs = true;
-    setTimeout(function () { build(); invite(); }, 2200);
+    setTimeout(function () { build(); if (root.style.display === 'block') return; invite(); }, 2200);
   }
   /* الألعاب اللي ما بتبعت علامة ورقة العمل: بعد الكأس بيطلع زر 🔥 بس (بدون ما يقاطع اللعبة) */
   function softUnlock() {
