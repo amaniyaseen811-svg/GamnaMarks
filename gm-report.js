@@ -32,6 +32,8 @@
   var POINTS_SRC = (sc && sc.src) ? sc.src.replace(/gm-report\.js(\?.*)?$/i, 'gm-points.js') : 'gm-points.js';
   /* صفحة الاختيار: أوراق العمل مباشرة بدون لعب (gm-hub.js) — بتنحفظ العلامة بس بدون نقاط */
   var HUB_SRC = (sc && sc.src) ? sc.src.replace(/gm-report\.js(\?.*)?$/i, 'gm-hub.js') : 'gm-hub.js';
+  /* «اسألي» و«كشفي» (gm-help.js بنفس المجلد) */
+  var HELP_SRC = (sc && sc.src) ? sc.src.replace(/gm-report\.js(\?.*)?$/i, 'gm-help.js') : 'gm-help.js';
   var WS_ONLY = (function () { try { var m = location.search.match(/[?&]gmws=([01])/); if (m) return m[1] === '1'; return sessionStorage.getItem('gm_ws_' + page) === '1'; } catch (e) { return false; } })();
   function points(fn) { try { if (window.GMPoints) fn(window.GMPoints); } catch (e) {} }
   var ROSTER_KEY = /\/palace\//i.test(location.pathname) ? 'palace' : /\/poison\//i.test(location.pathname) ? 'poison' : page;
@@ -520,6 +522,7 @@
   function init() {
     watch(); addButton(); hookHome();
     if (!window.GMHub) { var hs = document.createElement('script'); hs.src = HUB_SRC; (document.head || document.documentElement).appendChild(hs); }
+    if (!window.GMHelp) { var hp = document.createElement('script'); hp.src = HELP_SRC; (document.head || document.documentElement).appendChild(hp); }
     if (!window.GMPoints) { var ps = document.createElement('script'); ps.src = POINTS_SRC; (document.head || document.documentElement).appendChild(ps); }
     if (!S.started) {
       if (window.GM_ROSTER) loadRosterDb(function () { if (!S.started) askName(); });

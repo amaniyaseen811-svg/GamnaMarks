@@ -933,6 +933,7 @@
       box.innerHTML = '<h3>👩‍🏫 صفحات المعلمة</h3><div class="gmpSub">بتظهر بس على جهازك</div>' +
         '<a class="gmpBtn main gmpBig" style="text-decoration:none" href="points.html">🏆 مسابقة النقاط<small>الترتيب، الجوائز، أكواد التسليم، الحظر</small></a>' +
         '<a class="gmpBtn gmpBig" style="text-decoration:none" href="reports.html">📊 تقارير الطالبات<small>علامات ووقت كل طالبة بكل لعبة</small></a>' +
+        '<a class="gmpBtn main gmpBig" style="text-decoration:none" href="questions.html">💬 أسئلة الطالبات<small>الأسئلة الجديدة، الرد عليها، وبنك الأجوبة</small></a>' +
         '<a class="gmpBtn gmpBig" style="text-decoration:none" href="roster.html">👩‍🎓 قوائم طالباتي<small>الشعب والأسماء والرموز السرية</small></a>' +
         '<div class="gmpBtns"><button class="gmpBtn" id="gmpTHide">🙈 إخفاء الزر من هاد الجهاز</button><button class="gmpBtn" id="gmpX">إغلاق</button></div>';
       openModal(box);
