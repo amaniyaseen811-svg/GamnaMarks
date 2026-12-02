@@ -3491,6 +3491,7 @@ const WS=[
 G.marks=[null,null];
 
 G.worksheet=function(n){
+ if(window.GMHardWS){ if(n===0){this.lv=1;this.beginLevel();} else this.results(); return; }
  this.wsN=n;
  const w=WS[n];
  this.setBg(n===0?'wall':'lab');
@@ -3557,7 +3558,7 @@ G.results=function(){
  this.stopTimer();
  const maxG=this.total*12, m0=this.marks[0]||0, m1=this.marks[1]||0;
  const secs=this.secs||0;
- const pct=Math.round((this.score/(maxG+80))*100);
+ const NWS=!!window.GMHardWS; const pct=Math.min(100,Math.round((this.score/(maxG+(NWS?0:80)))*100));
  this.pct=pct;
  this.setBg('old');
  $('#resS').innerHTML=`
@@ -3568,10 +3569,10 @@ G.results=function(){
      <span>${t('rGame')}</span><b style="color:var(--gold)">${AR(this.score)}</b></div>
    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(227,180,95,.18)">
      <span>${t('rPuz')}</span><b style="color:var(--gold)">${AR(this.solved-(this.skipped||0))} / ${AR(this.total)}</b></div>
-   <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(227,180,95,.18)">
+   ${NWS?'':`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(227,180,95,.18)">
      <span>${t('rWs')} ١</span><b style="color:var(--gold)">${AR(m0)} / ٨</b></div>
    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(227,180,95,.18)">
-     <span>${t('rWs')} ٢</span><b style="color:var(--gold)">${AR(m1)} / ٨</b></div>
+     <span>${t('rWs')} ٢</span><b style="color:var(--gold)">${AR(m1)} / ٨</b></div>`}
    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(227,180,95,.18)">
      <span>${t('rEv')}</span><b style="color:var(--gold)">${AR(this.ev.length)}</b></div>
    <div style="display:flex;justify-content:space-between;padding:9px 0">
@@ -3579,7 +3580,9 @@ G.results=function(){
    <div style="text-align:center;margin-top:12px;font-family:Amiri,serif;font-size:34px;color:#f6dfa4">${AR(pct)}%</div>
   </div>
   <p style="max-width:460px;text-align:center;color:#d8c9a4;font-size:15px;line-height:1.8;margin:16px 0 6px">${t('genieWarn')}</p>
+  ${NWS?'<button class="btn" id="toWs4" style="margin-bottom:10px">📝 أوراق العمل الأربع</button>':''}
   <button class="btn" id="toGenie">${t('faceGenie')}</button>`;
+ if(NWS)$('#toWs4').onclick=()=>GMHardWS.open();
  $('#toGenie').onclick=()=>this.genie();
  this.show('#resS');
  AU.sfx('unlock');
@@ -3959,6 +3962,7 @@ $('#coverImg').style.backgroundImage='url('+IMG.cover+')';
 <script src="pvkit.js"></script>
 <script src="gm-report.js"></script>
 <script src="hardws/lang-math.js"></script>
-<script src="gm-hardws.js" data-bank="pythagoras" data-soft="1"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="pythagoras" data-soft="1" data-after="0"></script>
 </body>
 </html>

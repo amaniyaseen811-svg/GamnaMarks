@@ -1559,6 +1559,7 @@
     <div class="story-text" id="trophyText"></div>
     <div class="btn-row">
       <button class="btn" onclick="openWS(1)" data-i18n="ws1">📝 ورقة العمل الأولى</button>
+<button class="btn gold" onclick="openGenie()" data-i18n="genieBtn">🧞 المارد والجائزة ▶️</button>
       <button class="btn ghost" onclick="goHome()" data-i18n="map">🗺️ الخريطة</button>
     </div>
   </div>
@@ -2375,7 +2376,7 @@ function genWS2(){
   items.push({q:`عند نونو <b>${x}</b> جزرة، وعند سالي ضعفها — كم عند سالي؟`, a:x*2});
   return shuffle(items);
 }
-function openWS(n){
+function openWS(n){ if(window.GMHardWS){GMHardWS.open();return;}
   wsData[n] = (n===1) ? genWS1() : genWS2();
   const wrap=document.getElementById('ws'+n+'Items');
   wrap.innerHTML='';
@@ -2864,6 +2865,7 @@ setTimeout(playIntro, 250);
 <script src="pvkit.js"></script>
 <script src="gm-report.js"></script>
 <script src="hardws/lang-math.js"></script>
-<script src="gm-hardws.js" data-bank="numbers"></script>
+<script src="hardws/levels4.js"></script>
+<script src="gm-hardws.js" data-bank="numbers" data-soft="1" data-after="0"></script>
 </body>
 </html>
