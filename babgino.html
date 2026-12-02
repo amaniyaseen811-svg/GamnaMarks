@@ -5762,7 +5762,7 @@ function babGoHome(){
 <script src="hardws/sci-a.js"></script>
 <script src="gm-altq.js"></script>
 <script src="altq/babgino.js"></script>
-<script src="gm-hardws.js" data-bank="protista"></script>
+<script src="gm-hardws.js" data-bank="protista" data-manual="1"></script>
 <style>
 /* ترتيب الأزرار حتى ما تتغطى ببعض */
 #babHomeBtn{inset-inline-start:auto!important;left:56px!important;top:8px!important;padding:8px 12px!important;font-size:13px!important}
@@ -6113,6 +6113,7 @@ body:has(.pvc-panel.on) #gmRepBtn,body:has(.pvm-panel.on) #gmRepBtn{display:none
     var b=$('genWsSubmit'); if(b)b.textContent='التالي ⬅';
     genWsState.reviewed=true;
     try{ if(window.GMReport)GMReport.add('ورقة العمل '+sheet+' — المرحلة '+genWsState.stage,sc,genWsState.items.length); }catch(e){}
+    try{ if(sheet===2&&+genWsState.stage===3&&window.GMHardWS)GMHardWS.unlock(); }catch(e){}
     (firstWrong||msg).scrollIntoView({behavior:'smooth',block:'center'});
   };
 
