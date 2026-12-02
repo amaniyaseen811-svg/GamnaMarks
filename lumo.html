@@ -2194,6 +2194,7 @@ function checkWS() {
 
   if (!PROG[CUR]) PROG[CUR] = { game: 0, easy: null, hard: null };
   PROG[CUR][WS_CUR] = sc;
+  if (window.GMHardWS && PROG.every(function (p) { return p && p.easy !== null && p.hard !== null; })) GMHardWS.unlock();
   if (window.GMReport) GMReport.add(WS_CUR === 'hard' ? 'ورقة العمل 2' : 'ورقة العمل 1', sc, arr.length);
   refreshLevels();
 
@@ -4414,4 +4415,4 @@ clearInterval(lvBrkT);lvBrkOn=false;b.textContent='⏸ استراحة';m.style.d
 </script>
 
 <script src="gm-report.js"></script>
-<script src="gm-hardws.js" data-bank="nucleus"></script>
+<script src="gm-hardws.js" data-bank="nucleus" data-manual="1"></script>
