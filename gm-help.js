@@ -18,7 +18,7 @@
   var page = (function () {
     var parts = location.pathname.split('/').filter(Boolean);
     var last = parts.pop() || 'index';
-    if (/^index(\.html?)?$/i.test(last) && parts.length && /palace|poison/i.test(parts[parts.length - 1])) last = parts.pop();
+    if (/^index(\.html?)?$/i.test(last) && parts.length && /^(palace|poison|khalili)$/i.test(parts[parts.length - 1])) last = parts.pop();
     return last.replace(/\.html?$/i, '') || 'index';
   })();
   var IS_HOME = /^(index|contest|gamnamarks)$/i.test(page) || location.pathname.slice(-1) === '/';
@@ -88,8 +88,15 @@
       .replace(/[؟?!.,،:؛"'()]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   var STOP = ' في من على عن الى الي ان انا انتي انت هل شو ليش كيف وين متى لما ما لا مش بدي ممكن يا هاد هاي هذا هذه هو هي او و بس اذا لو كمان عشان ';
+  function stem(w) {
+    var x = w.replace(/^(وال|بال|فال|كال|لل|ال)(?=...)/, '');
+    if (x.length > 3) x = x.replace(/^[وبف](?=...)/, '');
+    x = x.replace(/^[ابنيت]لعب/, 'لعب');
+    if (x.length > 4) x = x.replace(/(ات|ين|ون|ان|ها|ه|ي)$/, '');
+    return x;
+  }
   function words(s) {
-    return norm(s).split(' ').map(function (w) { return w.replace(/^(وال|بال|فال|كال|لل|ال)/, '').replace(/^[وب](?=..)/, ''); })
+    return norm(s).split(' ').map(stem)
       .filter(function (w) { return w.length > 1 && STOP.indexOf(' ' + w + ' ') < 0; });
   }
   function scoreOf(qw, entry) {
@@ -128,6 +135,14 @@
 
   /* ---------- بنك الأجوبة (العام + اللي بتضيفه المعلمة) ---------- */
   var extraBank = lsJ(LS_BANK, []);
+  /* أجوبة كل لعبة (gm-help-bank.js بنفس المجلد) */
+  var ME = document.currentScript;
+  (function () {
+    if (window.GM_HELP_GAMES) return;
+    var src = ME && ME.src ? ME.src.replace(/gm-help\.js(\?.*)?$/i, 'gm-help-bank.js') : 'gm-help-bank.js';
+    var s = document.createElement('script'); s.src = src; (document.head || document.documentElement).appendChild(s);
+  })();
+  function gameBank() { var g = window.GM_HELP_GAMES || {}; return (g[page] || []).map(function (e) { return { k: e.k, q: e.q, a: e.a, page: page }; }); }
   function loadBank() {
     if (!window.fetch) return;
     query(BANK_COLL, null, null, 500).then(function (rows) {
@@ -137,9 +152,9 @@
   }
   function search(text) {
     var qw = words(text); if (!qw.length) return [];
-    var pool = extraBank.filter(function (x) { return x.page === 'all' || x.page === page; }).concat(BANK);
+    var pool = extraBank.filter(function (x) { return x.page === 'all' || x.page === page; }).concat(gameBank(), BANK);
     return pool.map(function (e) {
-      var s = scoreOf(qw, e); if (e.page === page) s += 0.5;
+      var s = scoreOf(qw, e); if (e.page === page && s > 0) s += 1;
       return { e: e, s: s };
     }).filter(function (x) { return x.s >= 2; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 2).map(function (x) { return x.e; });
   }
