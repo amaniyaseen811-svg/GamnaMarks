@@ -2044,7 +2044,7 @@ function renderTeacher(){
 }
 
 /* ---------- أوراق العمل ---------- */
-function openWS(kind){
+function openWS(kind){ if(window.GMHardWS){GMHardWS.open();return;}
   var cur=document.querySelector('.screen.active');
   if(cur&&cur.id!=='s-work')wsBack=cur.id;
   wsKind=kind||wsKind;
@@ -2118,6 +2118,7 @@ function reRender(){
 </script>
 <script src="gm-report.js"></script>
 <script src="hardws/sci-a.js"></script>
-<script src="gm-hardws.js" data-bank="buoyancy" data-soft="1"></script>
+<script src="hardws/basic.js"></script>
+<script src="gm-hardws.js" data-bank="buoyancy" data-soft="1" data-after="0"></script>
 </body>
 </html>
