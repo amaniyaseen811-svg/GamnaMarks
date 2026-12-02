@@ -5882,7 +5882,7 @@ var MX_IMG = {
   function wsFinished() {
     var C = MX.cur, lv = C.lv;
     var prev = MX.ws[lv];
-    if (!prev || C.sc >= prev.sc) MX.ws[lv] = { sc: C.sc, n: C.qs.length };
+    if (!prev || C.sc >= prev.sc) MX.ws[lv] = { sc: C.sc, n: C.qs.length }; if (lv === 3 && window.GMHardWS) GMHardWS.unlock();
     $('mxWsFinal').textContent = C.sc + ' من ' + C.qs.length;
     var pct = C.sc / C.qs.length;
     $('mxWsDoneIc').textContent = pct === 1 ? '🏆' : (pct >= 0.75 ? '🌟' : (pct >= 0.5 ? '👍' : '📚'));
@@ -5939,6 +5939,6 @@ var MX_IMG = {
 
 <script src="gm-report.js"></script>
 <script src="hardws/sci-b.js"></script>
-<script src="gm-hardws.js" data-bank="mole" data-soft="1" data-after="3"></script>
+<script src="gm-hardws.js" data-bank="mole" data-manual="1" data-after="3"></script>
 </body>
 </html>
