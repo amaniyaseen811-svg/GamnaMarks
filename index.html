@@ -2814,10 +2814,10 @@ function startAnimCovers(){
         }
         function arm(el){
           el.removeAttribute('loop');
-          el.addEventListener('ended', function(){ fails = 0; swap(); });
+          el.addEventListener('ended', function(){ fails = 0; if (v._vis === false || window.__gmScrolling) return; swap(); });
           el.addEventListener('playing', hidePoster);
           el.addEventListener('loadeddata', function(){
-            if (el === front && el.paused){
+            if (el === front && el.paused && v._vis !== false && !window.__gmScrolling){
               var p = el.play(); if (p && p.catch) p.catch(function(){});
             }
           });
@@ -2845,6 +2845,7 @@ function startAnimCovers(){
       } else {
         /* ---- ملف واحد: تنقّل بين مشاهد داخله ---- */
         var playScene = function(){
+          if (v._vis === false || window.__gmScrolling){ clearTimeout(timer); timer = v._animTimer = null; return; }
           var sc = ANIM_SCENES[idx % ANIM_SCENES.length];
           try {
             if (v.duration && sc.start < v.duration) v.currentTime = sc.start;
@@ -2859,7 +2860,8 @@ function startAnimCovers(){
         v.addEventListener('error', function(){ showPoster(); clearTimeout(timer); });
         var _sLoaded = false;
         v._kick = function(){
-          if (!_sLoaded){ _sLoaded = true; try { v.load(); } catch(e){} }
+          if (!_sLoaded){ _sLoaded = true; try { v.load(); } catch(e){} return; }
+          if (!timer && v.readyState >= 1){ playScene(); return; }
           var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
         };
       }
@@ -2871,6 +2873,7 @@ function startAnimCovers(){
             var sib = t.parentNode.querySelector('.anim-cover-b');
             t._vis = en.isIntersecting;
             if (en.isIntersecting){
+              if (window.__gmScrolling) return;
               if (t._kick) t._kick();
               if (sib && parseFloat(sib.style.opacity) === 1){
                 var pr = sib.play(); if (pr && pr.catch) pr.catch(function(){});
@@ -2899,7 +2902,7 @@ function startAnimCovers(){
       var all = document.querySelectorAll('video.anim-cover');
       for (var i = 0; i < all.length; i++){
         /* الظاهر على الشاشة فقط — لا نشغّل 31 فيديو مرة واحدة */
-        if (all[i]._vis && all[i]._kick) all[i]._kick();
+        if (!window.__gmScrolling && all[i]._vis && all[i]._kick) all[i]._kick();
       }
     }, 300);
   }
@@ -3375,6 +3378,41 @@ function skipGameIntro(){
     '<b style="color:#fcd34d;font-size:.8em">👑 بطلة الشهر</b><span>'+GM_CHAMP.name+'</span>'+(GM_CHAMP.country?'<span style="font-size:.78em;color:#fcd34d">('+GM_CHAMP.country+')</span>':'')+
     '<small style="font-size:.72em;opacity:.9;color:#fff;text-shadow:none">'+GM_CHAMP.klass+' · '+GM_CHAMP.points.toLocaleString('en')+' نقطة</small></span>';
   el.style.display='inline-flex';
+})();
+</script>
+
+<!-- ===== تخفيف الصفحة الرئيسية لسلاسة التمرير ===== -->
+<style id="gmPerf">
+.bg-effects .orb{animation:none!important}
+.sc-frame,.vc-frame{animation:none!important}
+#teamCosmic .cos-img{filter:none!important}
+.anim-shine::after{left:0!important;animation:gmSweep 3.6s ease-in-out infinite!important;will-change:transform}
+@keyframes gmSweep{0%{transform:translateX(-200%) rotate(18deg)}55%,100%{transform:translateX(250%) rotate(18deg)}}
+#roomsBtn::after{left:0!important;animation:gmRooms 5s infinite!important;will-change:transform}
+@keyframes gmRooms{0%{transform:translateX(-175%) skewX(-20deg)}55%,100%{transform:translateX(325%) skewX(-20deg)}}
+.game-card{content-visibility:auto;contain-intrinsic-size:auto 260px}
+html.gm-scrolling .anim-shine::after,
+html.gm-scrolling #roomsBtn::after,
+html.gm-scrolling .cos-star,
+html.gm-scrolling .cos-glow,
+html.gm-scrolling .cos-img{animation-play-state:paused!important}
+</style>
+<script>
+(function(){
+  var t=null, root=document.documentElement;
+  function stop(){
+    window.__gmScrolling=false; root.classList.remove('gm-scrolling');
+    var vs=document.querySelectorAll('video.anim-cover');
+    for(var i=0;i<vs.length;i++){ if(vs[i]._vis && vs[i]._kick) vs[i]._kick(); }
+  }
+  window.addEventListener('scroll',function(){
+    if(!window.__gmScrolling){
+      window.__gmScrolling=true; root.classList.add('gm-scrolling');
+      var all=document.querySelectorAll('video.anim-cover, video.anim-cover-b');
+      for(var i=0;i<all.length;i++){ try{ if(!all[i].paused) all[i].pause(); }catch(e){} }
+    }
+    clearTimeout(t); t=setTimeout(stop,260);
+  },{passive:true,capture:true});
 })();
 </script>
 </body>
