@@ -3391,6 +3391,11 @@ function skipGameIntro(){
 #roomsBtn::after{left:0!important;animation:gmRooms 5s infinite!important;will-change:transform}
 @keyframes gmRooms{0%{transform:translateX(-175%) skewX(-20deg)}55%,100%{transform:translateX(325%) skewX(-20deg)}}
 .game-card{content-visibility:auto;contain-intrinsic-size:auto 260px}
+/* منع ارتجاف الصفحة: الخط الدوّار كان يطلع برّا بطاقة بطلة الشهر فيتغيّر عرض الصفحة كل لحظة */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
+.stats-bar .stat::before{width:300px;height:300px;margin:-150px 0 0 -150px;will-change:transform}
+#gmChampStat::before{animation:none!important;inset:0;width:auto;height:auto;margin:0;border-radius:30px;will-change:auto;
+  background:linear-gradient(135deg,#fcd34d,#f472b6,#a78bfa,#38bdf8,#fcd34d)}
 html.gm-scrolling .anim-shine::after,
 html.gm-scrolling #roomsBtn::after,
 html.gm-scrolling .cos-star,
