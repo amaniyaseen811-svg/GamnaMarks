@@ -2588,6 +2588,40 @@ function startPlayverse(){
   </div>
 </div>
 
+<!-- ===== جديد ✨ + تفعيل الإشعارات (gm-notify.js) ===== -->
+<style>
+#gmNews{display:none;position:relative;max-width:520px;margin:0 auto 14px;padding:14px 14px 10px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(250,204,21,.18),rgba(236,72,153,.14));border:2px solid rgba(250,204,21,.55);
+  box-shadow:0 0 22px rgba(250,204,21,.25);animation:gmnGlow 2.4s ease-in-out infinite}
+@keyframes gmnGlow{50%{box-shadow:0 0 34px rgba(250,204,21,.45)}}
+#gmNews .gmn-h{font-weight:900;font-size:1.08rem;margin-bottom:8px;text-align:right}
+#gmNews .gmn-x{position:absolute;top:8px;inset-inline-end:10px;background:none;border:none;color:#cbd5e1;font-size:1rem;cursor:pointer}
+#gmNews .gmn-it{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:6px;border-radius:13px;
+  background:rgba(10,10,30,.45);text-decoration:none;color:inherit}
+#gmNews .gmn-e{font-size:1.6rem;flex-shrink:0}
+#gmNews .gmn-t{flex:1;text-align:right}
+#gmNews .gmn-t b{display:block;font-size:.98rem}
+#gmNews .gmn-t small{display:block;font-size:.76rem;color:#cbd5e1;margin-top:2px}
+#gmNews .gmn-go{font-size:1.3rem;color:#fde68a}
+#gmPushCard{display:none;align-items:center;gap:12px;max-width:520px;margin:0 auto 14px;padding:13px 15px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(6,182,212,.14));border:2px solid rgba(34,197,94,.45);position:relative}
+#gmPushCard .gmp-bell{font-size:2rem;flex-shrink:0;animation:gmpRing 2.2s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes gmpRing{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}}
+#gmPushTxt{flex:1;text-align:right}
+#gmPushTxt b{display:block;font-size:1rem;font-weight:900}
+#gmPushTxt small{display:block;font-size:.78rem;color:#cbd5e1;margin-top:3px;line-height:1.5}
+#gmPushBtn{flex-shrink:0;padding:10px 14px;border:none;border-radius:22px;font:inherit;font-weight:900;font-size:.9rem;color:#06281a;
+  background:linear-gradient(90deg,#86efac,#22d3ee);cursor:pointer}
+#gmPushLater{position:absolute;top:4px;inset-inline-end:8px;background:none;border:none;color:#94a3b8;font-size:.85rem;cursor:pointer}
+</style>
+<div id="gmNews"></div>
+<div id="gmPushCard">
+  <button id="gmPushLater" aria-label="لاحقاً">✕</button>
+  <span class="gmp-bell">🔔</span>
+  <span id="gmPushTxt"><b>يوصلك خبر كل لعبة جديدة؟</b><small>فعّلي الإشعارات وبيوصلك إشعار على تلفونك أول ما تنزل لعبة أو فيديو جديد.</small></span>
+  <button id="gmPushBtn">فعّلي 🔔</button>
+</div>
+
 <!-- ===== زر غرف المواد الجديدة ===== -->
 <a href="rooms.html" id="roomsBtn" style="display:flex;align-items:center;gap:12px;max-width:520px;
   margin:0 auto 14px;background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(6,182,212,.16));
@@ -3029,7 +3063,7 @@ updateStats();
 // Register Service Worker
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(function(rs){
-    rs.forEach(function(r){ r.unregister(); });
+    rs.forEach(function(r){ if ((r.scope||'').indexOf('fcm-push') < 0) r.unregister(); });   // نخلي عامل الإشعارات
   }).catch(function(){});
   if (window.caches) {
     caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
@@ -3376,6 +3410,7 @@ function skipGameIntro(){
 <script src="gm-winner.js" defer></script>
 <script src="gm-hub.js" defer></script>
 <script src="gm-yt-stats.js" defer></script>
+<script src="gm-notify.js?v=1" defer></script>
 <script src="gm-game-stats.js" defer></script>
 <script src="gm-month-champ.js?v=8"></script>
 <script>
