@@ -11,6 +11,8 @@
     messagingSenderId: "458563878259",
     appId: "1:458563878259:web:715ce9f960b2972ccd9906"
   };
+  /* ألعاب نزلت قبل ما يشتغل شريط «جديد»: بتطلع كجديدة لكل بنت لحد التاريخ المكتوب */
+  var GM_ANNOUNCE = [ { key: "g_nabd", until: "2026-12-29" } ];
   var K_GAMES = "gm_known_games", K_VID = "gm_last_video", K_VIDC = "gm_last_video_cache",
       K_TOKEN = "gm_push_token", K_LATER = "gm_push_later";
 
@@ -53,7 +55,11 @@
     var known = null;
     try { known = JSON.parse(ls(K_GAMES) || "null"); } catch (e) {}
     ls(K_GAMES, JSON.stringify(keys));
-    if (!known) return;                       // أول زيارة: ما في إشي «جديد» عليها
+    if (!known) {                             // أول مرة: بس الألعاب المعلَن عنها بتطلع جديدة
+      var now = new Date().toISOString().slice(0, 10);
+      var ann = GM_ANNOUNCE.filter(function (a) { return now <= a.until; }).map(function (a) { return a.key; });
+      known = keys.filter(function (k) { return ann.indexOf(k) < 0; });
+    }
     gs.forEach(function (g) {
       if (known.indexOf(g.key) > -1) return;
       var title = ""; try { title = g.title; } catch (e) {}
