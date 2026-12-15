@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إحصائياتي — GamnaMarks</title>
+<link rel="icon" href="gamnamarks-icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b1e;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--tx:#f1f1ff;--mut:#a5a8c8;--acc:#7c3aed;--acc2:#06b6d4;--up:#4ade80;--gold:#fde68a}
+*{box-sizing:border-box}
+html{background:#0b0b1e}
+body{margin:0;font-family:Tajawal,system-ui,sans-serif;color:var(--tx);background:radial-gradient(ellipse at top,#1d1450,var(--bg) 70%) fixed;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 50px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.top img{width:54px;height:54px;border-radius:50%}
+h1{font-size:24px;margin:0}
+.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.card h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.st{background:rgba(255,255,255,.06);border-radius:14px;padding:10px;text-align:center}
+.st b{display:block;font-size:24px;font-weight:900}
+.st small{color:var(--mut);font-size:12.5px}
+.up{color:var(--up);font-weight:900}
+.new{border:2px solid rgba(74,222,128,.5);background:linear-gradient(135deg,rgba(74,222,128,.14),rgba(6,182,212,.1))}
+.new li{margin:5px 0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--acc2),var(--acc));min-height:2px}
+.bar span{font-size:10.5px;color:var(--mut);margin-top:4px}
+.bar em{font-style:normal;font-size:11px;font-weight:700;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 5px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700;font-size:12px}
+td.nm{text-align:right;font-weight:700}
+.meter{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#f472b6)}
+.vid{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.vid img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.vid div{flex:1;font-size:13.5px}
+.vid small{color:var(--mut);display:block;margin-top:3px}
+input{font:inherit;color:var(--tx);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;margin:10px 0}
+button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px;padding:11px 20px;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2));text-decoration:none;display:inline-block}
+.btn.ghost{background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.note{color:var(--mut);font-size:12.5px;line-height:1.7}
+#gate{max-width:380px;margin:18vh auto 0;text-align:center}
+#app{display:none}
+.err{color:#fca5a5;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<div id="gate" class="card">
+  <img src="gamnamarks-icon-192.png" style="width:70px;border-radius:50%">
+  <h1>📊 إحصائياتي</h1>
+  <div class="sub">صفحة المعلمة — اكتبي كلمة السر</div>
+  <input id="pw" type="password" placeholder="كلمة السر">
+  <button id="go">دخول</button>
+  <div class="err" id="pwErr"></div>
+</div>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <img src="gamnamarks-icon-192.png" alt="">
+    <div><h1>📊 إحصائياتي</h1><div class="sub" id="nowTxt"></div></div>
+  </div>
+
+  <div class="card new" id="newCard"><h2>🆕 شو الجديد من آخر مرة؟</h2><div id="newBody" class="note">لحظة…</div></div>
+
+  <div class="card">
+    <h2>📱 التطبيق</h2>
+    <div class="grid">
+      <div class="st"><b id="aVisitors">—</b><small>👥 زائر (كل الوقت)</small></div>
+      <div class="st"><b id="aVisits">—</b><small>👁️ زيارة (كل الوقت)</small></div>
+      <div class="st"><b id="aTodayV">—</b><small>🌞 زائر جديد اليوم</small></div>
+      <div class="st"><b id="aTodayS">—</b><small>🌞 زيارة اليوم</small></div>
+      <div class="st"><b id="aWeek">—</b><small>📅 زائر جديد آخر ٧ أيام</small></div>
+      <div class="st"><b id="aPush">—</b><small>🔔 مفعّلين الإشعارات</small></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="note">الأعمدة: عدد الزيارات بكل يوم من آخر ١٤ يوم.</div>
+  </div>
+
+  <div class="card">
+    <h2>🎮 الألعاب — مين أكثر وحدة بتنلعب؟</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th style="text-align:right">اللعبة</th><th>👁️ زيارات</th><th>👥 زوار</th><th>🌞 اليوم</th><th>📅 ٧ أيام</th><th>🆕 من آخر مرة</th></tr></thead>
+      <tbody id="gBody"><tr><td colspan="6" class="note">لحظة…</td></tr></tbody>
+    </table>
+    </div>
+    <div class="note" id="gNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>▶️ القناة</h2>
+    <div class="grid">
+      <div class="st"><b id="ySubs">—</b><small>مشترك</small></div>
+      <div class="st"><b id="yViews">—</b><small>مشاهدة للقناة</small></div>
+      <div class="st"><b id="yVids">—</b><small>فيديو</small></div>
+    </div>
+    <h2 style="margin-top:14px;font-size:16px">🎬 آخر الفيديوهات ومشاهداتها</h2>
+    <div id="vList" class="note">لحظة…</div>
+  </div>
+
+  <div class="card">
+    <h2>🔗 صفحات تانية إلك</h2>
+    <div class="links">
+      <a class="btn" href="reports.html">📋 نتائج الطالبات وعلاماتهن</a>
+      <a class="btn ghost" href="roster.html">👩‍🎓 قوائم طالباتي</a>
+      <a class="btn ghost" href="yt-videos.html">🎬 كل فيديوهات القناة</a>
+      <a class="btn ghost" href="index.html">🏠 التطبيق</a>
+    </div>
+    <p class="note">• <b>زيارة</b> = كل مرة البنت بتفتح التطبيق أو اللعبة. <b>زائر</b> = جهاز جديد بيفتحها لأول مرة.<br>
+    • العدّ اليومي (اليوم، ٧ أيام، الأعمدة) بلّش من ١٥ كانون الأول ٢٠٢٦، وبيكمل لحاله كل يوم.<br>
+    • «من آخر مرة» محسوبة من آخر مرة فتحتي فيها هالصفحة على هالجهاز.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PASS = "amani2026";
+  var KEY = "AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y";
+  var YT_KEY = "AIzaSyDrShjOuJfLwdupvDl4YSHdYDhVAklEeW0", YT_HANDLE = "GamnaMarks";
+  var ROOT = "projects/cursed-castle-bb43b/databases/(default)/documents";
+  var FS = "https://firestore.googleapis.com/v1/";
+  var SNAP = "gm_stats_snapshot";
+  /* نفس الأرقام القديمة اللي بتنضاف تحت البطاقات (gm-game-stats.js) */
+  var BASE_COUNTS = { g_lumo_html:{visits:34,visitors:13}, g_sally_html:{visits:6,visitors:6},
+    g_castle_html:{visits:5,visitors:4}, g_ifclauses_html:{visits:4,visitors:3}, g_room90_html:{visits:3,visitors:2} };
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return (Number(n)||0).toLocaleString("en"); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function dayStr(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+  function idOf(href){
+    var f = String(href||"").split("#")[0].split("?")[0].split("/").filter(Boolean).pop() || "";
+    try{ f = decodeURIComponent(f); }catch(e){}
+    return "g_" + f.replace(/[^A-Za-z0-9]/g,"_");
+  }
+  function num(v){ return Number(v && (v.integerValue || v.doubleValue)) || 0; }
+  function mapOf(fields){
+    var o = {};
+    for (var k in fields){ var m = fields[k].mapValue && fields[k].mapValue.fields; if (m) o[k] = { visits:num(m.visits), visitors:num(m.visitors) }; }
+    return o;
+  }
+  function plus(n){ return n > 0 ? '<span class="up">+' + fmt(n) + '</span>' : '<span class="note">0</span>'; }
+
+  /* ---------- كلمة السر ---------- */
+  function open(){ $("gate").style.display = "none"; $("app").style.display = "block"; load(); }
+  try{ if (sessionStorage.getItem("gm_stats_ok") === "1") { open(); } }catch(e){}
+  function tryPass(){
+    if ($("pw").value.trim() === PASS){ try{ sessionStorage.setItem("gm_stats_ok","1"); }catch(e){} open(); }
+    else $("pwErr").textContent = "كلمة السر غلط";
+  }
+  $("go").onclick = tryPass;
+  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") tryPass(); });
+
+  /* ---------- قراءة البيانات ---------- */
+  function getDoc(path){ return fetch(FS + ROOT + "/" + path + "?key=" + KEY).then(function(r){ return r.json(); }); }
+  function batch(paths){
+    return fetch(FS + ROOT + ":batchGet?key=" + KEY, { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ documents: paths.map(function(p){ return ROOT + "/" + p; }) }) })
+      .then(function(r){ return r.json(); });
+  }
+  function gameList(){
+    return fetch("index.html", { cache:"no-store" }).then(function(r){ return r.text(); }).then(function(src){
+      var out = [], seen = {}, re = /\{\s*key:"(g_\w+)",\s*subjKey:"\w+",\s*emoji:"([^"]*)",\s*file:"([^"]+)"/g, m;
+      while ((m = re.exec(src))){
+        if (seen[m[1]]) continue; seen[m[1]] = 1;
+        var tm = new RegExp(m[1] + '_t:"([^"]*)"').exec(src);
+        out.push({ key:m[1], emoji:m[2], file:m[3], title: tm ? tm[1] : m[1], id: idOf(m[3]) });
+      }
+      return out;
+    }).catch(function(){ return []; });
+  }
+  function countPush(){
+    var n = 0;
+    function page(tok){
+      return fetch(FS + ROOT + "/gm_push_tokens?pageSize=300&mask.fieldPaths=t&key=" + KEY + (tok ? "&pageToken=" + tok : ""))
+        .then(function(r){ return r.json(); }).then(function(j){
+          n += (j.documents || []).length;
+          return j.nextPageToken ? page(j.nextPageToken) : n;
+        });
+    }
+    return page("").catch(function(){ return null; });
+  }
+  function youtube(){
+    var api = "https://www.googleapis.com/youtube/v3/";
+    return fetch(api + "channels?part=statistics,contentDetails&forHandle=" + YT_HANDLE + "&key=" + YT_KEY)
+      .then(function(r){ return r.json(); }).then(function(j){
+        var it = j.items && j.items[0]; if (!it) throw 0;
+        var res = { subs: num({integerValue: it.statistics.subscriberCount}), views: num({integerValue: it.statistics.viewCount}),
+                    vids: num({integerValue: it.statistics.videoCount}), list: [] };
+        return fetch(api + "playlistItems?part=contentDetails&maxResults=10&playlistId=" + it.contentDetails.relatedPlaylists.uploads + "&key=" + YT_KEY)
+          .then(function(r){ return r.json(); }).then(function(p){
+            var ids = (p.items || []).map(function(x){ return x.contentDetails.videoId; });
+            if (!ids.length) return res;
+            return fetch(api + "videos?part=snippet,statistics&id=" + ids.join(",") + "&key=" + YT_KEY)
+              .then(function(r){ return r.json(); }).then(function(v){
+                res.list = (v.items || []).map(function(x){ return { id:x.id, title:x.snippet.title,
+                  date:x.snippet.publishedAt, views: num({integerValue:x.statistics.viewCount}),
+                  thumb: x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url }; });
+                return res;
+              });
+          });
+      }).catch(function(){ return null; });
+  }
+
+  function load(){
+    var now = new Date();
+    $("nowTxt").textContent = "آخر تحديث: " + now.toLocaleString("ar-EG", { dateStyle:"full", timeStyle:"short" });
+    var days = [];
+    for (var i = 13; i >= 0; i--){ var d = new Date(now); d.setDate(d.getDate() - i); days.push(dayStr(d)); }
+
+    Promise.all([
+      getDoc("gm_stats/visitors"), getDoc("gm_stats/games"),
+      batch(days.map(function(d){ return "gm_stats/daily_" + d; })),
+      gameList(), countPush(), youtube()
+    ]).then(function(r){
+      var app = r[0].fields || {}, games = mapOf((r[1] && r[1].fields) || {});
+      var daily = {};
+      (Array.isArray(r[2]) ? r[2] : []).forEach(function(x){
+        if (!x.found) return;
+        var day = x.found.name.split("daily_").pop(), f = x.found.fields || {};
+        var a = f.app && f.app.mapValue && f.app.mapValue.fields || {};
+        var g = {}; for (var k in f){ if (k === "app") continue; var m = f[k].mapValue && f[k].mapValue.fields; if (m) g[k] = { visits:num(m.visits), visitors:num(m.visitors) }; }
+        daily[day] = { visits:num(a.visits), visitors:num(a.visitors), games:g };
+      });
+      var list = r[3], push = r[4], yt = r[5];
+      var today = days[13], last7 = days.slice(7);
+
+      /* ---- التطبيق ---- */
+      var tot = { visitors:num(app.visitors), visits:num(app.visits) };
+      $("aVisitors").textContent = fmt(tot.visitors);
+      $("aVisits").textContent = fmt(tot.visits);
+      $("aTodayV").textContent = fmt((daily[today]||{}).visitors);
+      $("aTodayS").textContent = fmt((daily[today]||{}).visits);
+      $("aWeek").textContent = fmt(last7.reduce(function(s,d){ return s + ((daily[d]||{}).visitors||0); }, 0));
+      $("aPush").textContent = push == null ? "—" : fmt(push);
+      var mx = Math.max.apply(null, days.map(function(d){ return (daily[d]||{}).visits || 0; }).concat([1]));
+      $("bars").innerHTML = days.map(function(d){
+        var v = (daily[d]||{}).visits || 0;
+        return '<div class="bar"><em>' + (v || "") + '</em><i style="height:' + Math.round(v / mx * 100) + '%"></i><span>' + d.slice(8) + '/' + +d.slice(5,7) + '</span></div>';
+      }).join("");
+
+      /* ---- لقطة آخر مرة ---- */
+      var prev = null; try{ prev = JSON.parse(localStorage.getItem(SNAP) || "null"); }catch(e){}
+
+      /* ---- الألعاب ---- */
+      var rows = list.map(function(g){
+        var s = games[g.id] || { visits:0, visitors:0 }, b = BASE_COUNTS[g.id] || { visits:0, visitors:0 };
+        var t = (daily[today] && daily[today].games[g.id]) || { visits:0 };
+        var w = last7.reduce(function(a,d){ var x = daily[d] && daily[d].games[g.id]; return a + (x ? x.visits : 0); }, 0);
+        var all = { visits: s.visits + b.visits, visitors: s.visitors + b.visitors };
+        var since = prev && prev.games && prev.games[g.id] != null ? all.visits - prev.games[g.id] : null;
+        return { g:g, all:all, today:t.visits, week:w, since:since };
+      }).sort(function(a,b){ return b.all.visits - a.all.visits; });
+      var top = Math.max.apply(null, rows.map(function(x){ return x.all.visits; }).concat([1]));
+      $("gBody").innerHTML = rows.map(function(x){
+        return '<tr><td class="nm">' + x.g.emoji + ' ' + esc(x.g.title) +
+          '<div class="meter"><i style="width:' + Math.round(x.all.visits / top * 100) + '%"></i></div></td>' +
+          '<td>' + fmt(x.all.visits) + '</td><td>' + fmt(x.all.visitors) + '</td><td>' + (x.today ? '<span class="up">' + x.today + '</span>' : '0') +
+          '</td><td>' + fmt(x.week) + '</td><td>' + (x.since == null ? '—' : plus(x.since)) + '</td></tr>';
+      }).join("") || '<tr><td colspan="6" class="note">ما قدرت أقرأ قائمة الألعاب</td></tr>';
+      var lump = games["g_"];
+      $("gNote").innerHTML = lump ? "ملاحظة: قبل ١٥ كانون الأول كانت ألعاب المجلدات (لغز السمّ الصامت، قصر المغذيات، وصيّة الخليلي) تنعدّ مع بعض: " +
+        fmt(lump.visits) + " زيارة و" + fmt(lump.visitors) + " زائر. من اليوم صارت كل وحدة تنعدّ لحالها." : "";
+
+      /* ---- القناة ---- */
+      if (yt){
+        $("ySubs").textContent = fmt(yt.subs); $("yViews").textContent = fmt(yt.views); $("yVids").textContent = fmt(yt.vids);
+        $("vList").innerHTML = yt.list.map(function(v){
+          var since = prev && prev.vids && prev.vids[v.id] != null ? v.views - prev.vids[v.id] : null;
+          return '<a class="vid" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">' +
+            (v.thumb ? '<img src="' + v.thumb + '" alt="">' : '') + '<div><b>' + esc(v.title) + '</b><small>👁️ ' + fmt(v.views) + ' مشاهدة' +
+            (since ? ' · ' + plus(since) + ' من آخر مرة' : '') + ' · ' + new Date(v.date).toLocaleDateString("ar-EG") + '</small></div></a>';
+        }).join("") || "ما في فيديوهات";
+      } else { $("vList").textContent = "ما قدرت أوصل للقناة هلأ — جرّبي تحدّثي الصفحة."; }
+
+      /* ---- شو الجديد ---- */
+      if (!prev){
+        $("newBody").innerHTML = "هاي أول مرة بتفتحي فيها الصفحة على هالجهاز 👋<br>من المرة الجاية رح تشوفي هون كم زائر جديد وكم زيارة ومشترك صاروا من آخر مرة.";
+      } else {
+        var when = new Date(prev.t).toLocaleString("ar-EG", { dateStyle:"medium", timeStyle:"short" });
+        var hot = rows.filter(function(x){ return x.since > 0; }).sort(function(a,b){ return b.since - a.since; }).slice(0,3);
+        var li = [];
+        li.push("👥 زوار جداد للتطبيق: " + plus(tot.visitors - (prev.visitors||0)));
+        li.push("👁️ زيارات جديدة: " + plus(tot.visits - (prev.visits||0)));
+        if (yt && prev.subs != null) li.push("▶️ مشتركين جداد بالقناة: " + plus(yt.subs - prev.subs));
+        if (yt && prev.views != null) li.push("📺 مشاهدات جديدة للقناة: " + plus(yt.views - prev.views));
+        if (push != null && prev.push != null) li.push("🔔 بنات جداد فعّلوا الإشعارات: " + plus(push - prev.push));
+        if (hot.length) li.push("🔥 أكثر ألعاب انلعبت من آخر مرة: " + hot.map(function(x){ return x.g.emoji + " " + esc(x.g.title) + " (" + x.since + ")"; }).join("، "));
+        $("newBody").innerHTML = '<div class="sub" style="margin-bottom:6px">من آخر مرة فتحتي الصفحة: ' + when + '</div><ul style="margin:0;padding-inline-start:18px">' +
+          li.map(function(s){ return "<li>" + s + "</li>"; }).join("") + "</ul>";
+      }
+      var snap = { t: Date.now(), visitors: tot.visitors, visits: tot.visits, games: {}, vids: {},
+                   subs: yt ? yt.subs : (prev && prev.subs), views: yt ? yt.views : (prev && prev.views), push: push };
+      rows.forEach(function(x){ snap.games[x.g.id] = x.all.visits; });
+      if (yt) yt.list.forEach(function(v){ snap.vids[v.id] = v.views; });
+      if (!prev || Date.now() - prev.t > 30 * 60 * 1000) { try{ localStorage.setItem(SNAP, JSON.stringify(snap)); }catch(e){} }   // التحديث خلال نص ساعة ما بيصفّر «الجديد»
+    }).catch(function(){ $("newBody").textContent = "ما قدرت أجيب الأرقام هلأ — تأكدي من الإنترنت وحدّثي الصفحة."; });
+  }
+})();
+</script>
+</body>
+</html>

@@ -3394,6 +3394,8 @@ function skipGameIntro(){
       if(newVisit) upd.visits=F.increment(1);
       if(newVisitor) upd.visitors=F.increment(1);
       await F.setDoc(ref,upd,{merge:true});
+      try{ var dd=new Date(),day=dd.getFullYear()+'-'+('0'+(dd.getMonth()+1)).slice(-2)+'-'+('0'+dd.getDate()).slice(-2);
+        F.setDoc(F.doc(db,'gm_stats','daily_'+day),{app:upd},{merge:true}).catch(function(){}); }catch(e){}   // عدّاد يومي لصفحة إحصائياتي
     }
     var snap=await F.getDoc(ref);
     if(snap.exists()){
@@ -3411,7 +3413,7 @@ function skipGameIntro(){
 <script src="gm-hub.js" defer></script>
 <script src="gm-yt-stats.js" defer></script>
 <script src="gm-notify.js?v=2" defer></script>
-<script src="gm-game-stats.js" defer></script>
+<script src="gm-game-stats.js?v=2" defer></script>
 <script src="gm-month-champ.js?v=8"></script>
 <script>
 /* بطلة الشهر بدائرة مضيئة جنب عدد الزيارات */
