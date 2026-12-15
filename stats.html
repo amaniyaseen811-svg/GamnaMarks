@@ -45,6 +45,12 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
 .btn.ghost{background:rgba(255,255,255,.1);border:1px solid var(--line)}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .note{color:var(--mut);font-size:12.5px;line-height:1.7}
+.vrow{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.vrow .ic{font-size:20px}
+.vrow .bd{flex:1}
+.vrow small{display:block;color:var(--mut);margin-top:2px;line-height:1.6}
+.tag{display:inline-block;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:10px;margin-inline-start:6px}
+.tag.n{background:rgba(74,222,128,.2);color:#86efac}.tag.r{background:rgba(96,165,250,.2);color:#93c5fd}.tag.o{background:rgba(255,255,255,.1);color:var(--mut)}
 #gate{max-width:380px;margin:18vh auto 0;text-align:center}
 #app{display:none}
 .err{color:#fca5a5;font-size:14px;min-height:20px}
@@ -81,6 +87,19 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
     </div>
     <div class="bars" id="bars"></div>
     <div class="note">الأعمدة: عدد الزيارات بكل يوم من آخر ١٤ يوم.</div>
+  </div>
+
+  <div class="card">
+    <h2>👩‍🎓 مين زارت التطبيق؟</h2>
+    <div class="grid">
+      <div class="st"><b id="vToday">—</b><small>زارت اليوم</small></div>
+      <div class="st"><b id="vNew">—</b><small>🆕 منهن جديدات</small></div>
+      <div class="st"><b id="vBack">—</b><small>🔁 منهن رجعن</small></div>
+    </div>
+    <div id="vTodayList" style="margin-top:10px" class="note">لحظة…</div>
+    <button class="btn ghost" id="vAllBtn" style="margin-top:10px">📜 كل الزائرات</button>
+    <div id="vAllList" style="display:none;margin-top:10px"></div>
+    <p class="note">كل جهاز إله اسم: اسم البنت الحقيقي وشعبتها إذا سجّلت كطالبة عمرية، وإلا لقب تلقائي متل «فراشة ملونة 🦋 47». اللقب بيضل نفسه كل ما ترجع من نفس الجهاز. التسجيل بلّش من ١٥ كانون الأول ٢٠٢٦.</p>
   </div>
 
   <div class="card">
@@ -187,6 +206,25 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
     }
     return page("").catch(function(){ return null; });
   }
+  function visitors(){
+    var out = [];
+    function page(tok){
+      return fetch(FS + ROOT + "/gm_visitors?pageSize=300&key=" + KEY + (tok ? "&pageToken=" + tok : ""))
+        .then(function(r){ return r.json(); }).then(function(j){
+          (j.documents || []).forEach(function(d){
+            var f = d.fields || {}, g = {};
+            var gm = f.games && f.games.mapValue && f.games.mapValue.fields || {};
+            for (var k in gm) g[k] = num(gm[k]);
+            out.push({ name: f.name && f.name.stringValue || "زائرة", klass: f.klass && f.klass.stringValue || "",
+              type: f.type && f.type.stringValue || "", kind: f.kind && f.kind.stringValue || "",
+              first: f.first && f.first.stringValue || "", lastDay: f.lastDay && f.lastDay.stringValue || "",
+              last: f.last && f.last.timestampValue || "", visits: num(f.visits), games: g });
+          });
+          return j.nextPageToken ? page(j.nextPageToken) : out;
+        });
+    }
+    return page("").catch(function(){ return out; });
+  }
   function youtube(){
     var api = "https://www.googleapis.com/youtube/v3/";
     return fetch(api + "channels?part=statistics,contentDetails&forHandle=" + YT_HANDLE + "&key=" + YT_KEY)
@@ -218,7 +256,7 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
     Promise.all([
       getDoc("gm_stats/visitors"), getDoc("gm_stats/games"),
       batch(days.map(function(d){ return "gm_stats/daily_" + d; })),
-      gameList(), countPush(), youtube()
+      gameList(), countPush(), youtube(), visitors()
     ]).then(function(r){
       var app = r[0].fields || {}, games = mapOf((r[1] && r[1].fields) || {});
       var daily = {};
@@ -246,6 +284,34 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
         var v = (daily[d]||{}).visits || 0;
         return '<div class="bar"><em>' + (v || "") + '</em><i style="height:' + Math.round(v / mx * 100) + '%"></i><span>' + d.slice(8) + '/' + +d.slice(5,7) + '</span></div>';
       }).join("");
+
+      /* ---- مين زارت ---- */
+      var vis = r[6] || [], titles = {};
+      list.forEach(function(g){ titles[g.id] = g.emoji + " " + g.title; });
+      vis.sort(function(a,b){ return (b.last > a.last) ? 1 : -1; });
+      function vRow(v){
+        var tag = v.first === today ? '<span class="tag n">🆕 جديدة</span>' :
+                  (v.lastDay === today ? '<span class="tag r">🔁 رجعت</span>' : (v.first ? '' : '<span class="tag o">قديمة</span>'));
+        var gs = Object.keys(v.games).sort(function(a,b){ return v.games[b] - v.games[a]; })
+                   .map(function(k){ return (titles[k] || k) + (v.games[k] > 1 ? " ×" + v.games[k] : ""); });
+        var lt = v.last ? new Date(v.last) : null;
+        var when = !lt ? "" : (v.lastDay === today ? "اليوم " + lt.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"}) :
+                    lt.toLocaleDateString("ar-EG", {day:"numeric", month:"long"}));
+        return '<div class="vrow"><span class="ic">' + (v.kind === "computer" ? "💻" : "📱") + '</span><div class="bd"><b>' + esc(v.name) + '</b>' +
+          (v.klass ? ' <span class="sub">— ' + esc(v.klass) + '</span>' : '') + tag +
+          '<small>🕒 آخر دخول: ' + when + ' · 👁️ ' + (v.visits || 0) + ' زيارة' +
+          (v.first ? ' · أول مرة: ' + v.first.slice(8) + '/' + +v.first.slice(5,7) : '') + '</small>' +
+          (gs.length ? '<small>🎮 ' + esc(gs.join("، ")) + '</small>' : '<small>🎮 لسا ما فتحت ولا لعبة</small>') + '</div></div>';
+      }
+      var tv = vis.filter(function(v){ return v.lastDay === today; });
+      var tn = tv.filter(function(v){ return v.first === today; }).length;
+      $("vToday").textContent = fmt(tv.length); $("vNew").textContent = fmt(tn); $("vBack").textContent = fmt(tv.length - tn);
+      $("vTodayList").innerHTML = tv.length ? tv.map(vRow).join("") : "لسا ما في حدا اليوم — أو لسا ما فتحوا من بعد التحديث.";
+      $("vAllBtn").textContent = "📜 كل الزائرات (" + fmt(vis.length) + ")";
+      $("vAllBtn").onclick = function(){
+        var b = $("vAllList"); if (b.style.display === "block"){ b.style.display = "none"; return; }
+        b.innerHTML = vis.length ? vis.map(vRow).join("") : '<div class="note">لسا ما في أسماء</div>'; b.style.display = "block";
+      };
 
       /* ---- لقطة آخر مرة ---- */
       var prev = null; try{ prev = JSON.parse(localStorage.getItem(SNAP) || "null"); }catch(e){}

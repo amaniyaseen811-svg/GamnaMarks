@@ -3387,7 +3387,7 @@ function skipGameIntro(){
     var db=F.getFirestore(app);
     var ref=F.doc(db,'gm_stats','visitors');
     var newVisitor=false,newVisit=false;
-    try{ if(!localStorage.getItem('gm_visited')){newVisitor=true;localStorage.setItem('gm_visited','1');} }catch(e){}
+    try{ if(!localStorage.getItem('gm_visited')){newVisitor=true;localStorage.setItem('gm_visited','1');var d0=new Date();localStorage.setItem('gm_first_day',d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2));} }catch(e){}
     try{ if(!sessionStorage.getItem('gm_session')){newVisit=true;sessionStorage.setItem('gm_session','1');} }catch(e){}
     if(newVisit||newVisitor){
       var upd={};
@@ -3413,6 +3413,7 @@ function skipGameIntro(){
 <script src="gm-hub.js" defer></script>
 <script src="gm-yt-stats.js" defer></script>
 <script src="gm-notify.js?v=2" defer></script>
+<script src="gm-visitor.js?v=1" defer></script>
 <script src="gm-game-stats.js?v=2" defer></script>
 <script src="gm-month-champ.js?v=8"></script>
 <script>
