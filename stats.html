@@ -75,6 +75,7 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
       <div class="st"><b id="aVisits">—</b><small>👁️ زيارة (كل الوقت)</small></div>
       <div class="st"><b id="aTodayV">—</b><small>🌞 زائر جديد اليوم</small></div>
       <div class="st"><b id="aTodayS">—</b><small>🌞 زيارة اليوم</small></div>
+      <div class="st"><b id="aBack">—</b><small>🔁 زيارات لبنات رجعوا اليوم</small></div>
       <div class="st"><b id="aWeek">—</b><small>📅 زائر جديد آخر ٧ أيام</small></div>
       <div class="st"><b id="aPush">—</b><small>🔔 مفعّلين الإشعارات</small></div>
     </div>
@@ -112,7 +113,7 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
       <a class="btn ghost" href="yt-videos.html">🎬 كل فيديوهات القناة</a>
       <a class="btn ghost" href="index.html">🏠 التطبيق</a>
     </div>
-    <p class="note">• <b>زيارة</b> = كل مرة البنت بتفتح التطبيق أو اللعبة. <b>زائر</b> = جهاز جديد بيفتحها لأول مرة.<br>
+    <p class="note">• <b>زيارة</b> = كل مرة البنت بتفتح التطبيق أو اللعبة. <b>زائر جديد</b> = جهاز بيفتحها لأول مرة. <b>رجعوا</b> = زيارات من أجهزة فتحت قبل هيك.<br>
     • العدّ اليومي (اليوم، ٧ أيام، الأعمدة) بلّش من ١٥ كانون الأول ٢٠٢٦، وبيكمل لحاله كل يوم.<br>
     • «من آخر مرة» محسوبة من آخر مرة فتحتي فيها هالصفحة على هالجهاز.</p>
   </div>
@@ -237,6 +238,7 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
       $("aVisits").textContent = fmt(tot.visits);
       $("aTodayV").textContent = fmt((daily[today]||{}).visitors);
       $("aTodayS").textContent = fmt((daily[today]||{}).visits);
+      $("aBack").textContent = fmt(Math.max(0, ((daily[today]||{}).visits||0) - ((daily[today]||{}).visitors||0)));
       $("aWeek").textContent = fmt(last7.reduce(function(s,d){ return s + ((daily[d]||{}).visitors||0); }, 0));
       $("aPush").textContent = push == null ? "—" : fmt(push);
       var mx = Math.max.apply(null, days.map(function(d){ return (daily[d]||{}).visits || 0; }).concat([1]));
