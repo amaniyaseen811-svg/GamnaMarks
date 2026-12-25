@@ -2328,7 +2328,7 @@ const CUP_SVG=`
     <circle cx="38" cy="18" r="5"/><circle cx="168" cy="30" r="4"/><circle cx="26" cy="96" r="3.5"/><circle cx="176" cy="104" r="5"/>
   </g>
 </svg>`;
-function openTrophy(fromMenu){if(window.GMReport&&GMReport.trophy)GMReport.trophy();
+function openTrophy(fromMenu){document.getElementById("cupWrap").toggleAttribute("data-nocup",!!fromMenu);/* من القائمة: عرض بس، ما بتنحسب إنهاء */if(!fromMenu&&window.GMReport&&GMReport.trophy)GMReport.trophy();
   document.getElementById('cupWrap').innerHTML=CUP_SVG;
   const stars=progress.stars.reduce((a,b)=>a+b,0);
   document.getElementById('trophyScore').textContent=

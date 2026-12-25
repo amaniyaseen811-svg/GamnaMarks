@@ -118,7 +118,7 @@
     var els = document.querySelectorAll(SCORE_SEL), best = S.autoScore;
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.closest && el.closest('#gmRep,#gmRepName')) continue;
+      if (el.closest && el.closest('[data-nocup],#gmRep,#gmRepName')) continue;
       if (el.children.length > 3) continue;
       if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
       var m = (el.textContent || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).match(/-?\d{1,6}/);
@@ -133,7 +133,7 @@
   var lastWrongAt = 0;
   function onClassChange(el, oldCls) {
     if (!S.started || S.finished || !marked) return;
-    if (el.closest && el.closest('#gmRep,#gmRepName,#gmCtl,#gmPause')) return;
+    if (el.closest && el.closest('[data-nocup],#gmRep,#gmRepName,#gmCtl,#gmPause')) return;
     var cls = typeof el.className === 'string' ? el.className : (el.getAttribute('class') || '');
     var was = oldCls || '';
     var now = Date.now(), prev = marked.get(el) || 0;
@@ -170,7 +170,7 @@
     var els = document.querySelectorAll('[id*="troph" i],[class*="troph" i],[id*="cup" i],[class*="cup" i],img[alt*="كأس"],img[alt*="trophy" i]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.closest && el.closest('#gmRep,#gmRepName,#gmpModal,#gmpPromo,[class*="instr" i],[id*="instr" i],[id*="help" i],[class*="help" i],[id*="howto" i]')) continue;
+      if (el.closest && el.closest('[data-nocup],#gmRep,#gmRepName,#gmpModal,#gmpPromo,[class*="instr" i],[id*="instr" i],[id*="help" i],[class*="help" i],[id*="howto" i]')) continue;
       var tag = el.tagName, txt = (el.textContent || '').trim();
       var pic = tag === 'IMG' || tag === 'svg' || tag === 'CANVAS' || el.querySelector('img,svg,canvas') || /^🏆$/.test(txt);
       if (!pic || /\d+\s*\/\s*\d+/.test(txt)) continue;  /* عدّاد كؤوس مثل 0 / 6 مش شاشة كأس */
