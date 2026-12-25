@@ -16,7 +16,7 @@ const css=`#adv{position:fixed;inset:0;z-index:2147482000;background:#05060f;dis
 #advPad{flex:none;display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0a0d22;min-height:74px}
 #advPad button{flex:1;border:2px solid #5ad1ff;background:#122052;color:#fff;border-radius:14px;font:800 16px/1.2 inherit;font-family:inherit;padding:6px 4px}
 #advPad.keys2 button{min-height:54px}#advPad button:active{background:#2a57c8}#advPad button.f{background:#8d1230;border-color:#ff8aa0}#advPad button.h{border-color:#7dffb0;background:#0f4a33}#advPad button:disabled{opacity:.35}
-#advSay{flex:none;min-height:56px;padding:8px 14px;background:#121840;border-top:3px solid #5ad1ff;font-size:17px;line-height:1.55;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center}
+#advSay{flex:none;min-height:72px;padding:8px 14px;background:#121840;border-top:3px solid #5ad1ff;font-size:17px;line-height:1.55;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center}
 .advP{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:#03051299}
 .advP>div{width:min(480px,100%);max-height:100%;overflow:auto;background:#0b1236;border:3px solid #5ad1ff;border-radius:20px;padding:16px;text-align:center;box-shadow:0 0 40px #5ad1ff88}
 .advP h3{font-size:20px;color:#ffd76a;margin:0 0 10px}.advP p{font-size:19px;line-height:1.6;font-weight:800;background:#162560;border-radius:12px;padding:10px;margin:8px 0}
@@ -46,6 +46,7 @@ function open(){
  <div id="advBox"><canvas id="advC"></canvas><div id="advPop"></div></div><div id="advSay"></div>
  <div id="advPad"><button data-k="r">▶<br>يمين</button><button data-k="j" >⤒<br>اقفزي</button><button data-k="f" class="f">⚡<br>ليزر</button><button data-k="s" class="h">🛸<br>الصحن</button><button data-k="l">◀<br>يسار</button></div>`;
  document.body.appendChild(d);ctx=$('#advC').getContext('2d');size();
+ if(window.ResizeObserver){const o=new ResizeObserver(()=>{if(!$('#advBox'))return o.disconnect();if(Math.abs($('#advBox').clientHeight-H)>1||Math.abs($('#advBox').clientWidth-W)>1)size()});o.observe($('#advBox'))}
  addEventListener('resize',size);addEventListener('keydown',key);
  $('#advX').onclick=()=>{pause(true);pop(`<h3>الخروج من التحديات؟</h3><p>سيضيع تقدّمكِ في هذه المحاولة.</p><div class="two"><button data-r="1">نعم، خروج</button><button class="b" data-r="0">أكملي اللعب</button></div>`,1).then(r=>{pause(false);if(r==='1')close(false)})};
  $('#advPs').onclick=()=>pause(!A.paused);
