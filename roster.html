@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script src="gm-pass.js?v=2"></script>
+<head><script src="gm-pass.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>قوائم طالباتي — GamnaMarks</title>
@@ -187,7 +187,7 @@ button.del{background:rgba(255,90,90,.18);border:1px solid rgba(255,120,120,.5)}
       return decrypt(j.fields.enc.stringValue).catch(function(){
         /* تغيّرت كلمة السر: القائمة لسا مقفولة بالقديمة — بنفتحها مرة وحدة وبنقفلها بالجديدة */
         var nw=pass,o=prompt('كلمة السر تغيّرت. اكتبي الكلمة القديمة مرة وحدة عشان نفتح القوائم:');if(!o)throw 'كلمة السر القديمة لازمة';
-        pass=o.trim();return decrypt(j.fields.enc.stringValue).then(function(x){pass=nw;again=true;return x},function(){pass=nw;throw 'الكلمة القديمة غلط'});
+        pass=gmPassClean(o);return decrypt(j.fields.enc.stringValue).then(function(x){pass=nw;again=true;return x},function(){pass=nw;throw 'الكلمة القديمة غلط'});
       }).then(function(sec){
         D.sections=pub.sections.map(function(s){var m=sec.filter(function(x){return x.name===s.name})[0]||{students:[],codes:[]};
           return{grade:s.grade,name:s.name,students:s.students.slice(),codes:s.students.map(function(n){var k=m.students.indexOf(n);return k>-1?m.codes[k]:rnd4()})}});
@@ -208,7 +208,7 @@ button.del{background:rgba(255,90,90,.18);border:1px solid rgba(255,120,120,.5)}
 
   /* ---------- الدخول ---------- */
   function unlock(){var v=$('pw').value.trim();
-    if(gmPass(v)){pass=v;try{sessionStorage.setItem('gm_ros_ok',v)}catch(e){}$('lock').style.display='none';$('app').style.display='block';load()}
+    if(gmPass(v)){v=gmPassClean(v);pass=v;try{sessionStorage.setItem('gm_ros_ok',v)}catch(e){}$('lock').style.display='none';$('app').style.display='block';load()}
     else $('pwNote').textContent='كلمة السر غلط'}
   $('enter').onclick=unlock;
   $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});

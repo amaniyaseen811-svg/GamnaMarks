@@ -28,6 +28,9 @@
     return h.map(function (v) { return ('00000000' + (v >>> 0).toString(16)).slice(-8); }).join('');
   }
   function mark(p) { var h = sha(SALT + '|' + p); for (var i = 0; i < N; i++) h = sha(h + '|' + p); return h; }
-  w.gmPassMark = mark;
-  w.gmPass = function (v) { return v != null && v !== '' && mark(String(v).trim()) === HASH; };
+  /* حرف كبير أو فراغ أو أرقام عربية ما بتفرق: كيبورد الجوال بيغيّرها لحاله */
+  function clean(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\s+/g, '').toLowerCase(); }
+  w.gmPassClean = clean;
+  w.gmPassMark = function (p) { return mark(clean(p)); };
+  w.gmPass = function (v) { return v != null && v !== '' && mark(clean(v)) === HASH; };
 })(window);
