@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
 .vbg{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.15)}
 .vfg{object-fit:contain}
 #gm-ui{position:absolute;left:0;right:0;bottom:0;padding:18px 16px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(5,6,12,.92) 45%)}
-#gm-title{font-size:clamp(28px,5vw,46px);font-weight:900;color:#e8c26a;text-shadow:0 2px 14px #000}
+#gm-title{display:none;font-size:clamp(28px,5vw,46px);font-weight:900;color:#e8c26a;text-shadow:0 2px 14px #000}
 #gm-sub{font-size:clamp(14px,2.4vw,18px);color:#dfe6f2;margin-top:-6px;text-align:center}
 .gm-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .gm-btn{font:bold clamp(17px,2.6vw,22px) Tahoma,Arial,sans-serif;color:#fff;border:0;border-radius:14px;padding:13px 26px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -35,6 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
 #kv-bottom{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #kv-go{display:none}
 #kv-skip{display:none}
+#kv-sound{display:none;background:#e8c26a;color:#2a0a10}
 #gm-rotate{display:none;position:fixed;inset:0;z-index:40;background:#05060c;color:#e8c26a;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.8;padding:30px}
 #gm-rotate b{font-size:70px;animation:gm-turn 2s infinite}
 @keyframes gm-turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -63,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
     <div id="gm-sub">لغز البيت المسكون • حقوق الملكية الفكرية • لطلبة الجامعة</div>
     <div class="gm-row" id="gm-btns">
       <button class="gm-btn" id="gm-play">▶ ادخل البيت</button>
-      <button class="gm-btn gm-soft" id="gm-intro">🎬 الفيديو التعريفي</button>
+      <button class="gm-btn gm-soft" id="gm-intro">🎬 فيديو القصة</button>
     </div>
     <div id="gm-load">
       <div id="gm-msg">جاري تحميل اللعبة...<br>أول مرة بتاخد شوية وقت، استنّى وما تسكّر الصفحة</div>
@@ -78,6 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
   <video id="kv-fg" class="vfg" playsinline webkit-playsinline preload="auto" controls controlsList="nodownload"></video>
   <div id="kv-top"></div>
   <div id="kv-bottom">
+    <button class="gm-btn" id="kv-sound">🔊 شغّل الصوت</button>
     <button class="gm-btn" id="kv-go">▶ ابدأ المستوى</button>
     <button class="gm-btn gm-soft" id="kv-skip">⏭ تخطّي الفيديو</button>
   </div>
@@ -91,7 +93,7 @@ var GAME = "وصيّة الخليلي";
 
 /* الفيديوهات: عرضي للشاشات العريضة، وطولي للجوال الواقف */
 var VIDS = {
-  0: { t: 'الفيديو التعريفي', h: 'videos/intro-h.mp4', v: 'videos/intro-v.mp4' },
+  0: { t: 'قصة وصيّة الخليلي', h: 'videos/intro-h.mp4', v: 'videos/intro-v.mp4' },
   1: { t: 'المستوى الأول — الطابق الأرضي: حق المؤلف', h: 'videos/level1-h.mp4', v: 'videos/level1-v.mp4' },
   2: { t: 'المستوى الثاني — الطابق الأول: العلامات والأسرار التجارية والتصميم الصناعي', h: 'videos/level2-h.mp4', v: 'videos/level2-v.mp4' },
   3: { t: 'المستوى الثالث — القبو: براءة الاختراع والترخيص', h: 'videos/level3-h.mp4', v: 'videos/level3-v.mp4' }
@@ -99,9 +101,9 @@ var VIDS = {
 function portrait() { return window.innerHeight > window.innerWidth; }
 function pick(n) { var x = VIDS[n]; return portrait() ? x.v : x.h; }
 
-/* الغلاف: الفيديو التعريفي بدون صوت */
+/* الغلاف المتحرك (مش فيديو القصة، عشان القصة تنعرض كاملة وبصوتها أول ما يدخل اللاعب) */
 var cbg = document.getElementById('cv-bg'), cfg = document.getElementById('cv-fg');
-cbg.src = cfg.src = pick(0);
+cbg.src = cfg.src = '../khalili-cover.mp4';
 setInterval(function () { if (Math.abs(cbg.currentTime - cfg.currentTime) > 0.3) cbg.currentTime = cfg.currentTime; }, 1000);
 
 /* ---------- مشغّل فيديوهات المستويات ---------- */
@@ -109,30 +111,46 @@ var kv = document.getElementById('kv'), kbg = document.getElementById('kv-bg'), 
 var kvGo = document.getElementById('kv-go'), kvSkip = document.getElementById('kv-skip'), kvLevel = -1;
 function seen(n) { try { return localStorage.getItem('khalili_seen_' + n) === '1'; } catch (e) { return false; } }
 function markSeen(n) { try { localStorage.setItem('khalili_seen_' + n, '1'); } catch (e) {} }
+/* أول 181 ثانية من فيديو المستوى الأول هي نفس فيديو القصة: إذا انعرضت القصة ببداية اللعبة منكمّل من بعدها */
+var STORY_END = 181.2, storyShown = false, afterStory = null;
+var kvSound = document.getElementById('kv-sound');
+function tryPlay() {
+  kfg.muted = false; kvSound.style.display = 'none';
+  kfg.play().catch(function (e) {
+    if (e && e.name === 'AbortError') return;
+    /* المتصفح منع الصوت: منشغّله صامت ومنطلّع كبسة الصوت */
+    kfg.muted = true; kvSound.style.display = 'inline-block';
+    kfg.play().catch(function () {});
+  });
+}
+kvSound.onclick = function () { kfg.muted = false; kvSound.style.display = 'none'; kfg.play().catch(function () {}); };
+kfg.addEventListener('volumechange', function () { if (!kfg.muted) kvSound.style.display = 'none'; });
 function openVideo(n) {
   kvLevel = n;
   cfg.pause(); cbg.pause();
   document.body.classList.add('vid');
   document.getElementById('kv-top').textContent = VIDS[n].t;
-  kvGo.textContent = n === 0 ? '✔ رجوع' : '▶ ابدأ المستوى';
+  kvGo.textContent = n !== 0 ? '▶ ابدأ المستوى' : (afterStory ? '▶ ادخل البيت' : '✔ رجوع');
   kvGo.style.display = 'none';
-  kvSkip.style.display = (n === 0 || seen(n)) ? 'inline-block' : 'none';
-  kbg.src = kfg.src = pick(n);
+  kvSkip.style.display = ((n === 0 && !afterStory) || seen(n)) ? 'inline-block' : 'none';
+  var from = (n === 1 && storyShown) ? '#t=' + STORY_END : '';
+  kbg.src = kfg.src = pick(n) + from;
   if (window.khaliliJoyReset) khaliliJoyReset();
   kv.classList.add('on');
-  kfg.muted = false; kfg.currentTime = 0;
-  kfg.play().catch(function () { kfg.muted = true; kfg.play().catch(function () {}); });
+  tryPlay();
   kbg.play().catch(function () {});
 }
 setInterval(function () { if (kv.classList.contains('on') && Math.abs(kbg.currentTime - kfg.currentTime) > 0.3) kbg.currentTime = kfg.currentTime; }, 1000);
 kfg.addEventListener('play', function () { kbg.play().catch(function () {}); });
 kfg.addEventListener('pause', function () { kbg.pause(); });
-kfg.addEventListener('ended', function () { markSeen(kvLevel); kvGo.style.display = 'inline-block'; kvSkip.style.display = 'none'; });
+kfg.addEventListener('ended', function () { markSeen(kvLevel); if (kvLevel === 0) storyShown = true; kvSound.style.display = 'none'; kvGo.style.display = 'inline-block'; kvSkip.style.display = 'none'; });
 kfg.addEventListener('error', function () { kvGo.style.display = 'inline-block'; }); /* لو الفيديو ما اشتغل ما منعلّق اللاعب */
 function closeVideo() {
   kfg.pause(); kbg.pause(); kfg.removeAttribute('src'); kbg.removeAttribute('src'); kfg.load(); kbg.load();
   kv.classList.remove('on'); document.body.classList.remove('vid');
   var n = kvLevel; kvLevel = -1;
+  kvSound.style.display = 'none';
+  if (n === 0 && afterStory) { var go = afterStory; afterStory = null; storyShown = true; go(); return; }
   if (n === 0) { if (!started) { cfg.play().catch(function(){}); cbg.play().catch(function(){}); } return; }
   if (window.gmUnity) { try { window.gmUnity.SendMessage('KhaliliWebBridge', 'OnVideoDone', String(n)); } catch (e) {} }
 }
@@ -193,9 +211,11 @@ document.getElementById('gm-play').onclick = function () {
   document.getElementById('gm-btns').style.display = 'none';
   document.getElementById('gm-load').style.display = 'block';
   try { var el = document.documentElement; if (/iPhone|iPad|Android/i.test(navigator.userAgent) && el.requestFullscreen) el.requestFullscreen().catch(function(){}); } catch (e) {}
-  start();
+  /* القصة أول إشي وبصوتها (من نفس الكبسة، عشان المتصفح يسمح بالصوت)، واللعبة بتتحمّل وراها */
+  var story = storyShown ? Promise.resolve() : new Promise(function (ok) { afterStory = ok; openVideo(0); });
+  start(story);
 };
-function start() {
+function start(story) {
   var config = {
     arguments: [],
     dataUrl: "Build/" + GM_NAME + ".data.unityweb",
@@ -212,7 +232,8 @@ function start() {
         .then(function (b) { bufs.push(b); done++; setP(base * done / total); });
     });
   });
-  chain.then(function () {
+  /* يونتي ما بتفتح إلا بعد ما تخلص القصة، عشان ما يتقطّع الفيديو ولا يختلط الصوت */
+  chain.then(function () { return story; }).then(function () {
     if (total) { config.dataUrl = URL.createObjectURL(new Blob(bufs)); bufs = null;
       config.cacheControl = function (url) { return url.indexOf('blob:') === 0 ? 'no-store' : 'must-revalidate'; }; }
     setP(base, 'خلص التحميل تقريبًا... عم نفتح باب البيت 🕯️');
