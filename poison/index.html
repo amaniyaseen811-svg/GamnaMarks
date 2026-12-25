@@ -59,6 +59,7 @@ body.playing #gm-rotate{display:none}
   </div>
 </div>
 
+<script src="../gm-story.js"></script>
 <script>
 // ملفات اللعبة (ملف البيانات مقسوم لأجزاء صغيرة عشان GitHub)
 var GM_PARTS = ["poison.data.unityweb.part1", "poison.data.unityweb.part2", "poison.data.unityweb.part3", "poison.data.unityweb.part4", "poison.data.unityweb.part5", "poison.data.unityweb.part6", "poison.data.unityweb.part7", "poison.data.unityweb.part8", "poison.data.unityweb.part9", "poison.data.unityweb.part10"];
@@ -90,12 +91,24 @@ window.addEventListener('resize', fitCanvas); fitCanvas();
 function resumeAudio() { try { var w = window.WEBAudio; if (w && w.audioContext && w.audioContext.state !== 'running') w.audioContext.resume(); } catch (e) {} }
 ['touchstart', 'mousedown', 'keydown', 'click'].forEach(function (ev) { document.addEventListener(ev, resumeAudio, true); });
 
-var started = false;
+var started = false, storyDone = Promise.resolve(), storySeen = false;
+// اللعبة نفسها بتشغّل نفس القصة مرة ثانية من جوّا؛ إذا الطالبة شافتها بنعطيها فيديو فاضي قصير عشان ما تنعاد
+(function () {
+  var P = HTMLMediaElement.prototype, D = Object.getOwnPropertyDescriptor(P, 'src'); if (!D || !D.set) return;
+  Object.defineProperty(P, 'src', { configurable: true, enumerable: D.enumerable, get: D.get, set: function (u) {
+    if (storySeen && !this.id && /StoryIntro\.mp4/.test(String(u))) { storySeen = false; u = 'blank.mp4'; }
+    D.set.call(this, u);
+  } });
+})();
 document.getElementById('gm-play').onclick = function () {
   if (started) return; started = true;
   document.getElementById('gm-btns').style.display = 'none';
   document.getElementById('gm-load').style.display = 'block';
-  fg.muted = true;
+  fg.muted = true; bg.pause(); fg.pause();
+  // القصة بتشتغل أول إشي (عمودي ملء الشاشة)، واللعبة بتتحمّل وراها
+  storyDone = new Promise(function (ok) {
+    GMStory.play({ v: 'StreamingAssets/Videos/StoryIntro.mp4', home: '../index.html', onEnd: function (good) { storySeen = good; ok(); } });
+  });
   try { var el = document.documentElement; if (/iPhone|iPad|Android/i.test(navigator.userAgent) && el.requestFullscreen) el.requestFullscreen().catch(function(){}); } catch (e) {}
   start();
 };
@@ -121,6 +134,8 @@ function start() {
     if (total) { config.dataUrl = URL.createObjectURL(new Blob(bufs)); bufs = null;
       config.cacheControl = function (url) { return url.indexOf('blob:') === 0 ? 'no-store' : 'must-revalidate'; }; }
     setP(base, 'خلص التحميل تقريبًا... عم نجهّز مسرح الجريمة 🔍');
+    return storyDone;
+  }).then(function () {
     var s = document.createElement('script');
     s.src = "Build/" + GM_NAME + ".loader.js";
     s.onload = function () {

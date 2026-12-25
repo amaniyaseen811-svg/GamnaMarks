@@ -22,11 +22,8 @@ html,body{margin:0;background:#120a24}
 #palace-rotate div{font-size:22px;line-height:1.8;color:#ffd76a}
 @keyframes palace-turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (pointer:coarse) and (orientation:portrait){#palace-rotate{display:flex}}
-#palace-video{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9990;background:#000;display:flex;align-items:center;justify-content:center}
-#palace-video video{width:100%;height:100%;object-fit:contain;background:#000}
-#pv-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:bold 26px Tahoma,Arial,sans-serif;color:#fff;background:#3d3360;border:3px solid #ffd76a;border-radius:16px;padding:18px 40px;direction:rtl}
-#pv-skip{display:none;position:absolute;top:16px;right:max(16px,env(safe-area-inset-right));font:bold 18px Tahoma,Arial,sans-serif;color:#fff;background:rgba(61,51,96,.85);border:2px solid #ffd76a;border-radius:12px;padding:10px 22px}
 </style>
+<script src="../gm-story.js"></script>
 <script id="palace-join">
 var palaceFiles = {dataUrl:['palace.data.unityweb.part1','palace.data.unityweb.part2','palace.data.unityweb.part3','palace.data.unityweb.part4','palace.data.unityweb.part5','palace.data.unityweb.part6','palace.data.unityweb.part7']};
 function palaceShow() {
@@ -75,32 +72,19 @@ function palaceTell(m) {
     else if (n++ < 150) setTimeout(go, 200);
   })();
 }
-window.palaceVideo = function (url) {
-  if (document.getElementById('palace-video')) return true;
-  var o = document.createElement('div'); o.id = 'palace-video';
-  o.innerHTML = '<video playsinline webkit-playsinline preload="auto"></video><button id="pv-start">▶ ابدأ القصة</button><button id="pv-skip">تخطي</button>';
-  document.body.appendChild(o);
-  var v = o.querySelector('video'), st = o.querySelector('#pv-start'), sk = o.querySelector('#pv-skip'), done = false;
-  function finish(ok) {
-    if (done) return; done = true;
-    try { v.pause(); } catch (e) {}
-    if (o.parentNode) o.parentNode.removeChild(o);
-    palaceAudio(); palaceTell(ok ? 'VideoDone' : 'VideoFailed');
-  }
-  v.onended = function () { finish(true); };
-  v.onerror = function () { finish(false); };
-  sk.onclick = function () { finish(true); };
-  st.onclick = function () {
-    palaceAudio();
-    var p = v.play();
-    var shown = function () { st.style.display = 'none'; sk.style.display = 'block'; };
-    if (p && p.then) p.then(shown, function () { finish(false); }); else shown();
-  };
-  v.src = url;
+// فيديو القصة: عمودي والجوال واقف، وعرضي لما ينقلب
+var palaceStory = Promise.resolve(), palaceSeen = false;
+function palacePlay(cb) { GMStory.play({ v: 'StreamingAssets/intro-v.mp4', h: 'StreamingAssets/intro.mp4', home: '../index.html', onEnd: cb }); }
+window.palaceVideo = function () {
+  if (palaceSeen) { palaceSeen = false; setTimeout(function () { palaceTell('VideoDone'); }, 200); return true; }
+  palacePlay(function (ok) { palaceAudio(); palaceTell(ok ? 'VideoDone' : 'VideoFailed'); });
   return true;
 };
 function palaceStart(script, config) {
   if (window.palaceLobby && !palaceStart.ok) { palaceStart.ok = true; window.palaceLobby(function () { palaceStart(script, config); }); return; }
+  // الجوال واقف: القصة العمودية أول إشي، وبعدها رسالة لفّ الجوال
+  if (matchMedia('(pointer:coarse)').matches && innerHeight > innerWidth)
+    palaceStory = new Promise(function (go) { palacePlay(function (ok) { palaceSeen = ok; go(); }); });
   palaceRotateMsg(); palaceFit();
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && location.hash.indexOf('mobile') < 0) { try { history.replaceState(null, '', location.pathname + location.search + '#mobile'); } catch (e) { location.hash = 'mobile'; } }
   palaceSet(0);
@@ -129,6 +113,8 @@ function palaceStart(script, config) {
   chain.then(function () {
     if (total > 0) config.cacheControl = function (url) { return url.indexOf('blob:') === 0 ? 'no-store' : 'must-revalidate'; };
     palaceSet(base, 'خلص التحميل تقريبًا... عم نجهّز القصر ✨');
+    return palaceStory;
+  }).then(function () {
     var ol = script.onload;
     script.onload = function () {
       var orig = window.createUnityInstance;
