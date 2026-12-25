@@ -8,7 +8,7 @@
 <script src="../gm-controls.js?v=2" data-gm="none" data-home="../index.html"></script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Tahoma,Arial,sans-serif}
-#unity-canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;background:#05060c}
+#unity-canvas{outline:none;position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;background:#05060c}
 #gm-cover,#kv{position:fixed;inset:0;overflow:hidden;background:#05060c}
 #gm-cover{z-index:50;transition:opacity .8s}
 #gm-cover.hide{opacity:0;pointer-events:none}
@@ -42,13 +42,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
 @keyframes gm-turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (pointer:coarse) and (orientation:portrait){body.playing:not(.vid) #gm-rotate{display:flex}}
 /* عصا التحكّم للجوال */
-#kjoy{display:none;position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10);border:3px solid rgba(232,194,106,.55);z-index:30;touch-action:none}
-#kjoy i{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f5dca0,#b8862e);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-#kjoy-tip{display:none;position:fixed;left:0;right:0;bottom:max(184px,calc(env(safe-area-inset-bottom) + 184px));text-align:left;padding-left:24px;color:#e8c26a;font-size:14px;z-index:30;text-shadow:0 1px 6px #000;pointer-events:none}
+#kjoy{display:none;box-sizing:border-box;position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.10);border:3px solid rgba(232,194,106,.55);z-index:30;touch-action:none}
+#kjoy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f5dca0,#b8862e);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#kjoy-tip{display:none;position:fixed;left:max(6px,env(safe-area-inset-left));width:124px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 134px);text-align:center;color:#e8c26a;font-size:12px;line-height:1.5;z-index:30;pointer-events:none}
 @media (pointer:coarse){body.playing:not(.vid) #kjoy{display:block}body.playing:not(.vid) #kjoy-tip{display:block}}
-#kv.rev #kv-bottom{justify-content:flex-start;padding:0 10px}#kv.rev #kv-go{font-size:15px;padding:8px 16px;animation:none}
 /* شريط الأزرار: الرئيسية، للخلف، توقف، للأمام */
 #gmCtl{display:none!important}
+@media (orientation:landscape){#gm-title{display:block!important}}
 #kbar{display:none;position:fixed;z-index:70;direction:rtl;gap:8px}
 #kbar button{all:unset;box-sizing:border-box;width:66px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;background:rgba(20,12,18,.86);border:2px solid rgba(232,194,106,.75);color:#fff;font:bold 12px Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #kbar button b{direction:ltr;unicode-bidi:isolate;font-size:19px;line-height:1;color:#e8c26a}
@@ -56,22 +56,34 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
 #kbar button.off{opacity:.45}
 body.vid #kbar{display:flex;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom))}
 body.playing:not(.vid) #kbar{display:flex;flex-direction:column;gap:6px;right:max(6px,env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
-body.playing:not(.vid) #kbar button{width:54px;height:48px;font-size:11px}
+body.playing:not(.vid) #kbar button{width:54px;height:clamp(40px,13vh,48px);font-size:11px}
+#kb-skip{display:none!important}
+body.vid.canskip #kb-skip{display:flex!important}
+body.vid #kbar button{width:min(66px,calc((100vw - 48px)/5))}
+/* ما في إشي بيغطّي اللعبة: عمود يمين للأزرار، وعلى الجوال عمود شمال لعصا المشي، والصورة بينهم */
+body.playing:not(.vid) #unity-canvas{left:0;width:calc(100vw - 68px - env(safe-area-inset-right))!important}
+body.vid #gmRepBtn,body.vid #gmhBtn{display:none!important}
+body.playing:not(.vid) #kbar{top:6px;transform:none}
+body.playing:not(.vid) #gmRepBtn{left:auto!important;right:calc(max(6px,env(safe-area-inset-right)) + 5px)!important;bottom:8px!important}
+body.playing:not(.vid) #gmhBtn{left:auto!important;right:calc(max(6px,env(safe-area-inset-right)) + 5px)!important;bottom:58px!important}
+@media (pointer:coarse){
+body.playing:not(.vid) #unity-canvas{left:calc(136px + env(safe-area-inset-left));width:calc(100vw - 204px - env(safe-area-inset-left) - env(safe-area-inset-right))!important}
+body.playing:not(.vid) #gmRepBtn{right:auto!important;left:calc(max(6px,env(safe-area-inset-left)) + 12px)!important;top:8px!important;bottom:auto!important}
+body.playing:not(.vid) #gmhBtn{right:auto!important;left:calc(max(6px,env(safe-area-inset-left)) + 68px)!important;top:8px!important;bottom:auto!important}
+}
 #kv .vfg{height:calc(100% - 74px - env(safe-area-inset-bottom))}
 #kv-bottom{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 74px)}
 #kv-prog{position:absolute;left:0;right:0;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 58px);height:5px;background:rgba(255,255,255,.18);z-index:3;direction:rtl}
 #kv-prog i{display:block;height:100%;width:0;background:#e8c26a}
 #ktoast{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:80;background:rgba(20,12,18,.94);border:2px solid #e8c26a;color:#fff;border-radius:14px;padding:12px 20px;font-size:17px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #ktoast.on{opacity:1}
-/* كانت كبستين التقرير والمساعدة فوق عصا المشي: بننقلهم لليمين وقت اللعب على الجوال */
-@media (pointer:coarse){body.playing:not(.vid) #gmRepBtn{left:auto!important;right:68px!important;bottom:8px!important}body.playing:not(.vid) #gmhBtn{left:auto!important;right:118px!important;bottom:8px!important}}
 </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 
 <div id="kjoy"><i></i></div>
-<div id="kjoy-tip">حرّك الدائرة للمشي • اسحب بإصبعك على الشاشة لتلفّ الكاميرا</div>
+<div id="kjoy-tip">حرّك الدائرة للمشي<br>واسحب على الصورة لتلفّ الكاميرا</div>
 
 <div id="gm-rotate"><b>📱</b><div>لفّ الجوال بالعرض<br>عشان تلعب</div></div>
 
@@ -102,7 +114,6 @@ body.playing:not(.vid) #kbar button{width:54px;height:48px;font-size:11px}
   <div id="kv-bottom">
     <button class="gm-btn" id="kv-sound">🔊 شغّل الصوت</button>
     <button class="gm-btn" id="kv-go">▶ ابدأ المستوى</button>
-    <button class="gm-btn gm-soft" id="kv-skip">⏭ تخطّي الفيديو</button>
   </div>
 </div>
 
@@ -111,6 +122,7 @@ body.playing:not(.vid) #kbar button{width:54px;height:48px;font-size:11px}
   <button id="kb-back"><b>❯</b>للخلف</button>
   <button id="kb-pause"><b style="font-size:15px;letter-spacing:1px">❚❚</b>توقف</button>
   <button id="kb-next"><b>❮</b>للأمام</button>
+  <button id="kb-skip"><b>⏭</b><span>تخطّي</span></button>
 </div>
 <div id="ktoast"></div>
 
@@ -146,7 +158,7 @@ setInterval(function () { if (Math.abs(cbg.currentTime - cfg.currentTime) > 0.3)
 
 /* ---------- مشغّل فيديوهات المستويات ---------- */
 var kv = document.getElementById('kv'), kbg = document.getElementById('kv-bg'), kfg = document.getElementById('kv-fg');
-var kvGo = document.getElementById('kv-go'), kvSkip = document.getElementById('kv-skip'), kvLevel = -1;
+var kvGo = document.getElementById('kv-go'), kvLevel = -1;
 function seen(n) { try { return localStorage.getItem('khalili_seen_' + n) === '1'; } catch (e) { return false; } }
 function markSeen(n) { try { localStorage.setItem('khalili_seen_' + n, '1'); } catch (e) {} }
 /* أول 181 ثانية من فيديو المستوى الأول هي نفس فيديو القصة: إذا انعرضت القصة ببداية اللعبة منكمّل من بعدها */
@@ -170,18 +182,18 @@ function openVideo(n) {
   document.getElementById('kv-top').textContent = VIDS[n].t;
   kvGo.textContent = n !== 0 ? '▶ ابدأ المستوى' : (afterStory ? '▶ ادخل البيت' : '✔ رجوع');
   kvGo.style.display = 'none';
-  kvSkip.style.display = ((n === 0 && !afterStory) || seen(n)) ? 'inline-block' : 'none';
+  skipBtn(review || (n === 0 && !afterStory) || seen(n));
   var from = (n === 1 && storyShown && !review) ? '#t=' + STORY_END : '';
   kbg.src = kfg.src = pick(n) + from;
   if (window.khaliliJoyReset) khaliliJoyReset();
-  kv.classList.toggle('rev', review); kv.classList.add('on');
+  kv.classList.add('on');
   tryPlay();
   kbg.play().catch(function () {});
 }
 setInterval(function () { if (kv.classList.contains('on') && Math.abs(kbg.currentTime - kfg.currentTime) > 0.3) kbg.currentTime = kfg.currentTime; }, 1000);
 kfg.addEventListener('play', function () { kbg.play().catch(function () {}); });
 kfg.addEventListener('pause', function () { kbg.pause(); });
-kfg.addEventListener('ended', function () { markSeen(kvLevel); if (kvLevel === 0) storyShown = true; kvSound.style.display = 'none'; kvGo.style.display = 'inline-block'; kvSkip.style.display = 'none'; });
+kfg.addEventListener('ended', function () { markSeen(kvLevel); if (kvLevel === 0) storyShown = true; kvSound.style.display = 'none'; kvGo.style.display = 'inline-block'; });
 kfg.addEventListener('error', function () { kvGo.style.display = 'inline-block'; }); /* لو الفيديو ما اشتغل ما منعلّق اللاعب */
 function closeVideo() {
   if (kvLevel < 0) return;
@@ -196,18 +208,19 @@ function closeVideo() {
   if (window.gmUnity) { try { window.gmUnity.SendMessage('KhaliliWebBridge', 'OnVideoDone', String(n)); } catch (e) {} }
 }
 kvGo.onclick = closeVideo;
-kvSkip.onclick = function () { closeVideo(); };
+function skipBtn(on) { document.body.classList.toggle('canskip', !!on); document.querySelector('#kb-skip span').textContent = review ? 'للعبة' : 'تخطّي'; }
+document.getElementById('kb-skip').onclick = function () { closeVideo(); };
 document.getElementById('gm-intro').onclick = function () { if (afterStory) document.getElementById('gm-play').onclick(); else openVideo(0); };
 
 /* ---------- الرئيسية / للخلف / توقف / للأمام ---------- */
 function toast(t) { var e = document.getElementById('ktoast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2200); }
-function seekTo(t) { kfg.currentTime = t; kbg.currentTime = t; kvGo.style.display = 'none'; kvSkip.style.display = seen(kvLevel) ? 'inline-block' : 'none'; if (kfg.paused) kfg.play().catch(function () {}); }
+function seekTo(t) { kfg.currentTime = t; kbg.currentTime = t; kvGo.style.display = 'none'; skipBtn(review || seen(kvLevel)); if (kfg.paused) kfg.play().catch(function () {}); }
 function sceneStart() { return (kvLevel === 1 && storyShown && !review) ? STORY_END : 0; }
 function goBack() {
   if (kvLevel < 0) { /* وسط اللعب: منرجع لفيديو المستوى، واللعبة بتستنّى مكانها */
     if (!window.gmUnity || !curLevel) return;
     review = true; GMControls.freeze(true); openVideo(curLevel);
-    kvGo.textContent = '▶ رجوع للعبة'; kvSkip.style.display = 'none'; kvGo.style.display = 'inline-block';
+    kvGo.textContent = '▶ رجوع للعبة';
     return;
   }
   var t = kfg.currentTime, from = sceneStart(), prev = -1;
@@ -242,6 +255,21 @@ kfg.addEventListener('timeupdate', function () {
   document.querySelector('#kv-prog i').style.width = d > a ? Math.max(0, Math.min(100, 100 * (kfg.currentTime - a) / (d - a))) + '%' : '0';
 });
 setInterval(function () { document.getElementById('kb-next').classList.toggle('off', kvLevel < 0); }, 300);
+
+/* لفّ الجوال وسط الفيديو: منبدّل بين الطولي والعرضي ومنكمّل من نفس الثانية */
+function fixRotation() {
+  if (kvLevel < 0) return;
+  var want = pick(kvLevel), now = (kfg.getAttribute('src') || '').split('#')[0];
+  if (!now || now === want) return;
+  var t = kfg.currentTime, ended = kfg.ended, stop = kfg.paused, m = kfg.muted;
+  if (kfg.readyState < 1) t = Number((kfg.getAttribute('src').split('#t=')[1]) || 0);
+  kbg.src = kfg.src = want + '#t=' + t.toFixed(2); kfg.muted = m;
+  if (ended || stop) return;
+  kfg.play().catch(function () { kfg.muted = true; kvSound.style.display = 'inline-block'; kfg.play().catch(function () {}); });
+  kbg.play().catch(function () {});
+}
+window.addEventListener('resize', function () { clearTimeout(fixRotation.t); fixRotation.t = setTimeout(fixRotation, 250); });
+window.addEventListener('orientationchange', function () { setTimeout(function () { fitCanvas(); fixRotation(); }, 600); });
 
 /* يونتي بتنادي هاي قبل كل مستوى (عن طريق KhaliliWeb.jslib) */
 window.khaliliLevelVideo = function (n) { n = Number(n) || 1; if (!VIDS[n]) n = 1; curLevel = n; review = false; openVideo(n); };
@@ -366,7 +394,7 @@ function start(story) {
   }
   function setKey(k, on) { if (!!held[k] === on) return; held[k] = on; send(on ? 'keydown' : 'keyup', k); }
   function update(dx, dy) {
-    var r = 50, d = Math.sqrt(dx * dx + dy * dy);
+    var r = 42, d = Math.sqrt(dx * dx + dy * dy);
     if (d > r) { dx = dx * r / d; dy = dy * r / d; }
     knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     var t = 16;
