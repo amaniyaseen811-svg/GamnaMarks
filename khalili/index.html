@@ -61,13 +61,11 @@ body.playing:not(.vid) #kbar button{width:54px;height:clamp(40px,13vh,48px);font
 body.vid.canskip #kb-skip{display:flex!important}
 body.vid #kbar button{width:min(66px,calc((100vw - 48px)/5))}
 /* ما في إشي بيغطّي اللعبة: عمود يمين للأزرار، وعلى الجوال عمود شمال لعصا المشي، والصورة بينهم */
-body.playing:not(.vid) #unity-canvas{left:0;width:calc(100vw - 68px - env(safe-area-inset-right))!important}
 body.vid #gmRepBtn,body.vid #gmhBtn{display:none!important}
 body.playing:not(.vid) #kbar{top:6px;transform:none}
 body.playing:not(.vid) #gmRepBtn{left:auto!important;right:calc(max(6px,env(safe-area-inset-right)) + 5px)!important;bottom:8px!important}
 body.playing:not(.vid) #gmhBtn{left:auto!important;right:calc(max(6px,env(safe-area-inset-right)) + 5px)!important;bottom:58px!important}
 @media (pointer:coarse){
-body.playing:not(.vid) #unity-canvas{left:calc(136px + env(safe-area-inset-left));width:calc(100vw - 204px - env(safe-area-inset-left) - env(safe-area-inset-right))!important}
 body.playing:not(.vid) #gmRepBtn{right:auto!important;left:calc(max(6px,env(safe-area-inset-left)) + 12px)!important;top:8px!important;bottom:auto!important}
 body.playing:not(.vid) #gmhBtn{right:auto!important;left:calc(max(6px,env(safe-area-inset-left)) + 68px)!important;top:8px!important;bottom:auto!important}
 }
@@ -80,6 +78,7 @@ body.playing:not(.vid) #gmhBtn{right:auto!important;left:calc(max(6px,env(safe-a
 </style>
 </head>
 <body>
+<div id="ksafe" style="position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)"></div>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 
 <div id="kjoy"><i></i></div>
@@ -313,7 +312,18 @@ function setP(p, msg) {
   if (msg) document.getElementById('gm-msg').innerHTML = msg;
 }
 function fail(e) { setP(0, 'تعذّر تحميل اللعبة 😔<br>تأكد من الإنترنت، وحدّث الصفحة وجرّب مرة ثانية'); console.error(e); }
-function fitCanvas() { var c = document.getElementById('unity-canvas'); c.style.width = window.innerWidth + 'px'; c.style.height = window.innerHeight + 'px'; }
+/* مقاس الصورة: بين عمود العصا وعمود الأزرار، وبنسبة 1.53–1.56 للارتفاع.
+   بهالنسبة لوحة الأسئلة بتطلع كاملة، وما بتغطّي الساعة ولا الهدف */
+function fitCanvas() {
+  var c = document.getElementById('unity-canvas'), cs = getComputedStyle(document.getElementById('ksafe'));
+  var L = parseFloat(cs.paddingLeft) || 0, R = parseFloat(cs.paddingRight) || 0;
+  var touch = matchMedia('(pointer:coarse)').matches;
+  L += touch ? 136 : 4; R += 68;
+  var W = Math.max(120, window.innerWidth - L - R), H = window.innerHeight;
+  var w = Math.min(W, Math.floor(H * 1.56)), h = Math.min(H, Math.floor(w / 1.53));
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  c.style.left = Math.round(L + (W - w) / 2) + 'px'; c.style.top = Math.round((H - h) / 2) + 'px';
+}
 window.addEventListener('resize', fitCanvas); fitCanvas();
 function resumeAudio() { if (GMControls.isPaused() || GMControls.isFrozen()) return; try { var w = window.WEBAudio; if (w && w.audioContext && w.audioContext.state !== 'running') w.audioContext.resume(); } catch (e) {} }
 ['touchstart', 'mousedown', 'keydown', 'click'].forEach(function (ev) { document.addEventListener(ev, resumeAudio, true); });
