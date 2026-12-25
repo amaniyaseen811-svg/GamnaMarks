@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>حارسة الجينوم – المادة الوراثية</title>
 <script src="gm-story.js"></script>
-<script src="gm-controls.js"></script>
+<script src="gm-controls.js?v=4" data-dock="1"></script>
 <style>
 :root{--bg:#070b1c;--panel:#111a36;--panel2:#1b2850;--ink:#f4f7ff;--muted:#b9c3e0;--accent:#ffd25a;--pink:#5ad1ff;--good:#3ecf8e;--bad:#ff5c6c;--blue:#7cc4ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -379,7 +379,7 @@ function startLevel(i){
  if(MODE.online&&window.GMLive){
   try{GMLive.leave()}catch(e){}
   const GT=gatesFor(i,DIFF);window._PRESET=GT;
-  GMLive.open({game:'genome',total:GT.reduce((a,g)=>a+g.qs.length,0),lvl:['easy','normal','hard','expert'][DIFF],modes:MODE.modes,
+  GMLive.open({game:'genome',words:{go:'بتكسر الأقفال',goN:'بكسر الأقفال',did:'حرّرت العلماء',you:'حرّرتِ العلماء',all:'يحرّروا العلماء',team:'حرّر العلماء',bridge:'أقفاص العلماء',bicon:'🔓',build:'بتفتح',built:'فتحت',i0:'🔒',im:'🔑',ig:'🔓'},total:GT.reduce((a,g)=>a+g.qs.length,0),lvl:['easy','normal','hard','expert'][DIFF],modes:MODE.modes,
    onStart:function(){try{GMLive.refresh()}catch(e){}stageIntro(i)},onBack:function(){go('levels')}});return}
  if(MODE.online&&!window.GMLive)alert('اللعب الأونلاين يعمل عند فتح اللعبة من منصة GamnaMarks.');
  if(MODE.players)MODE.players.forEach(p=>p.s=0);
@@ -586,5 +586,6 @@ document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&/ge
 <script src="genome-adv.js"></script>
 <script src="gm-report.js"></script>
 <script src="gm-live.js"></script>
+<script src="gm-plus.js" defer></script>
 </body>
 </html>

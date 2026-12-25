@@ -46,6 +46,7 @@ s=s.replace('</script>\n<script src="gm-report.js">',"document.addEventListener(
 for w in ['كشّاف','رنا','سلمى','يامن','عرس','حارة','لمبة','كهرب','زينة','بطارية']:
     for m in re.finditer(w,s):
         print('LEFT',w,s[max(0,m.start()-40):m.end()+30].replace('\n',' '))
+rx(r"words:\{go:'بتضوّي المدينة'.*?\}","words:{go:'بتكسر الأقفال',goN:'بكسر الأقفال',did:'حرّرت العلماء',you:'حرّرتِ العلماء',all:'يحرّروا العلماء',team:'حرّر العلماء',bridge:'أقفاص العلماء',bicon:'🔓',build:'بتفتح',built:'فتحت',i0:'🔒',im:'🔑',ig:'🔓'}")
 open('genome.html','w',encoding='utf8').write(s)
 import collections
 print([(g['n'],len(g['qs'])) for g in stage['gates']],sum(len(g['qs']) for g in stage['gates']),[len(w['qs']) for w in WS])

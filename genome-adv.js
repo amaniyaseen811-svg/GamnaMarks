@@ -40,8 +40,8 @@ const wait=s=>new Promise(ok=>{A.waits.push([A.t+s,ok])});
 function until(f){return new Promise(ok=>A.untils.push([f,ok]))}
 /* ---------- الشاشة ---------- */
 function open(){
- if(!$('#advCss')){const s=document.createElement('style');s.id='advCss';s.textContent=css;document.head.appendChild(s)}
- const d=document.createElement('div');d.id='adv';
+ if(!$('#advCss')){const s=document.createElement('style');s.id='advCss';s.textContent=css+'html.advOn #gmRepBtn,html.advOn #gpMus,html.advOn #gmCtl,html.advOn #gmhBtn,html.advOn #gpBar,html.advOn #gmlChip{display:none!important}html.advOn body::after{display:none!important}';document.head.appendChild(s)}
+ document.documentElement.classList.add('advOn');const d=document.createElement('div');d.id='adv';
  d.innerHTML=`<div id="advTop"><button id="advX">✕ خروج</button><button id="advPs">❚❚</button><button id="advMu">🔊</button><div id="advPow"><i></i><span>طاقة الليزر</span></div><div id="advMis"></div><div id="advHlp"></div><div id="advGoal"></div></div>
  <div id="advBox"><canvas id="advC"></canvas><div id="advPop"></div></div><div id="advSay"></div>
  <div id="advPad"><button data-k="r">▶<br>يمين</button><button data-k="j" >⤒<br>اقفزي</button><button data-k="f" class="f">⚡<br>ليزر</button><button data-k="s" class="h">🛸<br>الصحن</button><button data-k="l">◀<br>يسار</button></div>`;
@@ -49,14 +49,16 @@ function open(){
  addEventListener('resize',size);addEventListener('keydown',key);
  $('#advX').onclick=()=>{pause(true);pop(`<h3>الخروج من التحديات؟</h3><p>سيضيع تقدّمكِ في هذه المحاولة.</p><div class="two"><button data-r="1">نعم، خروج</button><button class="b" data-r="0">أكملي اللعب</button></div>`,1).then(r=>{pause(false);if(r==='1')close(false)})};
  $('#advPs').onclick=()=>pause(!A.paused);
- $('#advMu').onclick=()=>{A.mute=!A.mute;$('#advMu').textContent=A.mute?'🔇':'🔊';if(A.mute)voice.pause()};
+ $('#advMu').onclick=()=>{A.mute=!A.mute;$('#advMu').textContent=A.mute?'🔇':'🔊';if(A.mute)voice.pause();plat(A.mute)};
  $('#advPad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();act(b.dataset.k)}});
  $('#advC').addEventListener('pointerdown',e=>{const r=$('#advC').getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
  $('#advC').addEventListener('pointermove',e=>{if(!A||!A.wrap||!(e.buttons||e.pointerType==='touch'))return;const r=$('#advC').getBoundingClientRect();turn(e.clientX-r.left,e.clientY-r.top)});
  $('#advC').addEventListener('pointerup',()=>{if(A&&A.wrap)A.wrap.la=null});
 }
+// موسيقى المنصة تتبع زر الصوت داخل التحدي
+function plat(m){const g=document.getElementById('gpMusic');if(g)g.muted=!!m}
 function pause(p){A.paused=p;$('#advPs').textContent=p?'▶':'❚❚';if(p)voice.pause();else if(voice.src&&!voice.ended&&voice.currentTime>0&&!A.mute)voice.play().catch(()=>{})}
-function close(done){cancelAnimationFrame(raf);voice.pause();removeEventListener('resize',size);removeEventListener('keydown',key);const a=A;A=null;const d=$('#adv');if(d)d.remove();a.end(done,a)}
+function close(done){cancelAnimationFrame(raf);voice.pause();removeEventListener('resize',size);removeEventListener('keydown',key);const a=A;A=null;document.documentElement.classList.remove('advOn');plat(false);const d=$('#adv');if(d)d.remove();a.end(done,a)}
 function size(){const c=$('#advC');if(!c)return;const b=$('#advBox').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);shelf=null;if(A&&A.books)place()}
 function key(e){const k={ArrowRight:'r',ArrowLeft:'l',ArrowUp:'j',' ':'f',s:'s'}[e.key];if(k){e.preventDefault();act(k)}}
 function pop(h,over,cls){return new Promise(ok=>{const p=document.createElement('div');p.className='advP '+(cls||'');p.innerHTML='<div>'+h+'</div>';if(over)p.style.zIndex=5;$('#advPop').appendChild(p);p.onclick=e=>{const b=e.target.closest('[data-r]');if(b){p.remove();ok(b.dataset.r)}};p._x=v=>{p.remove();ok(v)};A.pop=p})}
