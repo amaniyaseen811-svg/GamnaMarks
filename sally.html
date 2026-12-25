@@ -357,6 +357,8 @@
 .lang-btn:hover{background:rgba(255,179,0,.22);border-color:#ffb300;transform:scale(1.05)}
 .lang-btn.active{background:#ffb300;color:#2a1a00;box-shadow:0 0 12px rgba(255,179,0,.55)}
 @media (max-width:480px){
+  body{flex-direction:column;align-items:center}
+  body>.app{width:100%}
   #langPicker{position:static;margin:0 auto 8px;gap:3px;padding:4px 6px}
   .lang-btn{font-size:.72rem;padding:4px 7px}
 }
@@ -2756,7 +2758,7 @@ function stopIntroCSS(){
 }
 
 /* ---------- ملف فيديو خارجي (اختياري) ---------- */
-const INTRO_FILES=['sally-intro.mp4','sally_intro.mp4','sally-intro-new.mp4'];
+const INTRO_FILES=['sally_intro.mp4'];
 let introTry=0, hasVideoFile=false;
 (function(){
   const v=document.getElementById('introVid'); if(!v) return;

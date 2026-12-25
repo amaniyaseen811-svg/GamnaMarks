@@ -177,13 +177,19 @@
     if (!bar) return;
     var h = '<span>' + LV[S.lv].ic + ' ' + LV[S.lv].t + '</span>';
     if (C.timer) h += '<span class="' + (S.left < 121 ? 'low' : '') + '">⏱ ' + AR(Math.floor(S.left / 60)) + ':' + AR(('0' + S.left % 60).slice(-2)) + '</span>';
+    /* ساعة اللعبة نفسها بتنقل لهالشريط، لأنها كانت تغطّي العنوان والأزرار فوق */
+    var pc = !C.timer && !C.unity && document.getElementById('pvkClock');
+    if (pc && /\d/.test(pc.textContent)) { h += '<span class="' + (pc.classList.contains('pvk-low') ? 'low' : '') + '">⏱ ' + AR(pc.textContent.replace(/[^\d:]/g, '')) + '</span>'; }
     if (C.err) h += '<span>' + '❤️'.repeat(Math.max(0, S.hearts)) + '🖤'.repeat(3 - Math.max(0, S.hearts)) + '</span>';
     if (S.lv) h += '<span>🔑 ' + AR(S.ch) + '</span>';
     if (S.pl.length) h += '<span class="tn">دور ' + esc(S.pl[S.turn].n) + '</span><span>' + AR(S.pl[0].p) + ' : ' + AR(S.pl[1].p) + '</span>';
     if (bar.__h !== h) { bar.__h = h; bar.innerHTML = h; bar.__t = Date.now(); }
     /* يونيتي: الشريط بيبيّن ٦ ثواني بس لما يتغيّر إشي، عشان ما يغطّي عنوان اللعبة */
     if (C.unity && !C.timer) bar.classList.toggle('dim', Date.now() - (bar.__t || 0) > 6000);
-    bar.classList.toggle('on', S.on && !S.done && !root.classList.contains('on'));
+    if (pc) pc.style.visibility = S.on && !S.done && !root.classList.contains('on') ? 'hidden' : '';
+    /* فيديو مالي الشاشة: منخبّي الشريط عشان ما يغطّي زر التخطّي */
+    var film = !C.unity && Array.prototype.some.call(document.querySelectorAll('video'), function (v) { if (v.id === 'gmsBg') return false; var r = v.getBoundingClientRect(); return r.height > innerHeight * .6 && r.width > innerWidth * .6 && v.controls === false && !v.loop && !v.ended && getComputedStyle(v).visibility !== 'hidden'; });
+    bar.classList.toggle('on', S.on && !S.done && !film && !root.classList.contains('on'));
     if (C.timer && !C.unity) document.body.style.paddingBottom = S.on && !S.done ? '52px' : '';
   }
 

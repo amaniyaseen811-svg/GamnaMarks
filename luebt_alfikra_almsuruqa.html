@@ -753,7 +753,7 @@ function openChapter(){
 
 /* ---------- الأسئلة ---------- */
 function buildQs(bank,n){return shuffle(bank.map((q,i)=>i)).slice(0,n).sort((a,b)=>a-b).map(i=>bank[i]).map(q=>{const opts=shuffle(q[1].map((t,i)=>({t,c:i===0})));return {q:q[0],opts,ex:q[2]||''};});}
-function hearts(){return '❤️'.repeat(MAX_MISTAKES-G.mistakes)+'🖤'.repeat(G.mistakes);}
+function hearts(){return '❤️'.repeat(Math.max(0,MAX_MISTAKES-G.mistakes))+'🖤'.repeat(Math.min(MAX_MISTAKES,G.mistakes));}
 function startQuestions(){
   const c=CHAPTERS[G.ch];G.mistakes=0;G.qi=0;
   G.qs=buildQs(G.level==='hard'?c.hard:c.normal,Q_PER_CHAPTER);
