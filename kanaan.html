@@ -1760,6 +1760,11 @@ function scrCup(){
 
 /* ---------- أوراق العمل ---------- */
 function scrWS(n){
+  /* اللي بتفتح الأوراق مباشرة من شاشة الاختيار ما إلها لاعبة مسجّلة، فكانت الأجوبة ما تستجيب */
+  if(!G.players.length){
+    let nm=''; try{ nm=localStorage.getItem('gm_student_name')||''; }catch(e){}
+    G.players=[newPlayer(nm||'المحقّقة')]; G.turn=0; if(!G.started) G.started=Date.now();
+  }
   const list = n===1 ? WS1 : WS2;
   const state = list.map(()=>null);   // null | 'ok' | 'no'
   const title = n===1 ? '📋 ورقة العمل الأولى' : '🔥 ورقة العمل الثانية';
