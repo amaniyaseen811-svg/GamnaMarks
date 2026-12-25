@@ -121,6 +121,31 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
 #vprog{height:100%;width:0;background:linear-gradient(90deg,#ff8f00,#ffd700)}
 #review .ring{width:76px;height:76px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent);background:conic-gradient(var(--accent) var(--p,100%),#2b4670 0)}
 #review .ring b{width:62px;height:62px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center}
+
+/* الطريقة السهلة */
+.ezonly{display:none}body.ez .ezonly{display:block}
+body.ez #game .hud,body.ez #game>.prog,body.ez #game>.clue,body.ez #game>.actions,body.ez #game>.msg,body.ez #pbar,body.ez #liveBoard{display:none!important}
+body.ez #board3d{aspect-ratio:1/.75}
+#ezDots{display:flex;gap:5px;margin-bottom:8px}#ezDots i{flex:1;height:7px;border-radius:7px;background:#2b4670}#ezDots i.ok{background:var(--good)}#ezDots i.now{background:var(--accent)}
+.ezq{background:#fbf4e2;color:#14244a;border-radius:16px;padding:10px 12px;text-align:center;margin-bottom:6px}
+#ezStep{font-size:1rem;font-weight:700;color:#7a4f00}#ezStep i,.ezhow i,.ezr>i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#14244a;color:#fff;margin-inline-end:8px;font-weight:800;flex:none}
+#ezQ{font-size:1.25rem;font-weight:800;line-height:1.6;min-height:3.2em;display:flex;align-items:center;justify-content:center}
+#ezMsg{text-align:center;font-weight:700;font-size:1rem;line-height:1.6;min-height:1.6em;margin:6px 0}
+.ezg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ezg button{display:flex;align-items:center;gap:8px;background:var(--panel2);color:var(--ink);border:2px solid #3a5278;padding:8px 10px;font-size:1.02rem;text-align:right;line-height:1.35;min-height:58px}
+.ezg .pc{width:38px;height:38px;flex:none}.ezg .pc svg{width:100%;height:100%}.ezg button.glow{border-color:var(--good);background:#1f5a45;box-shadow:0 0 0 3px #3ecf8e66}
+#ezTray{display:flex;align-items:center;gap:2px;height:28px;margin:-3px 0 5px;color:var(--accent);font-weight:700;font-size:.92rem}#ezHud{display:flex;justify-content:space-between;font-weight:800;margin:-4px 0 7px;font-size:1.02rem}
+.ezinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.ezinfo div{background:var(--panel2);border:1px solid #d4af3755;border-radius:14px;text-align:center;padding:8px 4px}.ezinfo b{display:block;color:var(--accent);font-size:1.2rem}.ezinfo small{opacity:.85;font-size:.88rem}
+body.ez #game>.top>:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:1rem}#btnSos,#game>.top button{white-space:nowrap;flex:none}#btnSos{padding:8px 12px;margin-inline-start:auto;margin-inline-end:8px}#sosOv{position:fixed;inset:0;z-index:99990;background:#0a1230f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#fff;padding:24px}#sosOv b{font-size:1.6rem;color:var(--accent)}#sosOv i{font-style:normal;font-size:4.5rem;font-weight:800}#sosOv .big{max-width:320px}
+@media (orientation:landscape) and (max-height:560px){body.ez{overflow-x:hidden}body.ez .wrap{max-width:none;padding:8px 10px}body.ez #game>*{min-width:0}body.ez .boardwrap{width:100%;max-width:100%;margin:0;overflow:hidden}body.ez #board3d{width:100%}body.ez #game.on{display:grid;grid-template-columns:minmax(0,1fr) 50vw;grid-template-rows:auto auto 1fr;column-gap:12px;padding-bottom:0}body.ez #game>.top{grid-column:1;margin:0 0 4px}body.ez #game>.ezonly{grid-column:1}body.ez #game>.boardwrap{grid-column:2;grid-row:1/span 3;align-self:start}body.ez #ezBtns button{min-height:38px!important;padding:4px 6px!important}body.ez .ezq{padding:5px 8px}body.ez #ezTray,body.ez #ezMsg:empty{display:none}body.ez #board3d{aspect-ratio:auto;height:calc(100vh - 20px)}body.ez #game>.top h2,body.ez #game>.top h3{font-size:.92rem}body.ez .ezg{gap:5px}body.ez .ezg button{font-size:.88rem!important}body.ez .ezhelp{margin-top:5px}}
+body.ez #ezMsg{min-height:0}body.ez #ezTray:empty{display:none}
+#ezTray .ezo{color:#ff8d8d;margin-inline-start:10px}#ezTray span{flex:none}#ezTray .pc{width:24px;height:26px;background:#f1e6cf;border-radius:5px;margin-inline-start:3px}#ezTray .pc svg{width:100%;height:100%}
+.ezg button{position:relative;padding-inline-start:12px!important}.ezg button i{position:absolute;top:-7px;inset-inline-start:-5px;font-style:normal;width:26px;height:26px;border-radius:50%;background:#ffc93c;color:#14244a;font-weight:800;display:flex;align-items:center;justify-content:center}.ezg button{padding:7px 8px;gap:6px}.ezg .pc{width:30px!important;height:34px!important}
+#ezBub{display:none;position:absolute;z-index:4;direction:rtl;pointer-events:none;width:max-content;max-width:min(74%,300px);background:#fffdf5;color:#14244a;border:3px solid var(--accent);border-radius:16px;padding:7px 12px;font-weight:800;font-size:1.08rem;line-height:1.5;text-align:center;box-shadow:0 6px 18px #000a}#ezBub i{position:absolute;bottom:-12px;width:18px;height:18px;background:#fffdf5;border:solid var(--accent);border-width:0 3px 3px 0;transform:rotate(45deg)}#ezStem{display:none;position:absolute;z-index:3;height:4px;margin-top:-2px;background:#fff;border-radius:4px;transform-origin:0 50%;pointer-events:none;box-shadow:0 1px 4px #000a}#ezBub.dn i{bottom:auto;top:-12px;transform:rotate(225deg)}#ezBub.ans{background:#1fa463;color:#fff;border-color:#fff;font-size:1.25rem}#ezBub.ans i{background:#1fa463;border-color:#fff}
+.ezc ul{padding-inline-start:20px}.ezc li{font-size:1.02rem;line-height:1.7}.ezg button{justify-content:center;text-align:center!important;min-height:41px!important;font-size:.98rem!important;padding:6px 8px!important}
+.ezhelp{width:100%;margin-top:8px;padding:9px}
+.ezhow div{display:flex;align-items:center;margin:4px 0;font-weight:700}.ezhow i{background:var(--accent);color:#10203a}
+.ezr{display:flex;align-items:center;width:100%;text-align:right;margin-bottom:10px;padding:13px;background:var(--panel2);color:var(--ink);border:2px solid #3a5278}.ezr>i{background:var(--accent);color:#10203a}.ezr>span{flex:1}.ezr small{display:block;font-weight:400;opacity:.85;font-size:.9rem}.ezr b{color:var(--accent)}.ezr.done{border-color:var(--good)}
+.ezc{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid #d4af3755;border-radius:14px;padding:10px 12px;margin-bottom:9px}.ezc .pc{width:46px;height:46px;flex:none}.ezc .pc svg{width:100%;height:100%}.ezc b{color:var(--accent);font-size:1.1rem}.ezc p{font-size:1.02rem}
 </style>
 </head>
 <body>
@@ -148,6 +173,7 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
     <p>في هذه اللعبة أنتِ قائدة الفريق الأبيض. كل قطعة تحمل معلومة واحدة عن انقسام الخلية، و<b>الملك هو المادة الوراثية</b>: إن سقط خسرتِ، لأن الانقسام كله وُجد لينقلها سليمة.</p>
   </div>
   <div class="menu">
+    <button onclick="ezHome()" style="background:linear-gradient(135deg,#3ecf8e,#a6f0c9);font-size:1.2rem">🌟 ابدئي من هنا: الطريقة السهلة<small>كل قطعة تقول جملة، وأنتِ تختارين الجواب</small></button>
     <button onclick="go('learn')">١. تعلّمي المعلومات<small>بطاقات القطع الست عشرة بالتسلسل</small></button>
     <button onclick="go('moves')">٢. كيف تتحرك كل قطعة<small>حركة الجندي والفيل والحصان والقلعة والوزير والملك</small></button>
     <button onclick="go('rules')">٣. قواعد اللعبة<small>متى تتحركين ومتى تخرجين من اللعبة</small></button>
@@ -197,6 +223,7 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
 <section id="levels" class="screen">
   <div class="top"><h2>اختاري المستوى</h2><button class="ghost" onclick="go('modes')">رجوع</button></div>
   <div class="levels">
+    <div class="lv" onclick="ezHome()" style="border-color:var(--good)"><b>🌟 الطريقة السهلة</b><br>لمن لا تعرف الشطرنج: رقعة كاملة، وكل قطعة تقول جملة، وأنتِ تختارين الجواب الصحيح.</div>
     <div class="lv" onclick="startLevel(1)"><b>المستوى ١ – الجندي (سهل)</b><br>أسماء المعلومات مكتوبة على القطع، والمربعات المسموحة مضاءة، ولا جمل خاطئة.</div>
     <div class="lv" onclick="startLevel(2)"><b>المستوى ٢ – الحصان (متوسط)</b><br>الأسماء مخفية؛ تذكّري من يحمل ماذا. المربعات المسموحة مضاءة، وتظهر جمل خاطئة.</div>
     <div class="lv" onclick="startLevel(3)"><b>المستوى ٣ – الوزير (صعب)</b><br>الأسماء مخفية، لا إضاءة للمربعات، جمل خاطئة، و٤٠ ثانية لكل جملة.</div>
@@ -206,18 +233,26 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
 
 <!-- GAME -->
 <section id="game" class="screen">
-  <div class="top"><h3 id="lvTitle">المستوى</h3><button class="ghost" onclick="confirmExit()">خروج</button></div>
+  <div class="top"><h3 id="lvTitle">المستوى</h3><button class="ghost" id="btnSos" onclick="sosGo()" title="وقفة طوارئ">🆘 ٢</button><button class="ghost" onclick="confirmExit()">خروج</button></div>
   <div class="hud"><span>النقاط: <b id="score">0</b></span><span>الجملة: <b id="clueNo">0</b>/<b id="clueTot">0</b></span><span id="timerBox">⏱ <b id="timer">40</b></span><span>خرج منك: <b id="lost">0</b></span><span>⏳ <b id="gtime">30:00</b></span></div>
   <div id="pbar"></div><div id="liveBoard"></div><div id="ccHud" class="hud cconly"></div>
   <div class="prog"><i id="progBar"></i></div>
   <div class="clue"><div class="meta" id="turnInfo">دورك</div><div class="q" id="clueText">…</div></div>
-  <div class="boardwrap"><div id="board3d"></div><div class="board" id="board"></div></div>
+  <div class="ezonly"><div id="ezHud"></div><div id="ezDots"></div><div id="ezTray"></div><div class="ezq"><div id="ezStep"></div></div></div>
+  <div class="boardwrap"><div id="ezStem"></div><div id="ezBub"></div><div id="board3d"></div><div class="board" id="board"></div></div>
   <div class="actions">
     <button class="sec" id="btnBlocked" onclick="pressBlocked()">🚫 محجوبة</button>
     <button class="sec" id="btnFalse" onclick="pressFalse()">❌ معلومة خاطئة!</button>
   </div>
+  <div class="ezonly"><div id="ezMsg"></div><div id="ezBtns"></div></div>
   <div class="msg" id="msg"></div>
   <div class="actions cconly"><button onclick="ccSkip()">⏭ التالي</button><button class="sec" onclick="confirmExit()">إنهاء اللعبة</button></div>
+</section>
+
+<!-- EASY -->
+<section id="easy" class="screen">
+  <div class="top"><h2>🌟 الطريقة السهلة</h2><button class="ghost" onclick="go('home')">القائمة</button></div>
+  <div id="ezBody"></div>
 </section>
 
 <!-- QUIZ -->
@@ -294,6 +329,7 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
     <div class="coverbox"><video src="cellchess-cover.mp4" poster="cellchess-cover.jpg" muted loop autoplay playsinline onerror="this.style.display='none'"></video></div>
     <h1>شطرنج الانقسام</h1>
     <p class="sub">قبل أن تلعبي، شاهدي:</p>
+    <button class="big" style="margin-bottom:8px;background:linear-gradient(135deg,#3ecf8e,#a6f0c9)" onclick="introEnd();ezHome()">🌟 العبي الآن بالطريقة السهلة</button>
     <button class="big" onclick="introPlay('cellchess-intro.mp4')">🎬 المقدمة: ما انقسام الخلية؟</button>
     <button class="big" style="margin-top:8px" onclick="introPlay('cellchess-howto.mp4')">♟️ شرح القطع وطريقة اللعب</button>
     <button class="big ghost" style="margin-top:8px" onclick="introEnd()">⏭ تخطّي إلى اللعبة</button>
@@ -348,28 +384,30 @@ const CARDS={
   'السرطان: خلايا تنقسم انقسامًا متساويًا متكررًا دون ضبط، فتكوّن ورمًا.',
   'من مسبباته: التدخين، والإشعاع، وبعض المواد الكيميائية.']},
  R1:{t:'R',name:'القلعة ١',short:'دورة الخلية',title:'دورة الخلية',pts:[
-  'دورة الخلية: سلسلة الأحداث التي تمر بها الخلية من تكوّنها حتى انقسامها إلى خليتين.',
+  'دورة الخلية: المراحل التي تمر بها الخلية منذ نشوئها حتى انقسامها إلى خليتين.',
   'تتكون من مرحلتين: الطور البيني (G1 ثم S ثم G2) وطور الانقسام (انقسام النواة ثم انقسام السيتوبلازم).',
-  'الطور البيني هو الأطول ويشغل معظم عمر الخلية (نحو 90%)، وهو طور نشاط واستعداد لا طور راحة.',
-  'بعض الخلايا، كالخلايا العصبية، تتوقف عن الانقسام بعد نضجها.']},
+  'الطور البيني هو الأطول، ويشغل نحو 90% من الدورة، وهو طور نشاط واستعداد لا طور راحة.',
+  'السكون الدائم (G0): خلايا لا تعود إلى الانقسام، كالخلايا العصبية الناضجة.',
+  'السكون المؤقت: خلايا تعود إلى الانقسام عند الحاجة، كخلايا الكبد.']},
  R2:{t:'R',name:'القلعة ٢',short:'انقسام الخلية النباتية',title:'انقسام الخلية النباتية',pts:[
   'يحدث في النسيج المرستيمي في القمم النامية للجذر والساق.',
   'لا تحوي مريكزات، ومع ذلك تتكون الخيوط المغزلية.',
   'لا يحدث فيها تخصّر بسبب الجدار الخلوي الصلب.',
   'تتجمع حويصلات من جهاز غولجي في منتصف الخلية فتكوّن الصفيحة الخلوية التي تمتد إلى الخارج وتصبح جدارًا جديدًا.']},
  P1:{t:'P',name:'الجندي ١',short:'النمو الأول G1',title:'طور النمو الأول (G1)',pts:[
-  'أول أطوار الطور البيني، يبدأ بعد تكوّن الخلية مباشرة.',
-  'تنمو الخلية في الحجم، وتصنع البروتينات والعضيات مثل الميتوكوندريا والرايبوسومات.',
-  'تؤدي الخلية وظائفها الطبيعية بنشاط أيضي مرتفع.',
+  'أول مراحل الطور البيني، ويبدأ بعد تكوّن الخلية مباشرة.',
+  'تنمو الخلية فيزداد حجمها وعدد عضياتها.',
+  'يزداد نشاطها الأيضي، وتبني RNA وبعض الإنزيمات.',
   'المادة الوراثية لم تتضاعف بعد.']},
  P2:{t:'P',name:'الجندي ٢',short:'تضاعف DNA (S)',title:'طور تضاعف DNA (S)',pts:[
-  'يتضاعف DNA، فيصبح كل كروموسوم مكوّنًا من كروماتيدين شقيقين متطابقين متصلين بالسنترومير.',
-  'تتضاعف كمية DNA، لكن عدد الكروموسومات لا يتغير (46 يبقى 46).',
-  'الهدف: أن تحصل كل خلية جديدة على نسخة كاملة.']},
+  'تتضاعف المادة الوراثية DNA، فيصبح كل كروموسوم كروماتيدين شقيقين متطابقين يرتبطان عند السنترومير.',
+  'تستمر الخلية في النمو، ويزداد عدد عضياتها.',
+  'تتضاعف كمية DNA، لكن عدد الكروموسومات لا يتغير (46 يبقى 46).']},
  P3:{t:'P',name:'الجندي ٣',short:'النمو الثاني G2',title:'طور النمو الثاني (G2)',pts:[
-  'آخر أطوار الطور البيني، يأتي بعد S.',
-  'تستمر الخلية بالنمو، وتصنع البروتينات اللازمة للانقسام مثل بروتينات الأنيبيبات الدقيقة.',
-  'تتضاعف بعض العضيات، وتتأكد الخلية من سلامة DNA المضاعف قبل أن تبدأ الانقسام.']},
+  'آخر مراحل الطور البيني، ويأتي بعد بناء DNA.',
+  'يكتمل بناء البروتينات وجزيئات RNA، وتزداد العضيات.',
+  'تُخزّن الخلية الطاقة، وتُنتج الإنزيمات اللازمة للانقسام.',
+  'تتأكد الخلية من سلامة DNA المضاعف قبل أن تبدأ الانقسام.']},
  P4:{t:'P',name:'الجندي ٤',short:'الطور التمهيدي',title:'الطور التمهيدي',pts:[
   'أول أطوار انقسام النواة وأطولها.',
   'يتكثّف الكروماتين فتظهر الكروموسومات واضحة، كل منها كروماتيدان.',
@@ -1353,6 +1391,246 @@ const _startLevel0=startLevel;
 startLevel=function(lv){if(MODE.k==='exam')return _startLevel0(lv);reviewThen(()=>_startLevel0(lv))};
 const _ccStart0=ccStart;
 ccStart=function(){reviewThen(()=>_ccStart0(),'اعرضي البطاقات على الشاشة ليقرأها الصف: لكل بطاقة '+REVIEW_SEC+' ثوانٍ، ثم تبدأ اللعبة.')};
+
+/* ===== الطريقة السهلة: كل قطعة تقول جملة، والطالبة تختار الجواب ===== */
+/* pts: [الجواب، نقاط الكتاب] — كل نقطة تظهر مرة واحدة في المرحلة */
+const EZ_ROUNDS=[
+ {name:'الطور البيني',goal:'كيف تستعد الخلية للانقسام؟',pts:[
+  ['النمو الأول G1',['أول مراحل الطور البيني: تبدأ الخلية بالنمو، فيزداد حجمها وعدد عضياتها.','يزداد النشاط الأيضي للخلية، والمادة الوراثية لم تتضاعف بعد.','تبني الخلية RNA وبعض الإنزيمات قبل أن يتضاعف DNA.']],
+  ['بناء DNA ‏(S)',['تتضاعف المادة الوراثية DNA.','يصبح كل كروموسوم كروماتيدين شقيقين يرتبطان عند السنترومير.','تستمر الخلية في النمو وتزداد عضياتها أثناء تضاعف DNA.','تتضاعف كمية DNA، لكن عدد الكروموسومات لا يتغير.']],
+  ['النمو الثاني G2',['يكتمل بناء البروتينات وجزيئات RNA بعد تضاعف DNA.','تُخزّن الخلية الطاقة اللازمة للانقسام.','تُنتج الخلية الإنزيمات اللازمة للانقسام، وتزداد عضياتها.']],
+  ['السكون الدائم G0',['خلية عصبية ناضجة توقفت عن الانقسام ولا تعود إليه.']],
+  ['السكون المؤقت',['خلية كبد متوقفة عن الانقسام، لكنها تعود إليه عند الحاجة.']],
+  ['الطور البيني',['يشغل نحو 90% من دورة الخلية، ويتكوّن من ثلاث مراحل.']],
+  ['طور الانقسام',['يتكوّن من الانقسام المتساوي، ثم انقسام السيتوبلازم.']],
+  ['دورة الخلية',['المراحل التي تمر بها الخلية منذ نشوئها حتى انقسامها.']]],open:[]},
+ {name:'انقسام النواة',goal:'أدوار الانقسام المتساوي بالترتيب',pts:[
+  ['الطور البيني',['تتضاعف المادة الوراثية قبل أن يبدأ الانقسام.']],
+  ['الدور التمهيدي',['أطول أدوار الانقسام، ويستغرق أكثر من نصف زمنه.','تتكاثف الكروموسومات فتظهر بوضوح.','تختفي النوية والغلاف النووي.','تبدأ الخيوط المغزلية بالتكوّن.']],
+  ['الدور الاستوائي',['تصطف الكروموسومات فرادى في وسط الخلية.','يرتبط كل كروموسوم بالخيوط المغزلية عند السنترومير، وهو في وسط الخلية.','أفضل دور لعدّ الكروموسومات ودراسة شكلها.']],
+  ['الدور الانفصالي',['أقصر أدوار الانقسام.','ينفصل السنترومير، وتتباعد الكروماتيدات الشقيقة.','تسحب الخيوط المغزلية الكروموسومات نحو القطبين.']],
+  ['الدور النهائي',['تظهر النوية والغلاف النووي من جديد.','تختفي الخيوط المغزلية، ويصبح في الخلية نواتان.']],
+  ['انقسام السيتوبلازم',['يتخصّر وسط الخلية الحيوانية حتى تنفصل خليتان.']]],open:['h2h3','h7h6']},
+ {name:'من خلية إلى خليتين',goal:'كيف تنفصل الخليتان في الحيوان والنبات؟',pts:[
+  ['التخصّر',['ينثني الغشاء البلازمي إلى الداخل في وسط الخلية الحيوانية.','أخدود يزداد عمقًا حتى تنفصل الخليتان.']],
+  ['الصفيحة الخلوية',['تتكوّن في منتصف الخلية النباتية عند انقسام السيتوبلازم.','تمتد نحو أطراف الخلية، ثم تصبح جدارًا جديدًا.']],
+  ['الجدار الخلوي',['تركيب صلب يمنع الخلية النباتية من التخصّر.']],
+  ['جهاز غولجي',['تتجمع حويصلاته فتكوّن الصفيحة الخلوية.']],
+  ['المريكزات',['توجد في الخلية الحيوانية، ولا توجد في الخلية النباتية.','زوج منها يكوّن الجسيم المركزي.']],
+  ['الخيوط المغزلية',['تتكوّن في الخليتين الحيوانية والنباتية أثناء الانقسام.','ترتبط بالسنترومير وتسحب الكروماتيدات نحو القطبين.']]],open:['d2d4','d7d6']},
+ {name:'لماذا تنقسم الخلية؟',goal:'المادة الوراثية وأهمية الانقسام والأورام',pts:[
+  ['الكروماتين',['خيوط رفيعة متشابكة في النواة، تتكاثف عند الانقسام.']],
+  ['الكروموسوم',['عدده 46 في الخلية الجسمية للإنسان.']],
+  ['السنترومير',['منطقة ارتباط الكروماتيدين الشقيقين.']],
+  ['الكروماتيدان الشقيقان',['نسختان متطابقتان من كروموسوم متضاعف واحد.']],
+  ['الانقسام المتساوي',['ينتج خليتين متماثلتين ومطابقتين للخلية الأم.','بفضله ينمو الجسم وتلتئم الجروح.','يعوّض الخلايا التالفة بخلايا جديدة.']],
+  ['النسيج المرستيمي',['يتركز فيه انقسام خلايا النبات، في قمم الجذر والساق.']],
+  ['الورم غير الخبيث',['كتلة خلايا غير طبيعية، لكن خلاياها لا تنتشر في الجسم.']],
+  ['السرطان',['ورم خبيث تنتشر خلاياه في الجسم.','من أسبابه التدخين والإشعاع.']]],open:['e2e4','e7e6']}
+];
+const EZ_LV=[{o:6,h:5,n:'مبتدئة'},{o:6,h:4,n:'متمكّنة'},{o:8,h:3,n:'متقدّمة'},{o:8,h:2,n:'عبقرية'}], EZ_MORE=[[],[],['انقسام النواة','النسيج المرستيمي'],[]], EZ_TIME=30*60, EZ_HEARTS=3;
+const HTE={P:1.15,N:1.4,B:1.45,R:1.35,Q:1.75,K:1.95};
+const EZ_HOW={P:'الجندي يتقدم إلى الأمام، ويأكل بشكل مائل',R:'القلعة تمشي في خط مستقيم',B:'الفيل يمشي بشكل مائل',N:'الحصان يقفز على شكل حرف L',Q:'الوزير يمشي في كل الاتجاهات',K:'الملك يمشي مربعًا واحدًا'};
+const ezI=q=>(8-q[1])*8+'abcdefgh'.indexOf(q[0]), ezE=id=>document.getElementById(id), AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const ezShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* مؤثرات صوتية هادئة، تتبع زر الموسيقى */
+let EZAC=null;function ezSfx(k){try{if(localStorage.getItem('gp_music')==='0')return}catch(e){}
+ try{EZAC=EZAC||new(window.AudioContext||window.webkitAudioContext)();if(EZAC.state==='suspended')EZAC.resume();
+  ({ok:[[660,0],[880,.1]],bad:[[220,0],[165,.14]],move:[[420,0]],eat:[[520,0],[390,.07]],win:[[523,0],[659,.12],[784,.24],[1047,.36]]}[k]||[]).forEach(([f,t])=>{const o=EZAC.createOscillator(),g=EZAC.createGain(),a=EZAC.currentTime+t;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.045,a+.015);g.gain.exponentialRampToValueAtTime(.0005,a+.2);o.connect(g);g.connect(EZAC.destination);o.start(a);o.stop(a+.22)})}catch(e){}}
+const _setMsgEz=setMsg;setMsg=function(t,c){if(c==='good')ezSfx('ok');else if(c==='bad')ezSfx('bad');return _setMsgEz.apply(this,arguments)};
+/* وقفة الطوارئ: مرتان في اللعبة، كل منها 30 ثانية، لكل المستويات */
+let EZSOS=2;function sosPaint(){const b=ezE('btnSos');if(b){b.innerHTML='🆘 '+AR(EZSOS);b.disabled=!EZSOS}}
+function sosGo(){
+ if(!EZSOS||!S||S.over||ezE('sosOv'))return;EZSOS--;sosPaint();const C=window.GMControls,N=(C&&C.native)||window;if(C&&C.hold)C.hold(true);
+ const d=document.createElement('div');d.id='sosOv';d.innerHTML='<b>🆘 وقفة طوارئ</b><i>٣٠</i><p>خذي نفسًا وفكّري. الوقت متوقف.</p><button class="big">أكملي اللعب</button>';document.body.appendChild(d);
+ let left=30,done=false;const end=()=>{if(done)return;done=true;d.remove();if(C&&C.hold)C.hold(false)};d.querySelector('button').onclick=end;
+ const tick=()=>{if(done)return;left--;d.querySelector('i').textContent=AR(left);left<=0?end():N.setTimeout(tick,1000)};N.setTimeout(tick,1000);
+}
+const _ngSos=newGame;newGame=function(lv){_ngSos(lv);EZSOS=2;sosPaint()};
+/* مؤقت الثلاثين دقيقة */
+let EZT=null;function ezClock(){const el=ezE('ezTime');if(!el||!S||!S.easy)return;const m=Math.floor(S.left/60),x=S.left%60;el.textContent='⏳ '+m+':'+(x<10?'0':'')+x;el.style.color=S.left<=60?'var(--bad)':''}
+function ezTimer(){clearInterval(EZT);const me=S;EZT=setInterval(()=>{if(S!==me||S.over){clearInterval(EZT);return}S.left--;ezClock();if(S.left<=0)ezEnd('time')},1000)}
+const ezPts=k=>EZ_ROUNDS[k].pts.flatMap(([a,l])=>l.map(t=>({a,t})));
+let EZDONE={};try{EZDONE=JSON.parse(localStorage.getItem('cellchess_easy')||'{}')||{}}catch(e){}
+const _legalEz=legal;
+legal=function(b,i){return S&&S.easy?(S.step===3&&i===S.sel?S.tos:[]):_legalEz(b,i)};
+/* ردود المنافس الودّية: لا يأكل ولا يهدد الملك */
+function ezReplies(b){const out=[];for(let i=0;i<64;i++)if(b[i]&&b[i].c==='b')for(const t of _legalEz(b,i))if(!b[t]){if(!inCheck(apply(b,i,t),'w'))out.push([i,t])}return out}
+function ezMoves(i){return _legalEz(B,i).filter(t=>!(B[t]&&B[t].t==='K')&&!(B[i].t==='P'&&t<8)&&ezReplies(apply(B,i,t)).length>0)}
+
+function ezFilm(){ezE('introOv').classList.add('on');introPlay('cellchess-easy.mp4');vEl().onended=()=>introEnd()}
+function ezHome(){
+ leaveLive();go('easy');
+ ezE('ezBody').innerHTML=`<p class="sub">رقعة شطرنج كاملة، ولا تحتاجين إلى معرفة الشطرنج. لكِ في كل مرحلة ثلاثون دقيقة وثلاث فرص، والخطأ يُخرج القطعة من اللعبة!</p>
+ <div class="card ezhow"><div><i>١</i><span>اضغطي على أي قطعة عليها علامة سؤال، فتقول لكِ جملة.</span></div><div><i>٢</i><span>اختاري الجواب الصحيح، فيظهر فوق القطعة.</span></div><div><i>٣</i><span>حرّكيها إلى مربع أخضر، أو كُلي قطعة المنافس.</span></div><div><i>✖</i><span>الجواب الخاطئ أو الحركة الخاطئة يُخرجان القطعة من اللعبة.</span></div></div><button class="big" style="margin-bottom:12px" onclick="ezFilm()">🎬 كيف ألعب؟</button>`+
+ EZ_ROUNDS.map((r,k)=>{const open=k===0||EZDONE[k-1]!=null,d=EZDONE[k];return `<button class="ezr ${d!=null?'done':''}" ${open?'':'disabled'} onclick="ezCards(${k})"><i>${AR(k+1)}</i><span>${r.name} – ${EZ_LV[k].n}<small>${r.goal}</small></span><b>${d!=null?'⭐'.repeat(d):open?'ابدئي':'🔒'}</b></button>`}).join('');
+}
+const ezSheet=k=>EZ_ROUNDS[k].pts.map(([a,l])=>`<div class="ezc"><div><b>${a}</b><ul>${l.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`).join('');
+function ezCards(k){
+ go('easy');
+ ezE('ezBody').innerHTML=`<h2 style="text-align:center">المرحلة ${AR(k+1)}: ${EZ_ROUNDS[k].name}</h2><div class="ezinfo">${[['📝',AR(ezPts(k).length),'جملة'],['🔢',AR(EZ_LV[k].o),'خيارات'],['⏳',AR(30),'دقيقة'],['❤️',AR(EZ_HEARTS),'فرص'],['💡',AR(EZ_LV[k].h),'مساعدات'],['🏆',AR(30),'نقطة للكأس']].map(a=>`<div>${a[0]}<b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><p class="sub">اقرئي هذه النقاط على مهلك، ثم ابدئي.</p><button class="big" style="margin-bottom:10px" onclick="ezStart(${k})">جاهزة، ابدئي اللعب ←</button>`+ezSheet(k)+
+ `<button class="big" onclick="ezStart(${k})">جاهزة، ابدئي اللعب ←</button><button class="ghost big" style="margin-top:8px" onclick="ezHome()">رجوع إلى المراحل</button>`;
+}
+function ezStart(k){
+ stopTimer();gtStop();const r=EZ_ROUNDS[k];initBoard();r.open.forEach(m=>{B=apply(B,ezI(m.slice(0,2)),ezI(m.slice(2)))});
+ S={easy:true,k,lv:1,sel:null,last:null,busy:false,over:false,i:0,first:0,miss:0,step:1,eaten:[],tos:[],off:[],can:[],out:[],pts:0,left:EZ_TIME,helps:EZ_LV[k].h,all:ezShuf(r.pts.map(p=>p[0]).concat(EZ_MORE[k])),opts:[],seq:ezShuf(ezPts(k))};
+ EZSOS=2;sosPaint();go('game');document.body.classList.add('ez');ezClock();ezTimer();
+ ezE('lvTitle').textContent='المرحلة '+AR(k+1)+': '+r.name;
+ if(!G3.ok&&G3.init)try{G3.init()}catch(e){}
+ G3.yaw=0;if(G3.fit){G3.fit();setTimeout(G3.fit,60)}
+ ezAsk();
+}
+/* الخطوة ١: اختيار قطعة */
+function ezAsk(){
+ S.step=1;S.sel=null;S.miss=0;S.off=[];S.tos=[];S.last=null;S.q=S.seq[S.i];S.tag='';
+ let c=[];for(let i=0;i<64;i++)if(B[i]&&B[i].c==='w'&&B[i].t!=='K'&&ezMoves(i).length)c.push(i);
+ const other=c.filter(i=>B[i].uid!==S.prev);if(other.length)c=other;if(!c.length)return ezEnd('lose');
+ S.can=c;S.hot=c.filter(i=>ezMoves(i).some(t=>B[t]));
+ ezE('ezDots').innerHTML=S.seq.map((_,j)=>`<i class="${j<S.i?'ok':j===S.i?'now':''}"></i>`).join('');
+ ezTray();ezStep('١','اضغطي على أي قطعة عليها علامة سؤال');
+ ezNote(S.hot.length?'العلامة البرتقالية: هذه القطعة تستطيع أن تأكل!':'انتبهي: الجواب الخاطئ يُخرج القطعة من اللعبة.','');
+ ezE('ezBtns').innerHTML='<button class="ghost ezhelp" onclick="ezTake(-1)">💡 اختاري قطعة عنّي</button>';
+ render();ezBubble();
+}
+function ezTake(i){
+ if(S.step!==1)return;if(i===-1)i=ezShuf(S.hot.length?S.hot:S.can)[0];
+ if(!S.can.includes(i))return ezNote('هذه القطعة لا تستطيع الحركة الآن. اختاري قطعة عليها علامة سؤال.','');
+ const w=ezShuf(S.all.filter(a=>a!==S.q.a)).slice(0,EZ_LV[S.k].o-1);if(!S.off.length)S.opts=S.all.filter(a=>a===S.q.a||w.includes(a));
+ S.step=2;S.sel=i;ezStep('٢','عمّ تتحدث هذه القطعة؟ اختاري الجواب');ezNote('','');ezOpts();render();ezBubble();
+}
+/* الخطوة ٢: اختيار الجواب */
+function ezOpts(){
+ ezE('ezBtns').innerHTML='<div class="ezg">'+S.opts.map((a,x)=>`<button ${S.off.includes(a)?'disabled':''} onclick="ezPick(${x})">${a}</button>`).join('')+`</div><button class="ghost ezhelp" onclick="ezHelp()" ${S.opts.length-S.off.length<=3||!S.helps?'disabled':''}>💡 ساعديني (${AR(S.helps)})</button>`;
+}
+function ezHelp(){
+ if(S.step!==2||!S.helps||S.off.length)return;S.helps--;if(!S.miss)S.miss=1;
+ ezShuf(S.opts.filter(a=>a!==S.q.a&&!S.off.includes(a))).slice(0,S.opts.length-S.off.length-3).forEach(a=>S.off.push(a));
+ ezNote('بقيت ثلاثة خيارات فقط. فكّري جيدًا.','');ezOpts();
+}
+function ezNote(t,c){ezE('ezMsg').textContent=t;ezE('ezMsg').className=c}
+function ezStep(n,t){ezE('ezStep').innerHTML=`<i>${n}</i>${t}`}
+function ezTray(){ezE('ezHud').innerHTML=`<span>${'❤️'.repeat(Math.max(0,EZ_HEARTS-S.out.length))}${'🖤'.repeat(Math.min(EZ_HEARTS,S.out.length))}</span><span id="ezTime"></span><span>⭐ ${AR(S.pts)}</span>`;ezClock();
+ ezE('ezTray').innerHTML=(S.eaten.length?'<span>أكلتِ:</span>'+S.eaten.map(t=>pz(t,'b')).join(''):'')+(S.out.length?'<span class="ezo">خرج منكِ:</span>'+S.out.map(t=>pz(t,'w')).join(''):'')}
+function ezPick(x){
+ if(!S.easy||S.step!==2)return;const a=S.opts[x];if(S.off.includes(a))return;
+ if(a!==S.q.a){
+  return ezOut(`جوابك «${a}» غير صحيح`);
+ }
+ if(!S.miss)S.first++;S.ok=(S.ok||0)+1;S.pts+=10;ezTray();ezSfx('ok');
+ try{if(window.GMReport){S.miss?GMReport.wrong():GMReport.correct()}}catch(e){}
+ S.step=3;S.tag=a;S.tos=ezMoves(S.sel);S.eat=S.tos.filter(t=>B[t]);
+ ezStep('٣',S.eat.length?'صحيح! كُلي القطعة البرتقالية':'صحيح! حرّكيها إلى مربع أخضر');
+ ezNote(EZ_HOW[B[S.sel].t]+'. الحركة إلى مربع غير ملوّن تُخرج القطعة.','good');
+ ezE('ezBtns').innerHTML='<button class="ghost ezhelp" onclick="ezMove(-1)">💡 حرّكيها عنّي</button>';
+ render();ezBubble();
+}
+/* الخطأ يُخرج القطعة من اللعبة، وتعود الجملة لاحقًا مع قطعة أخرى */
+function ezOut(why){
+ try{if(window.GMReport&&S.step===2)GMReport.wrong()}catch(e){}
+ const p=B[S.sel],name={P:'الجندي',R:'القلعة',N:'الحصان',B:'الفيل',Q:'الوزير'}[p.t];
+ B=B.slice();B[S.sel]=null;S.out.push(p.t);S.last=null;S.sel=null;S.step=4;S.can=[];S.tos=[];
+ const again=S.seq.slice(S.i+1).length?Math.min(S.seq.length,S.i+3):S.seq.length;S.seq.splice(again,0,S.q);
+ ezTray();render();ezBubble();
+ ezStep('✖',(p.t==='R'?'خرجت ':'خرج ')+name+' من اللعبة');
+ ezNote(`${why}. الصحيح: ${S.q.a}. ستعود هذه الجملة مع قطعة أخرى.`,'bad');
+ ezE('ezBtns').innerHTML='<button class="big" onclick="ezNext()">الدور التالي ←</button>';
+ ezSfx('bad');
+ if(S.out.length>=EZ_HEARTS){ezE('ezBtns').innerHTML='<button class="big" onclick="ezEnd(\'lose\')">انتهت الفرص الثلاث ←</button>';return}
+ S.foe=true;const me=S;setTimeout(()=>{if(S===me)ezFoe()},1300);
+}
+/* الخطوة ٣: الحركة */
+function ezMove(to){
+ if(S.step!==3)return;
+ if(to===-1){const v=t=>(B[t]?10:0)+(Math.floor(t/8)<6?1:0)+Math.random();to=S.tos.slice().sort((a,b)=>v(b)-v(a))[0]}
+ if(!S.tos.includes(to))return;
+ const cap=B[to];B=apply(B,S.sel,to);S.prev=B[to].uid;S.last=[S.sel,to];S.sel=null;if(cap){S.eaten.push(cap.t);S.pts+=5}ezTray();ezSfx(cap?'eat':'move');
+ S.step=4;S.can=[];render();ezBubble();
+ const end=S.i+1>=S.seq.length,me=S;
+ ezStep('✔',cap?'رائع! أكلتِ قطعة من المنافس':'أحسنتِ!');ezNote(`${S.q.a}: ${S.q.t}`,'good');
+ ezE('ezBtns').innerHTML=`<button class="big" onclick="ezNext()">${end?'أنهيتِ المرحلة! شاهدي نتيجتك':'الدور التالي'} ←</button>`;
+ S.foe=!end;if(!end)setTimeout(()=>{if(S===me)ezFoe()},1100);
+}
+/* المنافس يتحرك، ويفضّل النقلات التي تعطي الطالبة فرصة للأكل */
+function ezFoe(){
+ if(!S.foe)return;S.foe=false;const all=ezReplies(B);
+ if(!all.length){ /* خروج قطعة قد يكشف الملك: تنسحب القطعة التي تهدده */
+  B=B.slice();for(let i=0;i<64&&inCheck(B,'w');i++)if(B[i]&&B[i].c==='b'&&B[i].t!=='K'){const b=B.slice();b[i]=null;if(!inCheck(b,'w'))B=b}
+  S.last=null;return render()}
+ const keep=B;let best=null,bs=-1e9;
+ all.forEach(m=>{const b=apply(keep,m[0],m[1]);let s=Math.random()*3;if(attacked(b,m[1],'w'))s+=S.i%2?5:-1;if(keep[m[0]].t==='Q')s-=6;if(keep[m[0]].t==='K')s-=5;if(s>bs){bs=s;best=m}});
+ B=apply(keep,best[0],best[1]);S.last=best;render();
+}
+function ezNext(){if(S.step!==4||S.over)return;if(S.out.length>=EZ_HEARTS)return ezEnd('lose');ezFoe();S.i++;if(S.i<S.seq.length)return ezAsk();ezEnd()}
+function ezEnd(lose){
+ if(S.over)return;clearInterval(EZT);
+ const k=S.k,n=ezPts(k).length,o=S.out.length,st=Math.max(1,3-o),last=k===EZ_ROUNDS.length-1,used=EZ_TIME-S.left,tm=AR(Math.floor(used/60))+':'+AR(String(used%60).padStart(2,'0')),R=window.GMReport;
+ S.over=true;ezBubble();
+ if(lose){go('easy');ezE('ezBody').innerHTML=`<div style="text-align:center"><div style="font-size:3rem">${lose==='time'?'⏰':'💔'}</div><h1>${lose==='time'?'انتهت الثلاثون دقيقة':'انتهت الفرص الثلاث'}</h1><p class="sub">جمعتِ ${AR(S.pts)} نقطة. راجعي النقاط التالية، ثم أعيدي المرحلة من البداية.</p></div><button class="big" onclick="ezStart(${k})">إعادة المرحلة ←</button><div style="height:12px"></div>${ezSheet(k)}<button class="ghost big" onclick="ezHome()">كل المراحل</button>`;return}
+ S.pts+=30;EZDONE[k]=Math.max(EZDONE[k]||0,st);try{localStorage.setItem('cellchess_easy',JSON.stringify(EZDONE))}catch(e){}
+ try{if(R){R.add('الطريقة السهلة: '+EZ_ROUNDS[k].name,Math.max(0,n-o),n);R.score(S.pts);R.trophy()}}catch(e){}
+ ezSfx('win');go('easy');const pc=Math.round(Math.max(0,n-o)/n*100),gr=pc>=95?'ممتازة':pc>=85?'جيدة جدًا':'جيدة';
+ ezE('ezBody').innerHTML=`<div class="cupbox"><img src="gm-cup.jpg" alt="كأس" onerror="this.remove()" style="width:56%;max-width:230px;border-radius:18px;border:2px solid var(--accent)"><div style="font-size:2.4rem">${'⭐'.repeat(st)}</div><h1>${last?'مبروك! أنهيتِ المراحل الأربع':'مبروك! أنهيتِ المرحلة '+AR(k+1)}</h1><p class="sub">ربحتِ الكأس و٣٠ نقطة إضافية.</p></div>
+ <div class="ezinfo">${[['⭐',AR(S.pts),'مجموع النقاط'],['⏱',tm,'الوقت'],['🎓',gr,'التقدير'],['✅',AR(n)+'/'+AR(n),'الجمل'],['♟️',AR(S.eaten.length),'أكلتِ'],['💔',AR(o),'خرج منكِ']].map(a=>`<div>${a[0]}<b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div>`+
+ (last?`<button class="big" onclick="startQuiz(0,true)">📄 أوراق العمل، ثم هدية المارد ←</button>`:`<button class="big" onclick="ezCards(${k+1})">المرحلة ${AR(k+2)}: ${EZ_ROUNDS[k+1].name} ←</button><button class="big sec" style="margin-top:8px" onclick="startQuiz(0,true)">📄 أوراق العمل الأربع</button>`)+
+ (R&&R.show?`<button class="big sec" style="margin-top:8px" onclick="GMReport.show()">📊 تقريري وترتيبي</button>`:'')+
+ (last?`<button class="big sec" style="margin-top:8px" onclick="MODE={k:'solo',players:null,online:false,modes:null,name:''};go('levels')">♟️ جرّبي الشطرنج الكامل</button>`:'')+
+ `<button class="ghost big" style="margin-top:8px" onclick="ezStart(${k})">إعادة هذه المرحلة</button><button class="ghost big" style="margin:8px 0 14px" onclick="ezHome()">كل المراحل</button><h3 style="color:var(--accent);margin-bottom:8px">احفظي هذه النقاط</h3>${ezSheet(k)}`;
+}
+/* فقاعة الكلام فوق القطعة */
+function ezBubble(){
+ const b=ezE('ezBub');if(!b)return;
+ if(!S||!S.easy||S.over||S.sel==null||S.step<2||S.step>3){b.style.display='none';ezE('ezStem').style.display='none';return}
+ b.className=S.step===3?'ans':'';b.innerHTML=`<span>${S.step===3?'✔ '+S.tag:S.q.t}</span><i></i>`;b.style.display='block';
+ const wr=b.parentNode,W=wr.clientWidth,H=wr.clientHeight;let x=W/2,y=H*.6,y2=y;
+ if(G3.ok){const c=G3.r.domElement.getBoundingClientRect(),w=wr.getBoundingClientRect(),pr=h=>{const v=new THREE.Vector3(S.sel%8-3.5,h,Math.floor(S.sel/8)-3.5).project(G3.cam);return[(v.x+1)/2*c.width+c.left-w.left,(1-v.y)/2*c.height+c.top-w.top]};[x,y]=pr(HTE[B[S.sel].t]-.05);y2=pr(-.1)[1]+16}
+ const bw=b.offsetWidth,bh=b.offsetHeight,cl=v=>Math.max(8,Math.min(W-bw-8,v));let l=cl(x-bw/2),up=y-bh-14>2,t=up?y-bh-12:Math.min(H-bh-4,y2+10);
+ if(S.step===3&&up&&G3.ok){ /* لا نغطي المربعات الملوّنة */
+  const c=G3.r.domElement.getBoundingClientRect(),w=wr.getBoundingClientRect(),P=S.tos.flatMap(i=>[0,B[i]?.8:0].map(h=>{const v=new THREE.Vector3(i%8-3.5,h,Math.floor(i/8)-3.5).project(G3.cam);return[(v.x+1)/2*c.width+c.left-w.left,(1-v.y)/2*c.height+c.top-w.top]}));
+  let best=1e9;for(let ty=t;ty>=2;ty-=6)for(const dx of [0,-.45,.45,-.9,.9]){const tx=cl(x-bw/2+dx*bw),n=P.filter(p=>p[0]>tx-14&&p[0]<tx+bw+14&&p[1]>ty-12&&p[1]<ty+bh+12).length,k=n*1000+(t-ty)+Math.abs(dx)*20;if(k<best){best=k;l=tx;S._t=ty}}t=S._t}
+ b.style.left=l+'px';b.style.top=t+'px';b.classList.toggle('dn',!up);
+ const st=ezE('ezStem'),gap=up?y-12-(t+bh):0,far=gap>8||x<l+12||x>l+bw-12;b.lastChild.style.display=far?'none':'block';b.lastChild.style.left=Math.max(14,Math.min(bw-28,x-l-9))+'px';
+ st.style.display=far?'block':'none';if(far){const x0=Math.max(l+16,Math.min(l+bw-16,x)),y0=t+bh-2,L=Math.hypot(x-x0,y-y0);st.style.cssText=`display:block;left:${x0}px;top:${y0}px;width:${L}px;transform:rotate(${Math.atan2(y-y0,x-x0)}rad)`}
+}
+/* ربط الطريقة السهلة بالرقعة نفسها */
+const _tapEz=tap;tap=function(i){
+ if(!S.easy)return _tapEz(i);if(S.over||G3.ok)return;
+ if(S.step===1){if(B[i]&&B[i].c==='w')ezTake(i);return}
+ if(S.step===2){if(S.can.includes(i)&&i!==S.sel&&!S.off.length){S.step=1;ezTake(i)}return}
+ if(S.step===3){if(S.tos.includes(i))ezMove(i);else ezNote('اضغطي على مربع ملوّن.','')}
+};
+const _goEz=go;go=function(id){document.body.classList.remove('ez');_goEz(id);ezBubble();if(G3.ok&&G3.fit&&id==='game')setTimeout(G3.fit,0)};
+const _exitEz=confirmExit;confirmExit=function(){if(S&&S.easy){S.over=true;ezBubble();return ezHome()}_exitEz()};
+const _initEz=G3.init;if(_initEz)G3.init=function(){
+ _initEz();if(!G3.ok)return;const T=THREE,_f=G3.fit,host=ezE('board3d');
+ G3.fit=function(){_f();if(!document.body.classList.contains('ez'))return;
+  const w=host.clientWidth,h=host.clientHeight,y=G3.yaw||0;if(!w||!h)return;G3.cam.aspect=w/h;
+  const d=15.2/Math.min(1.12,w/h);G3.cam.position.set(Math.sin(y)*d*.62,d*.78,Math.cos(y)*d*.62+.5);G3.cam.lookAt(0,0,.1);G3.cam.updateProjectionMatrix();G3.cam.updateMatrixWorld();ezBubble()};
+ /* اللمس يذهب إلى أقرب علامة أو مربع ملوّن */
+ const cv=G3.r.domElement;let dn=null;
+ cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
+ cv.addEventListener('pointerup',e=>{if(!dn||!S||!S.easy||S.over)return;const mv=Math.hypot(e.clientX-dn[0],e.clientY-dn[1]);dn=null;if(mv>12)return;
+  const c=cv.getBoundingClientRect(),near=(list,hs)=>{let best=-1,bd=c.width*.075;list.forEach(i=>hs(i).forEach(h=>{const v=new T.Vector3(i%8-3.5,h,Math.floor(i/8)-3.5).project(G3.cam),d=Math.hypot((v.x+1)/2*c.width+c.left-e.clientX,(1-v.y)/2*c.height+c.top-e.clientY);if(d<bd){bd=d;best=i}}));return best};
+  if(S.step===1||(S.step===2&&!S.off.length)){const i=near(S.can,i=>[HTE[B[i].t]+.28,.45]);if(i<0){if(S.step===1)ezNote('اضغطي على قطعة عليها علامة سؤال.','')}else if(i!==S.sel){S.step=1;ezTake(i)}}
+  else if(S.step===3){const i=near(S.tos,i=>B[i]?[0,.6,HTE[B[i].t]]:[0]);if(i>=0)return ezMove(i);
+   const all=[...Array(64).keys()].filter(i=>!B[i]||B[i].c==='b'),z=near(all,i=>B[i]?[0,.6]:[0]);
+   if(z>=0)ezOut('هذه حركة غير مسموحة');else ezNote('اضغطي على مربع ملوّن.','')}});
+ const badge=(t,bg,fg)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.beginPath();g.arc(64,64,58,0,7);g.fillStyle=bg;g.fill();g.lineWidth=9;g.strokeStyle='#14244a';g.stroke();g.fillStyle=fg;g.font='800 92px "Segoe UI",Tahoma,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,68);const x=new T.CanvasTexture(c);x.encoding=T.sRGBEncoding;return new T.SpriteMaterial({map:x,depthTest:false,toneMapped:false})};
+ const _s=G3.sync;G3.sync=function(){_s();if(!S.easy)return;
+  const add=(o,i,y)=>{o.position.set(i%8-3.5,y,Math.floor(i/8)-3.5);G3.sc.add(o);G3.hl.push(o);return o};
+  const M=G3.mk;if(!M.go){M.go=new T.MeshBasicMaterial({color:0x19c96b,toneMapped:false});M.eat=new T.MeshBasicMaterial({color:0xff7a1a,toneMapped:false});M.q1=badge('؟','#ffc93c','#14244a');M.q2=badge('؟','#ff7a1a','#ffffff')}
+  const plane=(i,m)=>{add(new T.Mesh(new T.PlaneGeometry(.98,.98),m),i,.012).rotation.x=-Math.PI/2};
+  G3.meshes.forEach(m=>{if(m.userData.flag)m.userData.flag.visible=false});
+  if(S.step===1)S.can.forEach(i=>{const q=add(new T.Sprite(S.hot.includes(i)?M.q2:M.q1),i,HTE[B[i].t]+.28);q.scale.set(.66,.66,1);q.renderOrder=12});
+  if(S.step===3)S.tos.forEach(i=>{plane(i,B[i]?M.eat:M.go);if(B[i]){const c=add(new T.Mesh(new T.ConeGeometry(.27,.55,24),M.eat),i,HTE[B[i].t]);c.rotation.x=Math.PI;c.userData.pulse=true}});
+ };
+};
+/* المستوى ١ فردي: لا نبدأ بقطعة محجوبة،  */
+const l1=()=>S&&!S.easy&&S.lv===1&&MODE.k==='solo';
+const _ncEz=nextClue;nextClue=function(){
+ if(l1()&&!S.over&&S.ci<S.clues.length){const can=c=>c.o&&ownerSq(c.o)>=0&&legal(B,ownerSq(c.o)).length>0;
+  if(!can(S.clues[S.ci])){const j=S.clues.findIndex((c,x)=>x>S.ci&&can(c));if(j>0){const c=S.clues.splice(j,1)[0];S.clues.splice(S.ci,0,c)}}}
+ _ncEz();
+};
 </script>
 <script src="gm-report.js"></script>
 <script src="gm-live.js"></script>
