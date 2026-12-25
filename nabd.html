@@ -130,7 +130,7 @@ button:disabled{opacity:.45;cursor:default}
     <button onclick="openLearn(0)">١. تعلّمي قبل الرحلة<small>شرح المراحل الأربع بالقصة، وبطاقات المعلومات</small></button>
     <button onclick="go('rules')">٢. تعليمات اللعبة<small>الفقاعة والبوابات وأنواع الأسئلة والنقاط</small></button>
     <button onclick="go('modes')">٣. العبي<small>فردي · تحدّي · فرق · تعاون · تنافس الصف · امتحان الصف</small></button>
-    <button class="sec" onclick="introShow()">🎬 فيديو اللعبة<small>لقطات من المراحل الأربع</small></button>
+    <button class="sec" onclick="introShow()">🎬 فيديو اللعبة<small>لانا في الطريق إلى بيت جدّها، ثم لقطات من المراحل الأربع</small></button>
     <button class="sec" onclick="startQuiz(0)">٤. أوراق العمل<small>أربع أوراق متدرّجة الصعوبة، ثم المارد</small></button>
   </div>
   <button class="ghost big" style="margin-top:4px" onclick="location.href='index.html?home=1'">🏠 العودة إلى ألعاب جيمنا ماركس</button>
@@ -576,14 +576,14 @@ function showGenie(){const box=document.getElementById('genieGifts');let chosen=
 function vEl(){return document.getElementById('introVid')}
 function introShow(){document.getElementById('introOv').classList.add('on');introBack()}
 function introBack(){const v=vEl();try{v.pause()}catch(e){}v.style.display='none';document.getElementById('vbar').style.display='none';document.getElementById('vprogbg').style.display='none';document.getElementById('introPick').style.display='block'}
-function introPlay(){const v=vEl();const src=innerHeight>innerWidth?'nabd-intro-v.mp4':'nabd-intro.mp4';
+function introPlay(){const v=vEl();const src=innerHeight>innerWidth?'nabd-intro-v.mp4?v=2':'nabd-intro.mp4?v=2';
  document.getElementById('introPick').style.display='none';v.style.display='block';document.getElementById('vbar').style.display='flex';document.getElementById('vprogbg').style.display='block';
  if(!v.src||v.src.indexOf(src)<0)v.src=src;v.currentTime=0;const p=v.play();if(p&&p.catch)p.catch(()=>{});document.getElementById('vPause').textContent='⏸ إيقاف';
  v.onended=introBack;v.onerror=()=>{alert('الفيديو غير موجود بجانب اللعبة.');introBack()};
  v.ontimeupdate=()=>{if(v.duration)document.getElementById('vprog').style.width=(v.currentTime/v.duration*100)+'%'}}
 function vToggle(){const v=vEl();if(v.paused){v.play();document.getElementById('vPause').textContent='⏸ إيقاف'}else{v.pause();document.getElementById('vPause').textContent='▶ تشغيل'}}
-function introEnd(){const v=vEl();try{v.pause()}catch(e){}document.getElementById('introOv').classList.remove('on');try{localStorage.setItem('nabd_intro_seen','1')}catch(e){}}
-(function(){let seen=false;try{seen=localStorage.getItem('nabd_intro_seen')==='1'}catch(e){}
+function introEnd(){const v=vEl();try{v.pause()}catch(e){}document.getElementById('introOv').classList.remove('on');try{localStorage.setItem('nabd_intro_seen2','1')}catch(e){}}
+(function(){let seen=false;try{seen=localStorage.getItem('nabd_intro_seen2')==='1'}catch(e){}
  if(!seen&&!/[?&](localnet|nointro)=1/.test(location.search))introShow();
  ['touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>document.querySelectorAll('.coverbox video').forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})}),{once:true,passive:true}))})();
 </script>
