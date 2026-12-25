@@ -105,8 +105,9 @@ button:disabled{opacity:.45;cursor:default}
 #introVid{width:100%;height:100%;object-fit:contain;background:#000;display:none}
 #introPick{text-align:center;padding:16px;max-width:460px;width:100%}
 #introPick .coverbox{max-height:40vh}
-#vbar{position:fixed;bottom:0;left:0;right:0;padding:14px 10px 18px;background:linear-gradient(to top,#000e,#0000);display:none;gap:8px;justify-content:center;flex-wrap:wrap}
-#vbar button{border:2px solid var(--accent);background:#1a0010e6;color:var(--accent);border-radius:40px;padding:9px 16px}
+#vbar{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 10px 16px;background:linear-gradient(to bottom,#000c,#0000);display:none;gap:8px;justify-content:center;flex-wrap:wrap;transition:opacity .35s}
+#vbar.hid{opacity:0;pointer-events:none}
+#vbar button{border:2px solid var(--accent);background:#1a0010e6;color:var(--accent);border-radius:40px;padding:7px 14px;font-size:.95rem}
 #vprogbg{position:fixed;bottom:0;left:0;right:0;height:5px;background:#ffffff26;display:none}
 #vprog{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--accent))}
 .ring{width:76px;height:76px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent);background:conic-gradient(var(--accent) var(--p,100%),#4a1650 0)}
@@ -576,12 +577,25 @@ function showGenie(){const box=document.getElementById('genieGifts');let chosen=
 function vEl(){return document.getElementById('introVid')}
 function introShow(){document.getElementById('introOv').classList.add('on');introBack()}
 function introBack(){const v=vEl();try{v.pause()}catch(e){}v.style.display='none';document.getElementById('vbar').style.display='none';document.getElementById('vprogbg').style.display='none';document.getElementById('introPick').style.display='block'}
-function introPlay(){const v=vEl();const src=innerHeight>innerWidth?'nabd-intro-v.mp4?v=2':'nabd-intro.mp4?v=2';
+function introSrc(){return innerHeight>innerWidth?'nabd-intro-v.mp4?v=2':'nabd-intro.mp4?v=2'}
+/* الأزرار فوق وبتختفي لحالها عشان ما تغطّي الكتابة، ولمسة على الفيديو بترجّعها */
+let vbarT=0;
+function vbarShow(){const b=document.getElementById('vbar');b.classList.remove('hid');clearTimeout(vbarT);vbarT=setTimeout(()=>{if(!vEl().paused)b.classList.add('hid')},3500)}
+/* لما ينقلب الموبايل: نبدّل بين الفيديو الطولي والعرضي ونكمّل من نفس اللحظة */
+let vTurn=null;
+function introTurn(){const v=vEl();if(v.style.display!=='block')return;const src=introSrc();if((v.getAttribute('src')||'')===src)return;
+ if(!vTurn)vTurn={t:v.currentTime,play:!v.paused};const st=vTurn;
+ v.src=src;
+ v.onloadedmetadata=()=>{v.onloadedmetadata=null;vTurn=null;v.currentTime=st.t;
+  if(st.play){const p=v.play();if(p&&p.catch)p.catch(()=>{document.getElementById('vPause').textContent='▶ تشغيل';vbarShow()})}};
+ v.load();vbarShow()}
+let vTurnT=0;['resize','orientationchange'].forEach(ev=>addEventListener(ev,()=>{clearTimeout(vTurnT);vTurnT=setTimeout(introTurn,250)}));
+function introPlay(){const v=vEl();const src=introSrc();vTurn=null;v.onloadedmetadata=null;v.onclick=vbarShow;
  document.getElementById('introPick').style.display='none';v.style.display='block';document.getElementById('vbar').style.display='flex';document.getElementById('vprogbg').style.display='block';
- if(!v.src||v.src.indexOf(src)<0)v.src=src;v.currentTime=0;const p=v.play();if(p&&p.catch)p.catch(()=>{});document.getElementById('vPause').textContent='⏸ إيقاف';
+ if((v.getAttribute('src')||'')!==src)v.src=src;v.currentTime=0;vbarShow();const p=v.play();if(p&&p.catch)p.catch(()=>{});document.getElementById('vPause').textContent='⏸ إيقاف';
  v.onended=introBack;v.onerror=()=>{alert('الفيديو غير موجود بجانب اللعبة.');introBack()};
  v.ontimeupdate=()=>{if(v.duration)document.getElementById('vprog').style.width=(v.currentTime/v.duration*100)+'%'}}
-function vToggle(){const v=vEl();if(v.paused){v.play();document.getElementById('vPause').textContent='⏸ إيقاف'}else{v.pause();document.getElementById('vPause').textContent='▶ تشغيل'}}
+function vToggle(){const v=vEl();if(v.paused){v.play();document.getElementById('vPause').textContent='⏸ إيقاف'}else{v.pause();document.getElementById('vPause').textContent='▶ تشغيل'}vbarShow()}
 function introEnd(){const v=vEl();try{v.pause()}catch(e){}document.getElementById('introOv').classList.remove('on');try{localStorage.setItem('nabd_intro_seen2','1')}catch(e){}}
 (function(){let seen=false;try{seen=localStorage.getItem('nabd_intro_seen2')==='1'}catch(e){}
  if(!seen&&!/[?&](localnet|nointro)=1/.test(location.search))introShow();
