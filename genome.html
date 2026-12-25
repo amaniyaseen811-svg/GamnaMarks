@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>حارسة الجينوم – المادة الوراثية</title>
+<script src="gm-story.js"></script>
+<script src="gm-controls.js"></script>
+<style>
+:root{--bg:#070b1c;--panel:#111a36;--panel2:#1b2850;--ink:#f4f7ff;--muted:#b9c3e0;--accent:#ffd25a;--pink:#5ad1ff;--good:#3ecf8e;--bad:#ff5c6c;--blue:#7cc4ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:radial-gradient(ellipse at 50% 0%,#1d2a5e 0%,#0a1030 50%,#04060f 100%) fixed;color:var(--ink);min-height:100vh;line-height:1.75}
+.wrap{max-width:780px;margin:0 auto;padding:14px}
+h1{font-size:1.7rem;text-align:center;color:var(--accent);margin:8px 0 2px;text-shadow:0 2px 14px #5ad1ff55}
+h2{font-size:1.25rem;color:var(--accent);margin-bottom:8px}
+h3{font-size:1.05rem;margin:6px 0}
+.sub{text-align:center;color:var(--muted);margin-bottom:12px}
+.screen{display:none}.screen.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{border:1px solid #5ad1ff55;background:var(--panel);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 18px #0007}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font-family:inherit;font-size:1rem;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;color:#1a1200;background:var(--accent);font-weight:700}
+button.sec{background:var(--panel2);color:var(--ink)}
+button.ghost{background:#142249;color:var(--accent);border:2px solid var(--accent);font-weight:800}
+button:disabled{opacity:.45;cursor:default}
+.big{width:100%;font-size:1.1rem;padding:15px}
+.menu button{display:block;width:100%;margin-bottom:10px;text-align:right;font-size:1.08rem}
+.menu small{display:block;font-weight:400;opacity:.85;font-size:.85rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.coverbox{width:min(70vw,300px);aspect-ratio:9/16;max-height:46vh;margin:6px auto 4px;border-radius:18px;overflow:hidden;border:2px solid var(--pink);box-shadow:0 0 34px #5ad1ff66;background:#070b1c url(genome-img/bg.svg) center/cover}
+.coverbox video{width:100%;height:100%;object-fit:cover;display:block}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}#learnTabs{grid-template-columns:repeat(3,1fr)}
+.tabs button{font-size:.82rem;padding:8px 4px}
+.hero{width:100%;border-radius:14px;display:block;border:1px solid #5ad1ff66;margin-bottom:10px;aspect-ratio:960/405;object-fit:cover;background:#000}
+.info{display:flex;gap:12px;align-items:flex-start}
+.info .ic{font-size:1.9rem;background:radial-gradient(circle,#1d3a78,#0f1c44);border:2px solid var(--pink);border-radius:12px;width:54px;height:54px;flex:none;display:flex;align-items:center;justify-content:center}
+.info ul{padding-right:18px}.info li{margin-bottom:4px}
+.dlg{display:flex;gap:8px;margin:6px 0;align-items:flex-start}
+.dlg b{flex:none;font-size:.78rem;border-radius:8px;padding:1px 8px;margin-top:4px}
+.dlg span{flex:1}
+.wN b{background:#2a3a66;color:#dfe7ff}.wS b{background:#ffd25a;color:#1a1200}.wY b{background:#ff9a3c;color:#1a1200}.wR b{background:#b48cff;color:#140a2a}.wK b{background:#8a5a3c;color:#fff}.wM b{background:#6c7a8a;color:#fff}.wW b{background:#2e6ad8;color:#fff}.wA b{background:#2e8a6a;color:#fff}.wH b{background:#5ad1ff;color:#04121c}.wG b{background:#b48cff;color:#140a2a}.wZ b{background:#c21f3a;color:#fff}.lv.lock{opacity:.6;cursor:default;filter:grayscale(.7)}
+.wN span{font-style:italic;color:#dde5f5}
+/* game */
+.hud{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.95rem;margin-bottom:6px}
+.hud span{background:var(--panel);border-radius:10px;padding:3px 10px}
+#bubble{font-size:1.15rem;font-weight:900;border:2px solid var(--blue);color:#fff;background:#0f2440}
+#bubble.low{border-color:var(--bad);animation:pul .7s infinite alternate}
+@keyframes pul{from{background:#5a0f18}to{background:#b0202e}}
+.gates{display:flex;gap:6px;justify-content:center;margin:6px 0 8px;flex-wrap:wrap}
+.gates i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.8rem;background:#142249;border:2px solid #3a5296}
+.gates i.on{border-color:var(--accent);box-shadow:0 0 12px var(--accent);color:var(--accent)}
+.gates i.done{background:var(--good);border-color:var(--good);color:#062}
+.stagebg{position:relative;border-radius:16px;overflow:hidden;margin-bottom:10px;border:1px solid #5ad1ff66}
+.stagebg img{width:100%;display:block;aspect-ratio:960/300;object-fit:cover;filter:brightness(.8)}
+.stagebg .crys{position:absolute;inset:auto 0 0 0;padding:10px 14px;background:linear-gradient(to top,#070b1cf0,#070b1c00);font-weight:800;color:var(--accent)}
+.crystal{position:absolute;top:10px;left:12px;font-size:2.2rem;filter:drop-shadow(0 0 10px #7cc4ff)}
+.crystal.lit{animation:lit 1.2s ease-out}
+@keyframes lit{0%{transform:scale(1)}40%{transform:scale(1.7);filter:drop-shadow(0 0 30px #fff)}100%{transform:scale(1)}}
+.qbox{background:linear-gradient(135deg,#16245a,#0e1838);border:2px solid var(--accent);border-radius:16px;padding:14px}
+.qmeta{color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:6px}
+.qtext{font-size:1.15rem;font-weight:800;margin:6px 0 10px}
+.opt{display:block;width:100%;text-align:right;margin:6px 0;background:var(--panel2);color:var(--ink);font-weight:500;border:2px solid transparent}
+.opt.sel{border-color:var(--accent)}
+.opt.ok{background:#1f7a4d}.opt.no{background:#8a2b3b}.opt.gone{opacity:.25}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ord{display:flex;flex-wrap:wrap;gap:6px;min-height:46px;background:#0a1128;border:2px dashed #3a5296;border-radius:12px;padding:6px;margin:6px 0}
+.ord button{font-size:.9rem;padding:8px 10px;font-weight:600}
+.ord.ans button{background:var(--accent)}
+.mrow{display:flex;gap:8px;align-items:center;margin:6px 0}
+.mrow div{flex:1;background:var(--panel2);border-radius:10px;padding:8px}
+.mrow select{flex:1;font:inherit;font-size:.92rem;padding:8px;border-radius:10px;background:#0a1128;color:#fff;border:1px solid #3a5296;max-width:55%}
+.mrow select.ok{border:2px solid var(--good)}.mrow select.no{border:2px solid var(--bad)}
+.exp{margin-top:10px}
+.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;font-size:.95rem;padding:11px 6px}
+.msg{min-height:1.4em;text-align:center;font-weight:700;margin-top:6px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border-radius:18px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto;border:2px solid var(--pink)}
+.prog{height:8px;background:#0a1128;border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--accent));width:0;transition:width .3s}
+.lv{background:var(--panel2);border-radius:14px;padding:0;margin-bottom:10px;cursor:pointer;border:2px solid transparent;overflow:hidden;display:flex;gap:10px;align-items:stretch}
+.lv:hover{border-color:var(--accent)}
+.lv img{width:38%;object-fit:cover;display:block}
+.lv div{padding:10px 4px 10px 10px;flex:1}
+.lv b{color:var(--accent)}
+.lv small{display:block;color:var(--muted)}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.seg4 button{background:var(--panel2);color:var(--ink);border:2px solid transparent;font-size:.85rem;padding:10px 4px}.seg4 button.on{border-color:var(--accent);color:var(--accent)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button{background:var(--panel2);color:var(--ink);border:2px solid transparent}
+.seg button.on{border-color:var(--accent);color:var(--accent)}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:16px}
+#pbar{display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+#pbar span{background:var(--panel2);border-radius:10px;padding:4px 10px;font-size:.85rem;border:1px solid transparent}
+#pbar span.on{border-color:var(--accent);color:var(--accent);font-weight:800}
+.rank{background:var(--panel);border-radius:12px;padding:8px 12px;margin:6px 0;display:flex;justify-content:space-between}
+.in{width:100%;padding:12px;border-radius:12px;border:1px solid #3a5296;background:#0a1128;color:#fff;font:inherit;margin:6px 0}
+#liveBoard{display:none;margin:6px 0}
+#cupImg{width:78%;max-width:360px;border-radius:18px;border:2px solid var(--accent);box-shadow:0 0 34px #ffd25a66;margin:6px auto 4px;display:block;animation:cupF 2.6s ease-in-out infinite}
+.cupemoji{display:none;font-size:96px;text-align:center;animation:cupF 2.6s ease-in-out infinite}
+@keyframes cupF{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.gift{aspect-ratio:1/1;font-size:46px;background:linear-gradient(135deg,#1d3270,#0e1838);border:2px solid var(--accent);border-radius:16px;color:#fff}
+.gift.on{background:linear-gradient(135deg,#ffd75e,#e0a92e)}.gift.off{opacity:.35}
+#introOv{position:fixed;inset:0;z-index:2147483000;background:#04060f;display:none;flex-direction:column;align-items:center;justify-content:center}
+#introOv.on{display:flex}
+#introPick{text-align:center;padding:16px;max-width:460px;width:100%}
+#introPick .coverbox{max-height:40vh}
+.ring{width:76px;height:76px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent);background:conic-gradient(var(--accent) var(--p,100%),#1d3270 0)}
+.ring b{width:62px;height:62px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center}
+.story{max-height:46vh;overflow:auto;padding-left:4px}
+.helpbtn{background:linear-gradient(135deg,#5ad1ff,#b5ecff)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="coverbox"></div>
+  <h1 style="font-size:2rem">حارسة الجينوم</h1>
+  <p class="sub">المادة الوراثية – العلوم الحياتية، الصف العاشر</p>
+  <div class="card">
+    <p>من سفينته الفضائية، يهدّد <b>زوراك</b> بأخذ أنوية خلايا البشر وتحويلهم إلى مخلوقات تحت أمره! العلماء مسجونون في الأقفاص، والنواة أسيرة تحت قبّة زجاجية. أنتِ <b>حارسة الجينوم</b>: معكِ سلاح الليزر وصوت <b>جينا</b> من الأرض. أجيبي عن أسئلة الأقفاص قبل أن تنفد <b>طاقة الليزر</b>، وحرّري العلماء من جنود الطفرة!</p>
+  </div>
+  <div class="menu">
+    <button onclick="openLearn(0)">١. تعلّمي قبل الرحلة<small>شرح المرحلة الأولى بالقصة، وبطاقات المعلومات</small></button>
+    <button onclick="go('rules')">٢. تعليمات اللعبة<small>الليزر والأقفاص وأنواع الأسئلة والنقاط</small></button>
+    <button onclick="go('modes')">٣. العبي<small>فردي · تحدّي · فرق · تعاون · تنافس الصف · امتحان الصف</small></button>
+    <button class="sec" onclick="startQuiz(0)">٤. أوراق العمل<small>أربع أوراق متدرّجة الصعوبة، ثم المارد</small></button>
+  </div>
+  <button class="ghost big" style="margin-top:4px" onclick="location.href='index.html?home=1'">🏠 العودة إلى ألعاب جيمنا ماركس</button>
+  <p class="foot">إعداد: د. أماني ياسين – مدرسة عمر بن عبد العزيز الثانوية للبنات، طولكرم</p>
+</section>
+
+<!-- LEARN -->
+<section id="learn" class="screen">
+  <div class="top"><h2>تعلّمي قبل الرحلة</h2><button class="ghost" onclick="go('home')">رجوع</button></div>
+  <div class="tabs" id="learnTabs"></div>
+  <img class="hero" id="learnImg" alt="">
+  <div class="seg"><button id="lmCards" class="on" onclick="learnMode('cards')">📇 بطاقات المعلومات</button><button id="lmStory" onclick="learnMode('story')">📖 الشرح بالقصة</button></div>
+  <div id="learnBox"></div>
+  <button class="big" onclick="go('modes')">إلى اللعب ←</button>
+</section>
+
+<!-- RULES -->
+<section id="rules" class="screen">
+  <div class="top"><h2>تعليمات اللعبة</h2><button class="ghost" onclick="go('home')">رجوع</button></div>
+  <div class="card">
+    <h3>⚡ طاقة الليزر</h3>
+    <ol style="padding-right:20px">
+      <li>لكل مرحلة قصّة: يظهر زوراك، ثم تشرح جينا الدرس ببطاقات، ثم تشحن الحارسة الليزر وتبدأ مواجهة الأقفاص.</li>
+      <li>حين يُشحَن الليزر يبدأ <b>عدّاد طاقته</b> في أعلى الشاشة، ويتحوّل إلى الأحمر حين يقترب من النهاية.</li>
+      <li>إذا نفدت الطاقة قبل فتح كلّ الأقفاص <b>يمسك بكِ جنود الطفرة</b> وتنتهي المحاولة.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>🔒 البوابات والأقفاص</h3>
+    <ol style="padding-right:20px">
+      <li>البوابات مرتّبة بترتيب الشرح نفسه، وكلّ بوابة تفتحينها تكسر قفلًا وتقرّبكِ من تحرير العلماء.</li>
+      <li>تُفتح البوابة حين تجيبين عن كلّ أسئلتها، وآخر بوابة في كل مرحلة <b>أسئلة إثرائية</b> فيها حلٌّ وتعليلٌ وتفسير.</li>
+      <li>كلّ إجابة صحيحة: <b>+10 نقاط</b>. كلّ إجابة خاطئة تُنقص من طاقة الليزر (من 10 ثوانٍ في المستوى الأول إلى 45 ثانية في الرابع).</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>📝 أنواع الأسئلة</h3>
+    <ul style="padding-right:20px">
+      <li><b>اختيار من متعدّد:</b> اضغطي الإجابة الصحيحة.</li>
+      <li><b>صواب أم خطأ:</b> احكمي على العبارة.</li>
+      <li><b>اختاري كلّ الصحيح:</b> اضغطي كلّ الإجابات الصحيحة ثم «تحقّقي».</li>
+      <li><b>رتّبي:</b> اضغطي العناصر بالترتيب الصحيح، واضغطي العنصر المختار لإرجاعه.</li>
+      <li><b>صِلي:</b> اختاري لكلّ عنصرٍ ما يناسبه من القائمة.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>⚙️ المستويات الأربعة (كلّ مستوى أصعب من الذي قبله)</h3>
+    <ol style="padding-right:20px">
+      <li><b>المستوى الأول – مبتدئة:</b> أسئلة الأساسيات فقط (حتى ٦ في كل بوابة)، ٥ مساعدات من جينا، الخطأ يُنقص ١٠ ثوانٍ، وطاقة الليزر واسعة.</li>
+      <li><b>المستوى الثاني – متمكّنة:</b> أسئلة الأساسيات والفهم معًا (حتى ٩ في كل بوابة)، ٣ مساعدات، الخطأ يُنقص ٢٠ ثانية.</li>
+      <li><b>المستوى الثالث – متقدّمة:</b> كل أسئلة المرحلة مع البوابة الإثرائية (حلّ وتعليل وتفسير)، لا مساعدة، لكل سؤال وقت، الخطأ يُنقص ٣٠ ثانية.</li>
+      <li><b>المستوى الرابع – عبقرية:</b> كل ما سبق + «بوابة العباقرة» بأسئلة حساب ومواقف جديدة، وقت أقصر لكل سؤال، الخطأ يُنقص ٤٥ ثانية، <b>والسؤال الخاطئ يعود في آخر البوابة</b> ولا تُفتح البوابة إلا بإجابته صحيحة.</li>
+    </ol>
+  </div>
+  <button class="big" onclick="go('modes')">إلى اللعب ←</button>
+</section>
+
+<!-- MODES -->
+<section id="modes" class="screen">
+  <div class="top"><h2>كيف تريدين اللعب؟</h2><button class="ghost" onclick="go('home')">رجوع</button></div>
+  <div class="menu">
+    <button onclick="pickMode('solo')">🧍‍♀️ فردي<small>أنتِ وجينا في مواجهة زوراك</small></button>
+    <button onclick="pickMode('duel')">⚔️ تحدّي<small>لاعبتان، كل واحدة سؤال بالدور — على نفس الجهاز أو أونلاين</small></button>
+    <button onclick="pickMode('team')">👥 فرق<small>فريقان بالدور، والأعلى نقاطًا يفوز — على نفس الجهاز أو أونلاين</small></button>
+    <button onclick="pickMode('coop')">🤝 تعاون<small>أونلاين: كل واحدة من جهازها، وكلكن فريق إنقاذ واحد</small></button>
+    <button onclick="pickMode('race')">🏁 تنافس الصف<small>أونلاين: الصف كله يلعب معًا، ومن تنهي أولًا بأعلى النقاط تفوز</small></button>
+    <button onclick="pickMode('exam')">📝 امتحان الصف<small>محاولة واحدة لكل سؤال، دون شرح، ووقت لكل سؤال؛ ونتيجتك تصل للمعلّمة</small></button>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section id="levels" class="screen">
+  <div class="top"><h2>اختاري المرحلة</h2><button class="ghost" onclick="go('modes')">رجوع</button></div>
+  <div id="lvSeg"><p style="font-weight:700;margin-bottom:6px">اختاري المستوى أولًا:</p><div class="seg4" id="diffBtns"></div><div class="card" id="diffInfo" style="font-size:.92rem"></div></div>
+  <div id="stageList"></div>
+</section>
+
+<!-- STORY (room / learning world / enter body / end) -->
+<section id="story" class="screen">
+  <div class="top"><h3 id="storyTitle"></h3><button class="ghost" onclick="confirmExit()">خروج</button></div>
+  <img class="hero" id="storyImg" alt="">
+  <div class="card story" id="storyBox"></div>
+  <div id="storyBtns"></div>
+</section>
+
+<!-- REVIEW -->
+<section id="review" class="screen">
+  <div class="top"><h2>⏱ مراجعة قبل الدخول</h2><button class="ghost" onclick="reviewDone()">⏭ ابدئي</button></div>
+  <p class="sub" id="revSub"></p>
+  <div class="prog"><i id="revBar"></i></div>
+  <div class="ring" id="revRing"><b id="revSec">15</b></div>
+  <div class="card" id="revCard"></div>
+  <div class="grid2"><button class="sec" onclick="revStep(-1)">→ السابقة</button><button onclick="revStep(1)">التالية ←</button></div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="top"><h3 id="lvTitle">المرحلة</h3><button class="ghost" onclick="confirmExit()">خروج</button></div>
+  <div class="hud"><span id="bubble">⚡ 00:00</span><span>النقاط: <b id="score">0</b></span><span>صحيحة: <b id="okc">0</b>/<b id="tot">0</b></span><span id="helpBox">🛸 مساعدة: <b id="helps">3</b></span></div>
+  <div id="pbar"></div><div id="liveBoard"></div>
+  <div class="gates" id="gates"></div>
+  <div class="stagebg"><img id="gameImg" alt=""><span class="crystal" id="crystal">🔓</span><div class="crys" id="gateName"></div></div>
+  <div class="qbox" id="qbox"></div>
+  <div class="msg" id="msg"></div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen">
+  <div class="top"><h2 id="quizTitle">ورقة العمل</h2><button class="ghost" onclick="go('home')">رجوع</button></div>
+  <div id="quizTabs" class="tabs"></div>
+  <div class="prog"><i id="quizBar"></i></div>
+  <div class="card" id="quizBox"></div>
+</section>
+
+<!-- CUP -->
+<section id="cup" class="screen">
+  <div style="text-align:center">
+    <img id="cupImg" src="gm-cup.jpg" alt="كأس" onerror="this.style.display='none';document.getElementById('cupEmoji').style.display='block'">
+    <div id="cupEmoji" class="cupemoji">🏆</div>
+    <h1 id="cupTitle">مبروك!</h1>
+    <div id="cupText" class="card" style="text-align:center"></div>
+    <div id="cupRank"></div>
+    <div id="cupLive"></div>
+    <div id="cupNext"></div>
+    <button class="big" style="margin-top:8px" onclick="startQuiz(0)">📄 أوراق العمل الأربع ←</button>
+    <div class="grid2" style="margin-top:8px"><button class="sec" onclick="replayLevel()">إعادة المرحلة</button><button class="sec" onclick="leaveLive();go('home')">القائمة</button></div>
+  </div>
+</section>
+
+<!-- GENIE -->
+<section id="genie" class="screen">
+  <h1>🎉 مبروك! وصلتِ إلى نهاية التحديات</h1>
+  <div style="text-align:center"><img src="gm-genie.jpg" alt="المارد" onerror="this.style.display='none';document.getElementById('genieEmoji').style.display='block'" style="width:70%;max-width:340px;border-radius:16px;border:2px solid var(--accent);box-shadow:0 6px 26px #5ad1ff66;margin:8px auto">
+  <div id="genieEmoji" class="cupemoji">🧞‍♂️</div></div>
+  <p style="text-align:center;font-weight:700;color:#cdeeff;margin-bottom:12px">🧞‍♂️ المارد يمنحك جائزة… اختاري صندوقًا واحدًا لتكشفيه!</p>
+  <div id="genieGifts" class="grid2"></div>
+  <div id="genieResult" class="card" style="display:none;text-align:center;margin-top:12px;border-color:var(--accent)"><h2>🎁 جائزتك</h2><div id="genieResultText" style="font-size:1.15rem;font-weight:800;line-height:1.8"></div></div>
+  <button class="ghost big" style="margin-top:12px" onclick="go('home')">القائمة الرئيسية</button>
+</section>
+</div>
+
+<!-- INTRO VIDEO -->
+<div id="introOv">
+  <div id="introPick">
+    <div class="coverbox"></div>
+    <h1>حارسة الجينوم</h1>
+    <p class="sub">حرّري الأرض من زوراك!</p>
+    <button class="big" onclick="introPlay()">🎬 شاهدي فيديو اللعبة</button>
+    <button class="big ghost" style="margin-top:8px" onclick="introEnd()">⏭ تخطّي إلى اللعبة</button>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+const STAGES=[{"t": "أرشيف العلماء", "gates": [{"n": "قفص مندل: بداية علم الوراثة", "qs": [{"d": 1, "k": "c", "q": "مَن العالِم الذي أسّس علم الوراثة؟", "o": ["مندل", "غريفيث", "أفري", "ليفين"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"d": 1, "k": "c", "q": "في أيّ عام كانت اكتشافات مندل؟", "o": ["1850م", "1950م", "1750م", "2000م"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"d": 1, "k": "c", "q": "ماذا بيّن مندل باكتشافاته؟", "o": ["أهمّ أسس توارث الصفات", "تركيب النيوكليوتيد", "تركيب بروتين الهستون", "عدد جزيئات الهستون"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"d": 1, "k": "tf", "q": "أسّس مندل علم الوراثة.", "o": ["صواب", "خطأ"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"d": 1, "k": "mu", "q": "اجمعي بطاقات المعلومات الصحيحة عن مندل:", "o": ["أسّس علم الوراثة", "كانت اكتشافاته عام 1850م", "بيّن أسس توارث الصفات", "اكتشف المجهر", "حدّد تركيب النيوكليوتيد"], "g": 3, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"d": 2, "k": "tf", "q": "حدّد مندل أن العامل الوراثي يتركّز في جزيء DNA.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: توصّلت إلى ذلك تجارب غريفيث، وأفري ومساعديه، وهيرشي وتشيس."}, {"d": 2, "k": "c", "q": "أيّ العبارات الآتية تصف دور مندل وصفًا صحيحًا؟", "o": ["أسّس علم الوراثة وبيّن أسس توارث الصفات", "أثبت أن الهستون يحمل المعلومات الوراثية", "حدّد عدد جزيئات البروتين في النيوكليوسوم", "اكتشف أن DNA يلتفّ مرّتين حول الهستون"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}]}, {"n": "السؤال الكبير: أين المعلومات الوراثية؟", "qs": [{"d": 1, "k": "c", "q": "أين تُحمَل المعلومات الوراثية في الخلية؟", "o": ["على الكروموسومات", "على جدار الخلية", "على الغشاء الخلوي", "على جدار الفجوة"], "a": 0, "e": "المعلومات الوراثية محمولة على الكروموسومات."}, {"d": 1, "k": "c", "q": "ما المكوّنان الرئيسان للكروموسوم؟", "o": ["DNA والبروتين", "DNA والدهون", "البروتين والسكر", "الماء والأملاح"], "a": 0, "e": "المكوّنان الرئيسان للكروموسوم هما DNA والبروتين."}, {"d": 1, "k": "c", "q": "كم استغرق العلماء لتحديد أيّ المكوّنين يحمل المعلومات الوراثية؟", "o": ["عشرات السنين", "أيامًا قليلة", "شهرًا واحدًا", "آلاف السنين"], "a": 0, "e": "استغرق تحديد ذلك عشرات السنين."}, {"d": 1, "k": "tf", "q": "المعلومات الوراثية مسؤولة عن ظهور الصفات الوراثية في جميع الكائنات الحية.", "o": ["صواب", "خطأ"], "a": 0, "e": "هذا ما توصّل إليه العلماء في أوائل القرن العشرين."}, {"d": 1, "k": "c", "q": "أيّ المكوّنين يحمل المعلومات الوراثية؟", "o": ["DNA", "البروتين", "كلاهما بالتساوي", "لا أحد منهما"], "a": 0, "e": "أثبتت التجارب أن DNA، لا البروتين، هو الذي يحمل المعلومات الوراثية."}, {"d": 2, "k": "c", "q": "ما السؤال الذي شغل العلماء بعد معرفة مكوّنات الكروموسوم؟", "o": ["أيّهما يحمل المعلومات الوراثية: DNA أم البروتين؟", "كم عدد جدران الخلية النباتية؟", "ما لون الكروموسوم في الخلية؟", "ما حجم النواة في الخلية الحيوانية؟"], "a": 0, "e": "المكوّنان معروفان، لكن تحديد أيّهما يحمل المعلومات استغرق عشرات السنين."}, {"d": 2, "k": "tf", "q": "بما أن البروتين مكوّن رئيس للكروموسوم، فهو الذي يحمل المعلومات الوراثية.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: البروتين مكوّن رئيس للكروموسوم، لكن DNA هو الذي يحمل المعلومات الوراثية."}]}, {"n": "مختبر العلماء وتجاربهم", "qs": [{"d": 1, "k": "mu", "q": "اجمعي أسماء العلماء الذين أجروا أبرز التجارب لتحديد المادة الوراثية:", "o": ["غريفيث", "أفري ومساعدوه", "هيرشي وتشيس", "ليفين", "مندل"], "g": 3, "e": "أبرز التجارب: تجارب غريفيث، وأفري ومساعديه، وهيرشي وتشيس."}, {"d": 1, "k": "o", "q": "قفي على منصّات العلماء بترتيب ذكر تجاربهم في الكتاب:", "o": ["غريفيث", "أفري ومساعدوه", "هيرشي وتشيس"], "e": "غريفيث، ثم أفري ومساعدوه، ثم هيرشي وتشيس."}, {"d": 1, "k": "c", "q": "أيّ العالمين الآتيين اشترك اسماهما في تجارب واحدة؟", "o": ["هيرشي وتشيس", "مندل وليفين", "غريفيث ومندل", "ليفين وأفري"], "a": 0, "e": "تجارب هيرشي وتشيس من أبرز تجارب تحديد المادة الوراثية."}, {"d": 1, "k": "c", "q": "إلى ماذا توصّلت تجارب غريفيث وأفري وهيرشي وتشيس؟", "o": ["العامل الوراثي يتركّز في DNA", "العامل الوراثي يتركّز في البروتين", "الكروموسوم لا يحتوي على DNA", "الصفات لا تنتقل بين الأجيال"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 1, "k": "tf", "q": "أجرى أفري تجاربه مع مساعديه.", "o": ["صواب", "خطأ"], "a": 0, "e": "يذكر الكتاب: تجارب أفري ومساعديه."}, {"d": 2, "k": "m", "q": "صِلي كلّ عالِم بدوره كما ورد في الكتاب:", "o": ["مندل", "ليفين", "غريفيث وأفري وهيرشي وتشيس"], "p": ["أسّس علم الوراثة", "حدّد تركيب النيوكليوتيد", "تجاربهم أثبتت أن العامل الوراثي في DNA"], "e": ""}, {"d": 2, "k": "c", "q": "أيّ العلماء الآتين ليس ممّن أجروا أبرز التجارب لتحديد المادة الوراثية؟", "o": ["مندل", "غريفيث", "أفري", "تشيس"], "a": 0, "e": "مندل أسّس علم الوراثة، أمّا التجارب فلغريفيث وأفري وهيرشي وتشيس."}]}, {"n": "قاعة النتائج", "qs": [{"d": 1, "k": "c", "q": "أين يتركّز العامل الوراثي؟", "o": ["في جزيء DNA", "في جزيء الهستون", "في جدار الخلية", "في السكر الخماسي"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 1, "k": "c", "q": "ما نوع العلاقة بين الكروموسومات وDNA؟", "o": ["علاقة تركيبية", "لا علاقة بينهما", "علاقة تنافر", "علاقة مؤقّتة"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 1, "k": "c", "q": "كيف تنتقل الكروموسومات؟", "o": ["من خلية إلى أخرى ومن جيل إلى آخر", "من خلية إلى أخرى فقط", "من جيل إلى آخر فقط", "لا تنتقل أبدًا"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 1, "k": "tf", "q": "تنتقل الكروموسومات من جيل إلى آخر.", "o": ["صواب", "خطأ"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 2, "k": "mu", "q": "اختاري كلّ النتائج التي توصّلت إليها التجارب:", "o": ["العامل الوراثي يتركّز في DNA", "العلاقة بين الكروموسومات وDNA تركيبية", "تنتقل الكروموسومات من خلية إلى أخرى ومن جيل إلى آخر", "البروتين هو العامل الوراثي", "الكروموسومات تبقى في خلية واحدة"], "g": 3, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 2, "k": "tf", "q": "تنتقل الكروموسومات من خلية إلى أخرى، لكنّها لا تنتقل من جيل إلى آخر.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 2, "k": "c", "q": "ما معنى أن العلاقة بين الكروموسوم وDNA «علاقة تركيبية»؟", "o": ["DNA يدخل في تركيب الكروموسوم", "DNA يقع بعيدًا عن الكروموسوم", "الكروموسوم يحطّم جزيء DNA", "DNA والكروموسوم لا يلتقيان"], "a": 0, "e": "يتركّب الكروموسوم من DNA وبروتينات."}]}, {"n": "مخزن الكروموسومات", "qs": [{"d": 1, "k": "c", "q": "ممّ يتركّب الكروموسوم في الكائنات حقيقية النواة؟", "o": ["من DNA وبروتينات", "من RNA ودهون", "من سكر وماء", "من بروتينات فقط"], "a": 0, "e": "يتركّب من DNA وبروتينات أهمّها الهستون."}, {"d": 1, "k": "c", "q": "ما أهمّ البروتينات في تركيب الكروموسوم؟", "o": ["الهستون", "الهيليكيز", "اللايغيز", "البلمرة"], "a": 0, "e": "الهستون أهمّ بروتينات الكروموسوم."}, {"d": 1, "k": "mu", "q": "اجمعي مكوّنات الكروموسوم في الكائنات حقيقية النواة:", "o": ["DNA", "بروتين الهستون", "اليوراسيل U", "السكر الرايبوزي"], "g": 2, "e": "اليوراسيل والسكر الرايبوزي من مكوّنات RNA، لا الكروموسوم."}, {"d": 1, "k": "tf", "q": "الهستون نوع من البروتينات.", "o": ["صواب", "خطأ"], "a": 0, "e": "الهستون أهمّ بروتينات الكروموسوم."}, {"d": 2, "k": "tf", "q": "اليوراسيل من مكوّنات الكروموسوم.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: اليوراسيل يوجد في RNA، أمّا الكروموسوم فمن DNA وبروتينات."}, {"d": 2, "k": "c", "q": "وجدت الحارسة صندوقًا مكتوبًا عليه «هستون». ماذا في داخله؟", "o": ["بروتين يلتفّ حوله DNA", "سكر خماسي في RNA", "قاعدة نيتروجينية", "مجموعة فوسفات"], "a": 0, "e": "يلتفّ جزيء DNA حول مجموعات الهستون."}]}, {"n": "ورشة النيوكليوسوم", "qs": [{"d": 1, "k": "c", "q": "كم جزيئًا من الهستون في كلّ مجموعة؟", "o": ["ثمانية", "أربعة", "ستة", "اثنان"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 1, "k": "c", "q": "كم مرّة يلتفّ DNA حول كلّ مجموعة هستون؟", "o": ["مرّتين", "مرّة واحدة", "ثماني مرّات", "تسع مرّات"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 1, "k": "c", "q": "على أيّ شكل تكون مجموعات الهستون؟", "o": ["خرزات", "صفائح", "مكعّبات", "أنابيب"], "a": 0, "e": "ترتبط بروتينات الهستون في مجموعات ثمانية على شكل خرزات."}, {"d": 1, "k": "c", "q": "ماذا يُسمّى تجمّع الجزيئات البروتينية التسعة مع DNA؟", "o": ["النيوكليوسوم", "النيوكليوتيد", "السنترومير", "الرايبوسوم"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 1, "k": "tf", "q": "يصل DNA بعد التفافه إلى جزيء بروتيني تاسع.", "o": ["صواب", "خطأ"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 2, "k": "o", "q": "رتّبي خطوات تكوين النيوكليوسوم:", "o": ["تتجمّع ثمانية جزيئات هستون كالخرزة", "يلتفّ DNA حولها مرّتين", "يصل إلى جزيء بروتيني تاسع", "يتكوّن النيوكليوسوم"], "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 2, "k": "m", "q": "صِلي كلّ رقم بما يدلّ عليه في النيوكليوسوم:", "o": ["8", "2", "9"], "p": ["جزيئات الهستون في المجموعة", "مرّات التفاف DNA", "مجموع الجزيئات البروتينية"], "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 2, "k": "tf", "q": "النيوكليوسوم والنيوكليوتيد اسمان للشيء نفسه.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: النيوكليوسوم بروتينات تسعة مع DNA، أمّا النيوكليوتيد فالوحدة البنائية للحمض النووي."}]}, {"n": "أهمية النيوكليوسوم", "qs": [{"d": 1, "k": "c", "q": "ما دور النيوكليوسوم أثناء الانقسامات الخلوية؟", "o": ["تكدّس الكروموسوم", "تحطيم الكروموسوم", "بناء جدار الخلية", "إنتاج السكر"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 1, "k": "c", "q": "للنيوكليوسوم دور في تنظيم عملية:", "o": ["الترجمة", "البناء الضوئي", "التنفّس", "الهضم"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 1, "k": "c", "q": "متى يحدث تكدّس الكروموسوم؟", "o": ["أثناء الانقسامات الخلوية", "أثناء هضم الطعام", "بعد موت الخلية", "عند اختفاء DNA"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 1, "k": "tf", "q": "للنيوكليوسوم دور مهمّ في تكدّس الكروموسوم.", "o": ["صواب", "خطأ"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 2, "k": "mu", "q": "اختاري كلّ ما يدلّ على أهمية النيوكليوسوم:", "o": ["تكدّس الكروموسوم أثناء الانقسام", "تنظيم عملية الترجمة", "إنتاج الطاقة للخلية", "بناء الجدار الخلوي"], "g": 2, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 2, "k": "c", "q": "ماذا يقصد الكتاب بمصطلح (Super coil)؟", "o": ["تكدّس الكروموسوم", "انفصال السلسلتين", "تكوّن خلية جديدة", "اختفاء الهستون"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}]}, {"n": "بوابة الإثراء: حلّ وتعليل وتفسير", "qs": [{"d": 3, "k": "c", "q": "علّلي: يُعدّ DNA المادةَ الوراثية وليس البروتين.", "o": ["لأن التجارب أثبتت أن العامل الوراثي يتركّز في DNA", "لأن البروتين لا يوجد في الكروموسوم", "لأن DNA أكبر حجمًا من الخلية", "لأن مندل رأى DNA بالمجهر"], "a": 0, "e": "توصّلت إلى ذلك تجارب غريفيث وأفري وهيرشي وتشيس."}, {"d": 3, "k": "c", "q": "علّلي: للنيوكليوسوم أهمية عند انقسام الخلية.", "o": ["لأن له دورًا في تكدّس الكروموسوم", "لأنه يمنع الخلية من الانقسام", "لأنه يحوّل DNA إلى بروتين", "لأنه يزيل الهستون من النواة"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 3, "k": "c", "q": "فسّري: شبّه الكتاب مجموعات الهستون بالخرزات.", "o": ["لأن DNA يلتفّ حولها كخيط حول خرز", "لأنها مصنوعة من الزجاج", "لأن لونها يتغيّر دائمًا", "لأنها توجد خارج الخلية"], "a": 0, "e": "كلّ خرزة ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين."}, {"d": 3, "k": "c", "q": "احسبي: كم جزيء هستون في 5 مجموعات؟", "o": ["40", "45", "13", "10"], "a": 0, "e": "5 × 8 = 40 جزيئًا."}, {"d": 3, "k": "c", "q": "احسبي: كم جزيئًا بروتينيًّا في 4 نيوكليوسومات؟", "o": ["36", "32", "8", "13"], "a": 0, "e": "4 × 9 = 36 جزيئًا."}, {"d": 3, "k": "c", "q": "احسبي: كم لفّة يلتفّ DNA حول 6 مجموعات هستون؟", "o": ["12", "6", "48", "54"], "a": 0, "e": "6 × 2 = 12 لفّة."}, {"d": 3, "k": "c", "q": "ماذا يحدث للنيوكليوسوم لو غابت بروتينات الهستون؟", "o": ["لا يتكوّن، إذ لا توجد خرزات يلتفّ حولها DNA", "يتكوّن أسرع من المعتاد", "يصبح عدد لفّات DNA ثمانيًا", "يتحوّل إلى نيوكليوتيد"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"d": 3, "k": "c", "q": "فسّري: يظهر الابن بصفات تشبه صفات والديه.", "o": ["لأن الكروموسومات تنتقل من جيل إلى آخر حاملةً المعلومات الوراثية", "لأن الهستون يصنع صفات جديدة كلّ يوم", "لأن الخلايا لا تحتوي على DNA", "لأن الكروموسومات لا تنتقل"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 3, "k": "c", "q": "علّلي: تأخّر العلماء في تحديد المادة الوراثية رغم معرفتهم بمكوّنات الكروموسوم.", "o": ["لأنه يحوي مكوّنين رئيسين، واحتاجوا إلى تجارب لمعرفة أيّهما يحمل المعلومات", "لأنهم لم يعرفوا الكروموسومات أبدًا", "لأن مندل منعهم من البحث", "لأن الكروموسوم يحوي مكوّنًا واحدًا"], "a": 0, "e": "استغرق التمييز بين DNA والبروتين عشرات السنين."}, {"d": 3, "k": "c", "q": "أيّ ترتيب يمثّل المسار الصحيح لمعرفة المادة الوراثية؟", "o": ["تأسيس علم الوراثة، ثم معرفة مكوّنات الكروموسوم، ثم إثبات دور DNA", "إثبات دور DNA، ثم تأسيس علم الوراثة", "معرفة الهستون، ثم ولادة مندل", "إثبات دور البروتين، ثم إلغاء DNA"], "a": 0, "e": "بدأ الطريق بمندل وانتهى بإثبات أن العامل الوراثي في DNA."}, {"d": 3, "k": "c", "q": "ما الفرق بين مجموعة الهستون والنيوكليوسوم؟", "o": ["المجموعة ثمانية جزيئات بروتين، والنيوكليوسوم تسعة مع DNA", "المجموعة تسعة جزيئات، والنيوكليوسوم ثمانية", "المجموعة تحوي DNA، والنيوكليوسوم لا يحويه", "لا فرق بينهما"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}]}, {"n": "بوابة العباقرة: قفل زوراك الأخير", "qs": [{"d": 4, "k": "c", "q": "قطعة كروموسوم فيها 63 جزيئًا بروتينيًّا ضمن نيوكليوسومات. كم نيوكليوسومًا فيها؟", "o": ["7", "8", "9", "6"], "a": 0, "e": "63 ÷ 9 = 7."}, {"d": 4, "k": "c", "q": "التفّ DNA في قطعةٍ 20 لفّة حول الهستونات. كم جزيء هستون في مجموعاتها؟", "o": ["80", "160", "40", "90"], "a": 0, "e": "عدد المجموعات 20 ÷ 2 = 10، وجزيئات الهستون 10 × 8 = 80."}, {"d": 4, "k": "c", "q": "سرق جنود زوراك الجزيء البروتيني التاسع من 3 نيوكليوسومات. كم جزيئًا بروتينيًّا بقي فيها؟", "o": ["24", "27", "18", "21"], "a": 0, "e": "3 × 9 = 27، ثم 27 − 3 = 24، وهي جزيئات مجموعات الهستون."}, {"d": 4, "k": "c", "q": "ادّعى زوراك: «إذا دمّرتُ البروتينات وتركتُ DNA فقد محوتُ المعلومات الوراثية». ما الردّ العلمي؟", "o": ["ادّعاؤه خاطئ، لأن المعلومات الوراثية في DNA", "ادّعاؤه صحيح، لأن المعلومات في الهستون", "ادّعاؤه صحيح، لأن DNA بلا أهمية", "ادّعاؤه خاطئ، لأن الكروموسوم بلا بروتين"], "a": 0, "e": "العامل الوراثي يتركّز في DNA لا في البروتين."}, {"d": 4, "k": "c", "q": "لديكِ 50 جزيء هستون. ما أكبر عدد من المجموعات الكاملة، وكم جزيئًا يزيد؟", "o": ["6 مجموعات ويزيد جزيئان", "5 مجموعات ويزيد 10", "7 مجموعات ولا يزيد شيء", "6 مجموعات ولا يزيد شيء"], "a": 0, "e": "6 × 8 = 48، والباقي 2."}, {"d": 4, "k": "c", "q": "أيّ دليل يدعم أن للكروموسومات دورًا في الوراثة؟", "o": ["انتقالها من جيل إلى آخر واحتواؤها على DNA", "وجود الماء حولها", "اختلاف لونها", "وجود السكر الرايبوزي فيها"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"d": 4, "k": "c", "q": "إذا تعطّل تكوّن النيوكليوسوم، فأيّ العمليات تتأثّر مباشرة بحسب الكتاب؟", "o": ["تكدّس الكروموسوم وتنظيم الترجمة", "هضم الغذاء ونقل الماء", "البناء الضوئي والنتح", "بناء الجدار الخلوي"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"d": 4, "k": "c", "q": "نيوكليوسومان ومجموعة هستون منفردة: كم جزيئًا بروتينيًّا في الكلّ؟", "o": ["26", "27", "24", "25"], "a": 0, "e": "2 × 9 = 18، و18 + 8 = 26."}, {"d": 4, "k": "c", "q": "قالت طالبة: «ليفين أثبت أن DNA هو المادة الوراثية». ما التصحيح؟", "o": ["ليفين حدّد تركيب النيوكليوتيد، والإثبات لتجارب غريفيث وأفري وهيرشي وتشيس", "ليفين أسّس علم الوراثة، والإثبات لمندل", "ليفين اكتشف الهستون، والإثبات لمندل", "العبارة صحيحة ولا تحتاج إلى تصحيح"], "a": 0, "e": "لكلّ عالِم دوره كما ورد في الكتاب."}, {"d": 4, "k": "c", "q": "قطعة DNA التفّت حول مجموعاتٍ فيها 72 جزيء هستون. كم لفّة التفّت؟", "o": ["18", "9", "16", "144"], "a": 0, "e": "72 ÷ 8 = 9 مجموعات، و9 × 2 = 18 لفّة."}, {"d": 4, "k": "o", "q": "رتّبي من المكوّن الأصغر إلى المشهد الأكبر:", "o": ["جزيء هستون", "مجموعة من ثمانية جزيئات", "نيوكليوسوم", "كروموسوم متكدّس أثناء الانقسام"], "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}], "x": 1}], "intro": [["N", "في مختبر الأرض، انطفأت الشاشات فجأة.. ثم ظهر عليها وجهٌ مخيف."], ["Z", "أنا زوراك! سآخذ أنوية خلاياكم، وأحوّل البشر إلى مخلوقات تحت أمري!"], ["N", "النواة أسيرة تحت قبّةٍ زجاجية في سفينته، والعلماء مسجونون في الأقفاص."], ["G", "أيتها الحارسة، بدلة الفضاء جاهزة، ومعكِ سلاح الليزر من الأرض."], ["H", "لن أترك العلماء هناك. سأدخل السفينة وحدي!"], ["G", "لستِ وحدكِ. سيدور حولكِ صحنٌ طائر صغير، وسأكلّمكِ من خلاله."]], "back": [["N", "هبطت الحارسة في الطابق الأول من السفينة: أرشيف العلماء. أقفاصٌ عالية، ورفوفٌ من الكتب."], ["G", "كلّ قفصٍ لا يفتحه إلا العلم. أجيبي عن أسئلته فينكسر القفل."]], "enter": [["H", "الليزر مشحون. أنا مستعدّة."], ["G", "انتبهي! جنود الطفرة يختبئون خلف الكتب، وكلّ خطأ يُنقص من طاقة الليزر."], ["N", "ومن خلف الرفوف.. تحرّك ظلٌّ له كمّاشتان."]], "learn": [["G", "اسمعيني جيّدًا قبل أن تصلي إلى الأقفاص."], ["G", "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."], ["G", "ثم عرف العلماء أن المعلومات الوراثية محمولة على الكروموسومات، وأن الكروموسوم من DNA والبروتين."], ["H", "وأيّهما يحمل المعلومات؟"], ["G", "هذا هو السؤال الكبير! استغرق جوابه عشرات السنين، ومن أبرز تجاربه تجارب غريفيث، وأفري ومساعديه، وهيرشي وتشيس."], ["G", "والنتيجة: العامل الوراثي يتركّز في DNA، وبينه وبين الكروموسومات علاقة تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."], ["H", "وكيف يترتّب DNA الطويل داخل الكروموسوم؟"], ["G", "يلتفّ مرّتين حول خرزةٍ من ثمانية جزيئات هستون، حتى يصل إلى جزيء بروتيني تاسع. هذا هو النيوكليوسوم."], ["G", "وللنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."]], "beats": {"0": [["M", "شكرًا أيتها الحارسة! بدأتُ علم الوراثة، وعليكِ أن تحمي ما بدأته."]], "1": [["Z", "مَن تجرّأ على فتح أقفاصي؟ أيّها الجنود، أمسكوها!"], ["H", "عرفتُ جواب السؤال الكبير: DNA هو حامل المعلومات."]], "2": [["N", "خرج غريفيث وأفري وهيرشي وتشيس من الأقفاص واحدًا بعد آخر."], ["G", "أصبتِ الجنديّ! لكنّ المزيد قادمون."]], "3": [["H", "العامل الوراثي في DNA.. لهذا يريد زوراك النواة!"]], "4": [["G", "أمامكِ خزانة الكروموسومات. ابحثي عن بروتين الهستون."]], "5": [["N", "التفّ شريط DNA مرّتين حول الخرزة، فأضاء النيوكليوسوم بلونٍ أزرق."]], "6": [["G", "اكتمل النيوكليوسوم، وبدأ القفل الكبير يتشقّق!"]], "7": [["H", "حلٌّ وتعليلٌ وتفسير.. لم يبقَ إلا القفل."]]}, "end": [["N", "صوّبت الحارسة الليزر نحو القفل الأول.. فتطاير شظايا!"], ["M", "نحن أحرار! لكنّ النواة ما زالت أسيرة في الأعلى."], ["Z", "كسرتِ قفلًا واحدًا فقط. لن تتجاوزي ورشة الشيفرة!"], ["H", "نلتقي في الطابق الثاني يا زوراك."], ["N", "🔓 انكسر القفل الأول من أقفال النواة الثلاثة. المرحلة الثانية: قريبًا."]], "cards": [{"ic": "🌱", "t": "مندل", "p": ["أسّس علم الوراثة.", "كانت اكتشافاته عام 1850م.", "بيّن أهمّ أسس توارث الصفات."]}, {"ic": "❓", "t": "السؤال الكبير", "p": ["المعلومات الوراثية محمولة على الكروموسومات.", "المكوّنان الرئيسان للكروموسوم: DNA والبروتين.", "استغرق تحديد أيّهما يحمل المعلومات عشرات السنين."]}, {"ic": "🔬", "t": "تجارب العلماء", "p": ["أبرزها: تجارب غريفيث، ثم أفري ومساعديه، ثم هيرشي وتشيس."]}, {"ic": "📋", "t": "نتائج التجارب", "p": ["العامل الوراثي يتركّز في جزيء DNA.", "توجد علاقة تركيبية بين الكروموسومات وDNA.", "تنتقل الكروموسومات من خلية إلى أخرى ومن جيل إلى آخر."]}, {"ic": "🧬", "t": "تركيب الكروموسوم", "p": ["في الكائنات حقيقية النواة: DNA وبروتينات.", "أهمّ البروتينات: الهستون."]}, {"ic": "📿", "t": "النيوكليوسوم", "p": ["ثمانية جزيئات هستون على شكل خرزة.", "يلتفّ DNA حولها مرّتين.", "ثم يصل إلى جزيء بروتيني تاسع.", "التجمّع كلّه مع DNA هو النيوكليوسوم."]}, {"ic": "⭐", "t": "أهمية النيوكليوسوم", "p": ["دور مهمّ في تكدّس الكروموسوم (Super coil) أثناء الانقسامات.", "دور في تنظيم عملية الترجمة."]}]}];
+const WS=[{"title": "الورقة ١ – سهلة (تذكّر)", "qs": [{"q": "مَن العالِم الذي أسّس علم الوراثة؟", "o": ["مندل", "غريفيث", "أفري", "ليفين"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"q": "في أيّ عام كانت اكتشافات مندل؟", "o": ["1850م", "1950م", "1750م", "2000م"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"q": "ماذا بيّن مندل باكتشافاته؟", "o": ["أهمّ أسس توارث الصفات", "تركيب النيوكليوتيد", "تركيب بروتين الهستون", "عدد جزيئات الهستون"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"q": "أسّس مندل علم الوراثة.", "o": ["صواب", "خطأ"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"q": "أين تُحمَل المعلومات الوراثية في الخلية؟", "o": ["على الكروموسومات", "على جدار الخلية", "على الغشاء الخلوي", "على جدار الفجوة"], "a": 0, "e": "المعلومات الوراثية محمولة على الكروموسومات."}, {"q": "ما المكوّنان الرئيسان للكروموسوم؟", "o": ["DNA والبروتين", "DNA والدهون", "البروتين والسكر", "الماء والأملاح"], "a": 0, "e": "المكوّنان الرئيسان للكروموسوم هما DNA والبروتين."}, {"q": "كم استغرق العلماء لتحديد أيّ المكوّنين يحمل المعلومات الوراثية؟", "o": ["عشرات السنين", "أيامًا قليلة", "شهرًا واحدًا", "آلاف السنين"], "a": 0, "e": "استغرق تحديد ذلك عشرات السنين."}, {"q": "المعلومات الوراثية مسؤولة عن ظهور الصفات الوراثية في جميع الكائنات الحية.", "o": ["صواب", "خطأ"], "a": 0, "e": "هذا ما توصّل إليه العلماء في أوائل القرن العشرين."}, {"q": "أيّ المكوّنين يحمل المعلومات الوراثية؟", "o": ["DNA", "البروتين", "كلاهما بالتساوي", "لا أحد منهما"], "a": 0, "e": "أثبتت التجارب أن DNA، لا البروتين، هو الذي يحمل المعلومات الوراثية."}, {"q": "أيّ العالمين الآتيين اشترك اسماهما في تجارب واحدة؟", "o": ["هيرشي وتشيس", "مندل وليفين", "غريفيث ومندل", "ليفين وأفري"], "a": 0, "e": "تجارب هيرشي وتشيس من أبرز تجارب تحديد المادة الوراثية."}, {"q": "إلى ماذا توصّلت تجارب غريفيث وأفري وهيرشي وتشيس؟", "o": ["العامل الوراثي يتركّز في DNA", "العامل الوراثي يتركّز في البروتين", "الكروموسوم لا يحتوي على DNA", "الصفات لا تنتقل بين الأجيال"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "أجرى أفري تجاربه مع مساعديه.", "o": ["صواب", "خطأ"], "a": 0, "e": "يذكر الكتاب: تجارب أفري ومساعديه."}, {"q": "أين يتركّز العامل الوراثي؟", "o": ["في جزيء DNA", "في جزيء الهستون", "في جدار الخلية", "في السكر الخماسي"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "ما نوع العلاقة بين الكروموسومات وDNA؟", "o": ["علاقة تركيبية", "لا علاقة بينهما", "علاقة تنافر", "علاقة مؤقّتة"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "كيف تنتقل الكروموسومات؟", "o": ["من خلية إلى أخرى ومن جيل إلى آخر", "من خلية إلى أخرى فقط", "من جيل إلى آخر فقط", "لا تنتقل أبدًا"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "تنتقل الكروموسومات من جيل إلى آخر.", "o": ["صواب", "خطأ"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "ممّ يتركّب الكروموسوم في الكائنات حقيقية النواة؟", "o": ["من DNA وبروتينات", "من RNA ودهون", "من سكر وماء", "من بروتينات فقط"], "a": 0, "e": "يتركّب من DNA وبروتينات أهمّها الهستون."}, {"q": "ما أهمّ البروتينات في تركيب الكروموسوم؟", "o": ["الهستون", "الهيليكيز", "اللايغيز", "البلمرة"], "a": 0, "e": "الهستون أهمّ بروتينات الكروموسوم."}, {"q": "الهستون نوع من البروتينات.", "o": ["صواب", "خطأ"], "a": 0, "e": "الهستون أهمّ بروتينات الكروموسوم."}, {"q": "كم جزيئًا من الهستون في كلّ مجموعة؟", "o": ["ثمانية", "أربعة", "ستة", "اثنان"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"q": "كم مرّة يلتفّ DNA حول كلّ مجموعة هستون؟", "o": ["مرّتين", "مرّة واحدة", "ثماني مرّات", "تسع مرّات"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"q": "على أيّ شكل تكون مجموعات الهستون؟", "o": ["خرزات", "صفائح", "مكعّبات", "أنابيب"], "a": 0, "e": "ترتبط بروتينات الهستون في مجموعات ثمانية على شكل خرزات."}, {"q": "ماذا يُسمّى تجمّع الجزيئات البروتينية التسعة مع DNA؟", "o": ["النيوكليوسوم", "النيوكليوتيد", "السنترومير", "الرايبوسوم"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"q": "يصل DNA بعد التفافه إلى جزيء بروتيني تاسع.", "o": ["صواب", "خطأ"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"q": "ما دور النيوكليوسوم أثناء الانقسامات الخلوية؟", "o": ["تكدّس الكروموسوم", "تحطيم الكروموسوم", "بناء جدار الخلية", "إنتاج السكر"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"q": "للنيوكليوسوم دور في تنظيم عملية:", "o": ["الترجمة", "البناء الضوئي", "التنفّس", "الهضم"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"q": "متى يحدث تكدّس الكروموسوم؟", "o": ["أثناء الانقسامات الخلوية", "أثناء هضم الطعام", "بعد موت الخلية", "عند اختفاء DNA"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"q": "للنيوكليوسوم دور مهمّ في تكدّس الكروموسوم.", "o": ["صواب", "خطأ"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}]}, {"title": "الورقة ٢ – متوسطة (فهم وتطبيق)", "qs": [{"q": "حدّد مندل أن العامل الوراثي يتركّز في جزيء DNA.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: توصّلت إلى ذلك تجارب غريفيث، وأفري ومساعديه، وهيرشي وتشيس."}, {"q": "أيّ العبارات الآتية تصف دور مندل وصفًا صحيحًا؟", "o": ["أسّس علم الوراثة وبيّن أسس توارث الصفات", "أثبت أن الهستون يحمل المعلومات الوراثية", "حدّد عدد جزيئات البروتين في النيوكليوسوم", "اكتشف أن DNA يلتفّ مرّتين حول الهستون"], "a": 0, "e": "أسّس مندل علم الوراثة باكتشافاته عام 1850م، وبيّن أهمّ أسس توارث الصفات."}, {"q": "ما السؤال الذي شغل العلماء بعد معرفة مكوّنات الكروموسوم؟", "o": ["أيّهما يحمل المعلومات الوراثية: DNA أم البروتين؟", "كم عدد جدران الخلية النباتية؟", "ما لون الكروموسوم في الخلية؟", "ما حجم النواة في الخلية الحيوانية؟"], "a": 0, "e": "المكوّنان معروفان، لكن تحديد أيّهما يحمل المعلومات استغرق عشرات السنين."}, {"q": "بما أن البروتين مكوّن رئيس للكروموسوم، فهو الذي يحمل المعلومات الوراثية.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: البروتين مكوّن رئيس للكروموسوم، لكن DNA هو الذي يحمل المعلومات الوراثية."}, {"q": "أيّ العلماء الآتين ليس ممّن أجروا أبرز التجارب لتحديد المادة الوراثية؟", "o": ["مندل", "غريفيث", "أفري", "تشيس"], "a": 0, "e": "مندل أسّس علم الوراثة، أمّا التجارب فلغريفيث وأفري وهيرشي وتشيس."}, {"q": "تنتقل الكروموسومات من خلية إلى أخرى، لكنّها لا تنتقل من جيل إلى آخر.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "ما معنى أن العلاقة بين الكروموسوم وDNA «علاقة تركيبية»؟", "o": ["DNA يدخل في تركيب الكروموسوم", "DNA يقع بعيدًا عن الكروموسوم", "الكروموسوم يحطّم جزيء DNA", "DNA والكروموسوم لا يلتقيان"], "a": 0, "e": "يتركّب الكروموسوم من DNA وبروتينات."}, {"q": "اليوراسيل من مكوّنات الكروموسوم.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: اليوراسيل يوجد في RNA، أمّا الكروموسوم فمن DNA وبروتينات."}, {"q": "وجدت الحارسة صندوقًا مكتوبًا عليه «هستون». ماذا في داخله؟", "o": ["بروتين يلتفّ حوله DNA", "سكر خماسي في RNA", "قاعدة نيتروجينية", "مجموعة فوسفات"], "a": 0, "e": "يلتفّ جزيء DNA حول مجموعات الهستون."}, {"q": "النيوكليوسوم والنيوكليوتيد اسمان للشيء نفسه.", "o": ["صواب", "خطأ"], "a": 1, "e": "التصحيح: النيوكليوسوم بروتينات تسعة مع DNA، أمّا النيوكليوتيد فالوحدة البنائية للحمض النووي."}, {"q": "ماذا يقصد الكتاب بمصطلح (Super coil)؟", "o": ["تكدّس الكروموسوم", "انفصال السلسلتين", "تكوّن خلية جديدة", "اختفاء الهستون"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}]}, {"title": "الورقة ٣ – صعبة (تحليل وتعليل)", "qs": [{"q": "علّلي: يُعدّ DNA المادةَ الوراثية وليس البروتين.", "o": ["لأن التجارب أثبتت أن العامل الوراثي يتركّز في DNA", "لأن البروتين لا يوجد في الكروموسوم", "لأن DNA أكبر حجمًا من الخلية", "لأن مندل رأى DNA بالمجهر"], "a": 0, "e": "توصّلت إلى ذلك تجارب غريفيث وأفري وهيرشي وتشيس."}, {"q": "علّلي: للنيوكليوسوم أهمية عند انقسام الخلية.", "o": ["لأن له دورًا في تكدّس الكروموسوم", "لأنه يمنع الخلية من الانقسام", "لأنه يحوّل DNA إلى بروتين", "لأنه يزيل الهستون من النواة"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"q": "فسّري: شبّه الكتاب مجموعات الهستون بالخرزات.", "o": ["لأن DNA يلتفّ حولها كخيط حول خرز", "لأنها مصنوعة من الزجاج", "لأن لونها يتغيّر دائمًا", "لأنها توجد خارج الخلية"], "a": 0, "e": "كلّ خرزة ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين."}, {"q": "احسبي: كم جزيء هستون في 5 مجموعات؟", "o": ["40", "45", "13", "10"], "a": 0, "e": "5 × 8 = 40 جزيئًا."}, {"q": "احسبي: كم جزيئًا بروتينيًّا في 4 نيوكليوسومات؟", "o": ["36", "32", "8", "13"], "a": 0, "e": "4 × 9 = 36 جزيئًا."}, {"q": "احسبي: كم لفّة يلتفّ DNA حول 6 مجموعات هستون؟", "o": ["12", "6", "48", "54"], "a": 0, "e": "6 × 2 = 12 لفّة."}, {"q": "ماذا يحدث للنيوكليوسوم لو غابت بروتينات الهستون؟", "o": ["لا يتكوّن، إذ لا توجد خرزات يلتفّ حولها DNA", "يتكوّن أسرع من المعتاد", "يصبح عدد لفّات DNA ثمانيًا", "يتحوّل إلى نيوكليوتيد"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}, {"q": "فسّري: يظهر الابن بصفات تشبه صفات والديه.", "o": ["لأن الكروموسومات تنتقل من جيل إلى آخر حاملةً المعلومات الوراثية", "لأن الهستون يصنع صفات جديدة كلّ يوم", "لأن الخلايا لا تحتوي على DNA", "لأن الكروموسومات لا تنتقل"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "علّلي: تأخّر العلماء في تحديد المادة الوراثية رغم معرفتهم بمكوّنات الكروموسوم.", "o": ["لأنه يحوي مكوّنين رئيسين، واحتاجوا إلى تجارب لمعرفة أيّهما يحمل المعلومات", "لأنهم لم يعرفوا الكروموسومات أبدًا", "لأن مندل منعهم من البحث", "لأن الكروموسوم يحوي مكوّنًا واحدًا"], "a": 0, "e": "استغرق التمييز بين DNA والبروتين عشرات السنين."}, {"q": "أيّ ترتيب يمثّل المسار الصحيح لمعرفة المادة الوراثية؟", "o": ["تأسيس علم الوراثة، ثم معرفة مكوّنات الكروموسوم، ثم إثبات دور DNA", "إثبات دور DNA، ثم تأسيس علم الوراثة", "معرفة الهستون، ثم ولادة مندل", "إثبات دور البروتين، ثم إلغاء DNA"], "a": 0, "e": "بدأ الطريق بمندل وانتهى بإثبات أن العامل الوراثي في DNA."}, {"q": "ما الفرق بين مجموعة الهستون والنيوكليوسوم؟", "o": ["المجموعة ثمانية جزيئات بروتين، والنيوكليوسوم تسعة مع DNA", "المجموعة تسعة جزيئات، والنيوكليوسوم ثمانية", "المجموعة تحوي DNA، والنيوكليوسوم لا يحويه", "لا فرق بينهما"], "a": 0, "e": "ثمانية جزيئات هستون يلتفّ حولها DNA مرّتين، ثم يصل إلى جزيء بروتيني تاسع."}]}, {"title": "الورقة ٤ – الأصعب (تحدّي العباقرة)", "qs": [{"q": "قطعة كروموسوم فيها 63 جزيئًا بروتينيًّا ضمن نيوكليوسومات. كم نيوكليوسومًا فيها؟", "o": ["7", "8", "9", "6"], "a": 0, "e": "63 ÷ 9 = 7."}, {"q": "التفّ DNA في قطعةٍ 20 لفّة حول الهستونات. كم جزيء هستون في مجموعاتها؟", "o": ["80", "160", "40", "90"], "a": 0, "e": "عدد المجموعات 20 ÷ 2 = 10، وجزيئات الهستون 10 × 8 = 80."}, {"q": "سرق جنود زوراك الجزيء البروتيني التاسع من 3 نيوكليوسومات. كم جزيئًا بروتينيًّا بقي فيها؟", "o": ["24", "27", "18", "21"], "a": 0, "e": "3 × 9 = 27، ثم 27 − 3 = 24، وهي جزيئات مجموعات الهستون."}, {"q": "ادّعى زوراك: «إذا دمّرتُ البروتينات وتركتُ DNA فقد محوتُ المعلومات الوراثية». ما الردّ العلمي؟", "o": ["ادّعاؤه خاطئ، لأن المعلومات الوراثية في DNA", "ادّعاؤه صحيح، لأن المعلومات في الهستون", "ادّعاؤه صحيح، لأن DNA بلا أهمية", "ادّعاؤه خاطئ، لأن الكروموسوم بلا بروتين"], "a": 0, "e": "العامل الوراثي يتركّز في DNA لا في البروتين."}, {"q": "لديكِ 50 جزيء هستون. ما أكبر عدد من المجموعات الكاملة، وكم جزيئًا يزيد؟", "o": ["6 مجموعات ويزيد جزيئان", "5 مجموعات ويزيد 10", "7 مجموعات ولا يزيد شيء", "6 مجموعات ولا يزيد شيء"], "a": 0, "e": "6 × 8 = 48، والباقي 2."}, {"q": "أيّ دليل يدعم أن للكروموسومات دورًا في الوراثة؟", "o": ["انتقالها من جيل إلى آخر واحتواؤها على DNA", "وجود الماء حولها", "اختلاف لونها", "وجود السكر الرايبوزي فيها"], "a": 0, "e": "نتائج التجارب: العامل الوراثي في DNA، وعلاقته بالكروموسومات تركيبية، والكروموسومات تنتقل من خلية إلى أخرى ومن جيل إلى آخر."}, {"q": "إذا تعطّل تكوّن النيوكليوسوم، فأيّ العمليات تتأثّر مباشرة بحسب الكتاب؟", "o": ["تكدّس الكروموسوم وتنظيم الترجمة", "هضم الغذاء ونقل الماء", "البناء الضوئي والنتح", "بناء الجدار الخلوي"], "a": 0, "e": "للنيوكليوسوم دور في تكدّس الكروموسوم أثناء الانقسام، وفي تنظيم عملية الترجمة."}, {"q": "نيوكليوسومان ومجموعة هستون منفردة: كم جزيئًا بروتينيًّا في الكلّ؟", "o": ["26", "27", "24", "25"], "a": 0, "e": "2 × 9 = 18، و18 + 8 = 26."}, {"q": "قالت طالبة: «ليفين أثبت أن DNA هو المادة الوراثية». ما التصحيح؟", "o": ["ليفين حدّد تركيب النيوكليوتيد، والإثبات لتجارب غريفيث وأفري وهيرشي وتشيس", "ليفين أسّس علم الوراثة، والإثبات لمندل", "ليفين اكتشف الهستون، والإثبات لمندل", "العبارة صحيحة ولا تحتاج إلى تصحيح"], "a": 0, "e": "لكلّ عالِم دوره كما ورد في الكتاب."}, {"q": "قطعة DNA التفّت حول مجموعاتٍ فيها 72 جزيء هستون. كم لفّة التفّت؟", "o": ["18", "9", "16", "144"], "a": 0, "e": "72 ÷ 8 = 9 مجموعات، و9 × 2 = 18 لفّة."}]}];
+const IMG=['genome-img/st1.jpg'];
+const STAGE_NAMES=['المرحلة الأولى','المرحلة الثانية','المرحلة الثالثة','المرحلة الرابعة','المرحلة الخامسة','المرحلة السادسة'];
+const LAST_ST=2;
+const LOCKED=[["المرحلة الثانية","ورشة الشيفرة"],["المرحلة الثالثة","مفاعل التضاعف"]];
+const CLUES=['انكسر القفل الأول من أقفال النواة الثلاثة'];
+const WHO={N:'الراوي',H:'الحارسة',G:'جينا',Z:'زوراك',M:'مندل'};
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const MODE_NAMES={solo:'فردي',duel:'تحدّي',team:'فرق',coop:'تعاون',race:'تنافس الصف',exam:'امتحان الصف'};
+let MODE={k:'solo',players:null,online:false,modes:null,name:''},DIFF=0,LAST=0,S=null;
+function esc(t){return String(t==null?'':t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function openModal(h){document.getElementById('modalBox').innerHTML=h;document.getElementById('modal').classList.add('on')}
+function closeModal(){document.getElementById('modal').classList.remove('on')}
+function dlg(lines){return lines.map(([w,t])=>`<div class="dlg w${w}"><b>${WHO[w]||''}</b><span>${esc(t)}</span></div>`).join('')}
+function cardHTML(c){return `<div class="info"><div class="ic">${c.ic}</div><div><h3>${esc(c.t)}</h3><ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`}
+
+/* ================= التعلّم ================= */
+let LST=0,LMODE='cards';
+function openLearn(i){LST=i;go('learn');drawLearn()}
+function learnMode(m){LMODE=m;drawLearn()}
+function drawLearn(){
+ document.getElementById('learnTabs').innerHTML=STAGES.map((s,i)=>`<button class="${i===LST?'':'sec'}" onclick="LST=${i};drawLearn()">${STAGE_NAMES[i]}</button>`).join('')+LOCKED.map(l=>`<button class="sec" disabled>🔒 ${l[0].replace('المرحلة ','')}</button>`).join('');
+ document.getElementById('learnImg').src=IMG[LST];
+ document.getElementById('lmCards').className=LMODE==='cards'?'on':'';document.getElementById('lmStory').className=LMODE==='story'?'on':'';
+ const st=STAGES[LST];
+ document.getElementById('learnBox').innerHTML=`<h2 style="text-align:center">${esc(st.t)}</h2>`+(LMODE==='cards'?st.cards.map(c=>`<div class="card">${cardHTML(c)}</div>`).join(''):`<div class="card">${dlg(st.learn)}</div>`);
+}
+
+/* ================= الأوضاع ================= */
+function pickMode(k){
+ MODE={k,players:null,online:false,modes:null,name:''};
+ if(k==='solo')return openLevels();
+ if(k==='coop'||k==='race'){MODE.online=true;MODE.modes=[k];return openLevels()}
+ if(k==='duel'||k==='team'){
+  const n=k==='duel'?['اللاعبة الأولى','اللاعبة الثانية']:['الفريق الأول','الفريق الثاني'];
+  openModal(`<h2>${k==='duel'?'⚔️ تحدّي':'👥 فرق'}</h2><p>أين ستلعبن؟</p>
+   <input class="in" id="pn0" placeholder="${n[0]}" maxlength="20"><input class="in" id="pn1" placeholder="${n[1]}" maxlength="20">
+   <button class="big" style="margin-top:6px" onclick="hotseat()">📱 على نفس الجهاز بالدور</button>
+   <button class="big sec" style="margin-top:8px" onclick="closeModal();MODE.online=true;MODE.modes=['${k==='duel'?'duel':'teams'}'];openLevels()">🌐 أونلاين — كل واحدة من جهازها</button>
+   <button class="ghost big" style="margin-top:8px" onclick="closeModal()">رجوع</button>`);return}
+ if(k==='exam'){
+  openModal(`<h2>📝 امتحان الصف</h2><p>محاولة واحدة لكل سؤال، ووقت لكل سؤال، ولا يظهر الشرح أثناء الامتحان. نتيجتك تصل للمعلّمة.</p>
+   <input class="in" id="exName" placeholder="اكتبي اسمك" maxlength="24">
+   <button class="big" style="margin-top:6px" onclick="const v=document.getElementById('exName').value.trim();if(!v){document.getElementById('exName').focus();return}MODE.name=v;closeModal();DIFF=2;openLevels()">ابدئي ←</button>
+   <button class="ghost big" style="margin-top:8px" onclick="closeModal()">رجوع</button>`)}
+}
+function hotseat(){const d=MODE.k==='duel';
+ const a=document.getElementById('pn0').value.trim()||(d?'اللاعبة الأولى':'الفريق الأول');
+ const b=document.getElementById('pn1').value.trim()||(d?'اللاعبة الثانية':'الفريق الثاني');
+ MODE.players=[{n:a,s:0},{n:b,s:0}];closeModal();openLevels()}
+const LEVELS=[
+ {n:'الأول',t:'مبتدئة',ic:'🌱',maxD:1,cap:6,help:5,pen:10,per:46,qt:0,info:'أسئلة الأساسيات فقط (حتى ٦ في كل بوابة)، ٥ مساعدات من جينا، والشرح بعد كل سؤال، والخطأ يُنقص ١٠ ثوانٍ من طاقة الليزر.'},
+ {n:'الثاني',t:'متمكّنة',ic:'⭐',maxD:2,cap:9,help:3,pen:20,per:38,qt:0,info:'أسئلة الأساسيات والفهم (حتى ٩ في كل بوابة)، ٣ مساعدات، والخطأ يُنقص ٢٠ ثانية.'},
+ {n:'الثالث',t:'متقدّمة',ic:'🔥',maxD:3,cap:99,help:0,pen:30,per:30,qt:1,info:'كل أسئلة المرحلة + البوابة الإثرائية (حلّ وتعليل وتفسير)، بلا مساعدة، ولكل سؤال وقت، والخطأ يُنقص ٣٠ ثانية.'},
+ {n:'الرابع',t:'عبقرية',ic:'🧠',maxD:4,cap:99,help:0,pen:45,per:26,qt:0.7,info:'كل ما سبق + «بوابة العباقرة» (حساب ومواقف جديدة)، ووقت أقصر لكل سؤال، والخطأ يُنقص ٤٥ ثانية، والسؤال الخاطئ يعود في آخر البوابة حتى تجيبي عنه صحيحًا.'}];
+function LV(){return LEVELS[DIFF]}
+function setDiff(d){DIFF=d;
+ document.getElementById('diffBtns').innerHTML=LEVELS.map((l,k)=>`<button class="${k===d?'on':''}" onclick="setDiff(${k});openLevels()">${l.ic} ${l.n}<br><small style="font-weight:400">${l.t}</small></button>`).join('');
+ document.getElementById('diffInfo').innerHTML='<b>المستوى '+LV().n+' – '+LV().t+':</b> '+LV().info}
+function gatesFor(i,d){const L=LEVELS[d];const out=[];
+ STAGES[i].gates.forEach(g=>{
+  if(g.x&&L.maxD<4)return;
+  const enr=g.qs.length&&g.qs.every(q=>q.d===3);if(enr&&L.maxD<3)return;
+  let qs=g.qs.filter(q=>q.d<=L.maxD);
+  if(qs.length<2)qs=g.qs.slice().sort((a,b)=>a.d-b.d).slice(0,Math.min(3,g.qs.length));
+  if(qs.length>L.cap){const keep=new Set(shuffle(qs.map((_,k)=>k)).slice(0,L.cap));qs=qs.filter((_,k)=>keep.has(k))}
+  out.push({n:g.n,qs,src:g})});
+ return out}
+function qCount(i,d){return gatesFor(i,d==null?DIFF:d).reduce((a,g)=>a+g.qs.length,0)}
+function bubbleSec(i,n){n=n||qCount(i);return Math.max(300,Math.round(n*LV().per/30)*30)}
+function fmt(s){s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return AR((m<10?'0':'')+m+':'+(x<10?'0':'')+x)}
+function openLevels(){
+ document.getElementById('lvSeg').style.display=MODE.k==='exam'?'none':'';if(MODE.k==='exam')DIFF=2;setDiff(DIFF);
+ let done={};try{done=JSON.parse(localStorage.getItem('genome_done')||'{}')}catch(e){}
+ document.getElementById('stageList').innerHTML=STAGES.map((s,i)=>`<div class="lv" onclick="startLevel(${i})"><img src="${IMG[i]}" alt=""><div><b>${STAGE_NAMES[i]} ${done[i]?'✅':''}</b><br>${esc(s.t)}${done[i]?'<small style="color:var(--accent)">🔎 '+CLUES[i]+'</small>':''}<small>المستوى ${LV().n} · ${AR(gatesFor(i,DIFF).length)} بوابات · نحو ${AR(qCount(i))} سؤالًا · طاقة الليزر نحو ${AR(Math.round(bubbleSec(i)/60))} دقيقة</small></div></div>`).join('')+LOCKED.map(l=>`<div class="lv lock"><div style="padding:14px"><b>🔒 ${l[0]}</b><br>${l[1]}<small>قريبًا</small></div></div>`).join('');
+ go('levels');
+}
+
+/* ================= القصة ================= */
+function storyScreen(title,img,lines,btns){
+ document.getElementById('storyTitle').textContent=title;document.getElementById('storyImg').src=img;
+ const box=document.getElementById('storyBox');box.innerHTML='';
+ const bb=document.getElementById('storyBtns');bb.innerHTML='';go('story');
+ let i=0;const step=()=>{if(i>=lines.length){bb.innerHTML=btns;return}
+  box.insertAdjacentHTML('beforeend',dlg([lines[i]]));box.scrollTop=box.scrollHeight;i++;
+  bb.innerHTML=`<div class="grid2"><button class="sec" onclick="STORYSKIP()">⏭ تخطّي</button><button onclick="STORYNEXT()">التالي ←</button></div>`};
+ window.STORYNEXT=step;window.STORYSKIP=()=>{while(i<lines.length){box.insertAdjacentHTML('beforeend',dlg([lines[i]]));i++}box.scrollTop=box.scrollHeight;bb.innerHTML=btns};
+ step();
+}
+function startLevel(i){
+ LAST=i;
+ if(MODE.online&&window.GMLive){
+  try{GMLive.leave()}catch(e){}
+  const GT=gatesFor(i,DIFF);window._PRESET=GT;
+  GMLive.open({game:'genome',total:GT.reduce((a,g)=>a+g.qs.length,0),lvl:['easy','normal','hard','expert'][DIFF],modes:MODE.modes,
+   onStart:function(){try{GMLive.refresh()}catch(e){}stageIntro(i)},onBack:function(){go('levels')}});return}
+ if(MODE.online&&!window.GMLive)alert('اللعب الأونلاين يعمل عند فتح اللعبة من منصة GamnaMarks.');
+ if(MODE.players)MODE.players.forEach(p=>p.s=0);
+ stageIntro(i);
+}
+function stageIntro(i){const st=STAGES[i];
+ storyScreen(STAGE_NAMES[i]+' – '+st.t,'genome-img/zorak.jpg',st.intro,
+  `<button class="big" onclick="stageLearn(${i})">🛸 إلى شرح جينا ←</button>`)}
+function stageLearn(i){
+ if(MODE.k==='exam'||(MODE.online)){return stageBack(i)}
+ reviewThen(i,()=>stageBack(i))}
+function stageBack(i){const st=STAGES[i];
+ storyScreen(STAGE_NAMES[i]+' – شحن الليزر','genome-img/hero.jpg',st.back.concat(st.enter),
+  `<button class="big" onclick="newGame(${i})">⚡ اشحني الليزر وابدئي ←</button>`)}
+
+/* ================= المراجعة قبل الدخول ================= */
+const REVIEW_SEC=15;let REV={i:0,left:REVIEW_SEC,t:null,cb:null,st:0};
+function reviewThen(st,cb){REV={i:0,left:REVIEW_SEC,t:null,cb,st};
+ document.getElementById('revSub').textContent='شرح جينا: اقرئي بطاقات '+STAGE_NAMES[st]+'؛ لكل بطاقة '+AR(REVIEW_SEC)+' ثانية، ويمكنك الانتقال بنفسك.';
+ go('review');revShow();REV.t=setInterval(revTick,1000)}
+function revCards(){return STAGES[REV.st].cards}
+function revShow(){const c=revCards();REV.left=REVIEW_SEC;document.getElementById('revCard').innerHTML=`<div style="color:var(--muted);font-size:.8rem">البطاقة ${AR(REV.i+1)} من ${AR(c.length)}</div>`+cardHTML(c[REV.i]);document.getElementById('revBar').style.width=(REV.i/c.length*100)+'%';revRing()}
+function revRing(){document.getElementById('revSec').textContent=AR(REV.left);document.getElementById('revRing').style.setProperty('--p',(REV.left/REVIEW_SEC*100)+'%')}
+function revTick(){if(!document.getElementById('review').classList.contains('on'))return;REV.left--;if(REV.left<=0)return revStep(1);revRing()}
+function revStep(d){const n=REV.i+d;if(n<0)return;if(n>=revCards().length)return reviewDone();REV.i=n;revShow()}
+function reviewDone(){clearInterval(REV.t);REV.t=null;const cb=REV.cb;REV.cb=null;if(cb)cb()}
+
+/* ================= اللعبة ================= */
+let TICK=null,QT=null;
+function newGame(i){
+ const G=window._PRESET||gatesFor(i,DIFF);window._PRESET=null;const L=LV();const tot=G.reduce((a,g)=>a+g.qs.length,0);
+ S={st:i,G,lv:DIFF,L,gi:0,qi:0,score:0,ok:0,bad:0,ans:0,total:tot,time:bubbleSec(i,tot),over:false,busy:false,helps:MODE.k==='exam'?0:L.help,
+  exam:MODE.k==='exam',hard:!!L.qt||MODE.k==='exam',redo:DIFF===3,players:MODE.players,turn:0,qs:null,endKind:''};
+ document.getElementById('lvTitle').textContent=(MODE.k!=='solo'?MODE_NAMES[MODE.k]+' · ':'')+STAGE_NAMES[i]+' · المستوى '+L.n;
+ document.getElementById('gameImg').src=IMG[i];
+ document.getElementById('tot').textContent=AR(S.total);
+ document.getElementById('helpBox').style.display=S.helps?'':'none';
+ const lb=document.getElementById('liveBoard');
+ if(lb){const on=!!(window.GMLive&&GMLive.active());lb.style.display=on?'block':'none';if(on&&!lb.dataset.m){GMLive.mountBoard(lb);lb.dataset.m=1}}
+ go('game');startGate();
+ clearInterval(TICK);TICK=setInterval(tick,1000);hud();
+}
+function tick(){if(!S||S.over)return;if(!document.getElementById('game').classList.contains('on'))return;
+ S.time--;hud();if(S.time===120)setMsg('⚠️ بقيت دقيقتان في طاقة الليزر!','bad');
+ if(S.time<=0){S.time=0;endGame('time')}}
+function hud(){
+ const b=document.getElementById('bubble');b.textContent='⚡ طاقة الليزر '+fmt(S.time);b.className=S.time<=120?'low':'';
+ document.getElementById('score').textContent=AR(S.score);document.getElementById('okc').textContent=AR(S.ok);
+ document.getElementById('helps').textContent=AR(S.helps);
+ const gs=S.G;
+ document.getElementById('gates').innerHTML=gs.map((g,k)=>`<i class="${k<S.gi?'done':k===S.gi?'on':''}" title="${esc(g.n)}">${k<S.gi?'✓':AR(k+1)}</i>`).join('');
+ drawPbar();
+}
+function drawPbar(){const el=document.getElementById('pbar');if(!S||!S.players){el.style.display='none';return}
+ el.style.display='flex';el.innerHTML=S.players.map((p,i)=>`<span class="${i===S.turn?'on':''}">${esc(p.n)}: ${AR(p.s)}</span>`).join('')}
+function setMsg(t,c){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+(c||'')}
+function startGate(){const g=S.G[S.gi];S.qi=0;S.qs=g.qs.slice();
+ document.getElementById('gateName').textContent='🔓 البوابة '+['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة'][S.gi]+': '+g.n;
+ document.getElementById('crystal').className='crystal';hud();showQ()}
+function cur(){return S.qs[S.qi]}
+function showQ(){
+ const q=cur();S.busy=false;S.sel=[];S.ord=[];setMsg('');
+ const turn=S.players?`<span>🎯 دور: ${esc(S.players[S.turn].n)}</span>`:'';
+ const kind={c:'اختاري الإجابة الصحيحة',tf:'صواب أم خطأ؟',mu:'اختاري كلّ الإجابات الصحيحة',o:'رتّبي بالترتيب الصحيح',m:'صِلي كلّ عنصرٍ بما يناسبه'}[q.k];
+ let h=`<div class="qmeta"><span>سؤال ${AR(S.qi+1)} من ${AR(S.qs.length)}${q._re?' · 🔁 سؤال عاد إليكِ':''} · ${kind}</span>${turn}<span id="qtime"></span></div><div class="qtext">${esc(q.q)}</div>`;
+ if(q.k==='c'){S.map=shuffle(q.o.map((_,k)=>k));h+=S.map.map(k=>`<button class="opt" data-k="${k}" onclick="pick(${k},this)">${esc(q.o[k])}</button>`).join('')}
+ else if(q.k==='tf'){h+=`<div class="tf"><button class="opt" data-k="0" onclick="pick(0,this)">✔️ صواب</button><button class="opt" data-k="1" onclick="pick(1,this)">✖️ خطأ</button></div>`}
+ else if(q.k==='mu'){S.map=shuffle(q.o.map((_,k)=>k));h+=S.map.map(k=>`<button class="opt" data-k="${k}" onclick="toggle(${k},this)">${esc(q.o[k])}</button>`).join('')+`<div class="actions"><button onclick="checkMu()">✔ تحقّقي</button></div>`}
+ else if(q.k==='o'){S.pool=shuffle(q.o.map((_,k)=>k));h+=`<p style="color:var(--muted);font-size:.85rem">ترتيبك:</p><div class="ord ans" id="ordAns"></div><p style="color:var(--muted);font-size:.85rem">العناصر:</p><div class="ord" id="ordPool"></div><div class="actions"><button id="ordChk" onclick="checkOrd()" disabled>✔ تحقّقي</button></div>`}
+ else if(q.k==='m'){const r=shuffle(q.p.map((_,k)=>k));h+=q.o.map((l,k)=>`<div class="mrow"><div>${esc(l)}</div><select data-k="${k}" onchange="mChange()"><option value="">— اختاري —</option>${r.map(j=>`<option value="${j}">${esc(q.p[j])}</option>`).join('')}</select></div>`).join('')+`<div class="actions"><button id="mChk" onclick="checkM()" disabled>✔ تحقّقي</button></div>`}
+ if(S.helps>0&&(q.k==='c'))h+=`<div class="actions"><button class="helpbtn" onclick="useHelp()">🛸 مساعدة جينا (تحذف إجابتين)</button></div>`;
+ h+='<div class="exp" id="exp"></div>';
+ document.getElementById('qbox').innerHTML=h;
+ if(q.k==='o')drawOrd();
+ startQT();
+}
+function startQT(){clearInterval(QT);QT=null;const el=document.getElementById('qtime');if(!S.hard){el.textContent='';return}
+ const q=cur();let left=Math.round((q.k==='tf'?30:q.k==='c'?45:q.k==='o'&&q.o.length>5?100:70)*(S.L.qt||1));S.qleft=left;el.textContent='⏱ '+AR(left);
+ QT=setInterval(()=>{if(!document.getElementById('game').classList.contains('on')||S.busy)return;S.qleft--;const e=document.getElementById('qtime');if(e)e.textContent='⏱ '+AR(Math.max(0,S.qleft));if(S.qleft<=0){clearInterval(QT);answer(false,'⏱ انتهى وقت السؤال!')}},1000)}
+function useHelp(){if(S.helps<=0||S.busy)return;const q=cur();const wrong=shuffle(q.o.map((_,k)=>k).filter(k=>k!==q.a)).slice(0,2);
+ wrong.forEach(k=>{const b=document.querySelector('.opt[data-k="'+k+'"]');if(b){b.classList.add('gone');b.disabled=true}});S.helps--;hud();
+ const hb=document.querySelector('.helpbtn');if(hb)hb.remove()}
+function pick(k,btn){if(S.busy)return;const q=cur();const ok=k===q.a;
+ document.querySelectorAll('#qbox .opt').forEach(b=>b.disabled=true);
+ if(!S.exam){document.querySelector('#qbox .opt[data-k="'+q.a+'"]').classList.add('ok');if(!ok)btn.classList.add('no')}else btn.classList.add('sel');
+ answer(ok)}
+function toggle(k,btn){if(S.busy)return;const i=S.sel.indexOf(k);if(i<0){S.sel.push(k);btn.classList.add('sel')}else{S.sel.splice(i,1);btn.classList.remove('sel')}}
+function checkMu(){if(S.busy)return;const q=cur();const good=q.o.map((_,k)=>k<q.g);
+ const ok=q.o.every((_,k)=>good[k]===S.sel.includes(k));
+ document.querySelectorAll('#qbox .opt').forEach(b=>{b.disabled=true;const k=+b.dataset.k;if(!S.exam){if(good[k])b.classList.add('ok');else if(S.sel.includes(k))b.classList.add('no')}});
+ answer(ok)}
+function drawOrd(){const q=cur();
+ document.getElementById('ordAns').innerHTML=S.ord.map((k,i)=>`<button onclick="ordBack(${i})">${AR(i+1)}. ${esc(q.o[k])}</button>`).join('');
+ document.getElementById('ordPool').innerHTML=S.pool.filter(k=>!S.ord.includes(k)).map(k=>`<button class="sec" onclick="ordAdd(${k})">${esc(q.o[k])}</button>`).join('');
+ document.getElementById('ordChk').disabled=S.ord.length!==q.o.length}
+function ordAdd(k){if(S.busy)return;S.ord.push(k);drawOrd()}
+function ordBack(i){if(S.busy)return;S.ord.splice(i,1);drawOrd()}
+function checkOrd(){if(S.busy)return;const ok=S.ord.every((k,i)=>k===i);document.querySelectorAll('#qbox .ord button').forEach(b=>b.disabled=true);answer(ok)}
+function mChange(){document.getElementById('mChk').disabled=[...document.querySelectorAll('#qbox select')].some(s=>s.value==='')}
+function checkM(){if(S.busy)return;let ok=true;document.querySelectorAll('#qbox select').forEach(s=>{const r=+s.value===+s.dataset.k;if(!r)ok=false;s.disabled=true;if(!S.exam)s.classList.add(r?'ok':'no')});answer(ok)}
+function correctText(q){
+ if(q.k==='c'||q.k==='tf')return 'الإجابة الصحيحة: '+q.o[q.a];
+ if(q.k==='mu')return 'الإجابات الصحيحة: '+q.o.slice(0,q.g).join('، ');
+ if(q.k==='o')return 'الترتيب الصحيح: '+q.o.map((x,i)=>AR(i+1)+'. '+x).join('  ');
+ if(q.k==='m')return q.o.map((x,i)=>x+' ← '+q.p[i]).join('<br>');
+ return ''}
+function answer(ok,why){
+ if(S.busy)return;S.busy=true;clearInterval(QT);const q=cur();S.ans++;
+ const pen=S.L.pen;
+ if(!ok&&S.redo&&!S.exam){const c2=Object.assign({},q,{_re:1});S.qs.push(c2)}
+ if(ok&&q._re){S.score+=5;if(S.players)S.players[S.turn].s+=5}else if(ok){S.score+=10;S.ok++;if(S.players)S.players[S.turn].s+=10}else{S.bad++;S.time=Math.max(0,S.time-pen)}
+ try{if(window.GMReport){ok?GMReport.correct():GMReport.wrong()}}catch(e){}
+ hud();
+ if(S.exam){setMsg(why||'تمّ تسجيل إجابتك.','');setTimeout(nextQ,800);return}
+ const exp=(q.e?esc(q.e).replace(/^التصحيح:/,'<b>التصحيح:</b>'):'')+(ok&&q.e?'':(q.e?'<br>':'')+(ok?'':correctText(q)));
+ document.getElementById('exp').innerHTML=`<p class="${ok?'good':'bad'}" style="font-weight:800">${why?why+' ':''}${ok?(q._re?'✅ صحّحتِها! +5':'✅ إجابة صحيحة! +10'):'❌ ليست الإجابة الصحيحة. −'+AR(pen)+' ثانية من طاقة الليزر'+(S.redo?' — وسيعود هذا السؤال في آخر البوابة':'')}</p>${exp?`<p>${exp}</p>`:''}<button class="big" style="margin-top:10px" onclick="nextQ()">التالي ←</button>`;
+ if(S.time<=0)return endGame('time');
+}
+function nextQ(){if(!S||S.over)return;if(S.time<=0)return endGame('time');
+ if(S.players){S.turn=(S.turn+1)%S.players.length}
+ S.qi++;if(S.qi<S.qs.length)return showQ();
+ // البوابة انفتحت
+ const cr=document.getElementById('crystal');cr.className='crystal lit';
+ const g0=S.G[S.gi];const beat=g0.src&&!g0.src.x?STAGES[S.st].beats[STAGES[S.st].gates.indexOf(g0.src)]:null;S.gi++;hud();
+ const last=S.gi>=S.G.length;
+ const after=()=>{closeModal();if(last)endGame('done');else startGate()};
+ if(S.exam){setTimeout(after,600);return}
+ openModal(`<h2 style="text-align:center">🔓 انكسر القفل.. وانفتحت البوابة!</h2>${beat?`<div class="card">${dlg(beat)}</div>`:''}<button class="big" onclick="NEXTGATE()">${last?'إلى نهاية المرحلة ←':'البوابة التالية ←'}</button>`);
+ window.NEXTGATE=after;
+}
+function endGame(kind){
+ if(!S||S.over)return;S.over=true;S.endKind=kind;clearInterval(TICK);clearInterval(QT);closeModal();
+ try{if(window.GMLive&&GMLive.active())GMLive.report({step:S.ans,pts:S.score,mis:S.bad,done:true,won:kind==='done'})}catch(e){}
+ if(kind==='time'){
+  openModal(`<h2 style="text-align:center">⚡ نفدت طاقة الليزر!</h2><p style="text-align:center">أمسك بكِ جنود الطفرة قبل أن تعبري كلّ البوابات، لكنّ الصحن الطائر أنقذكِ بفقاعته وأنزلكِ إلى الأرض. أجبتِ إجابةً صحيحة عن ${AR(S.ok)} من ${AR(S.total)} سؤالًا.</p><button class="big" onclick="closeModal();showCup()">النتيجة ←</button>`);return}
+ try{const d=JSON.parse(localStorage.getItem('genome_done')||'{}');d[S.st]=1;localStorage.setItem('genome_done',JSON.stringify(d))}catch(e){}
+ storyScreen(STAGE_NAMES[S.st]+' – القفل الأول','genome-img/end.jpg',STAGES[S.st].end,`<button class="big" onclick="showCup()">🏆 النتيجة والكأس ←</button>`);
+}
+function showCup(){
+ const t=S.endKind==='done'?(S.st===LAST_ST?'🎉 حرّرتِ الأرض من زوراك!':'🎉 عبرتِ كلّ بوابات '+STAGE_NAMES[S.st]):'⚡ نفدت طاقة الليزر.. حاولي مرة أخرى';
+ document.getElementById('cupTitle').textContent=t;
+ const pct=Math.round(S.ok/S.total*100);
+ document.getElementById('cupText').innerHTML=`<p>${S.exam?'📝 امتحان الصف — '+esc(MODE.name)+'<br>':''}${STAGE_NAMES[S.st]} · المستوى ${S.L.n} (${S.L.t})<br>النقاط: <b>${AR(S.score)}</b> · إجابات صحيحة: <b>${AR(S.ok)}</b> من ${AR(S.total)} (${AR(pct)}٪)<br>البوابات المفتوحة: <b>${AR(S.gi)}</b> من ${AR(S.G.length)} · طاقة الليزر الباقية: <b>${fmt(S.time)}</b></p>`;
+ let rk='';
+ if(S.players){const ps=S.players.slice().sort((a,b)=>b.s-a.s);const tie=ps[0].s===ps[1].s;
+  rk=`<div class="card"><h2>${tie?'🤝 تعادل!':(MODE.k==='team'?'👑 الفريق الفائز: ':'👑 الفائزة: ')+esc(ps[0].n)}</h2>${ps.map((p,i)=>`<div class="rank"><span>${i===0&&!tie?'🥇':'🥈'} ${esc(p.n)}</span><b>${AR(p.s)}</b></div>`).join('')}</div>`}
+ if(S.endKind==='done')rk=`<div class="card" style="text-align:center;border-color:var(--accent)"><b>🔓</b> ${CLUES[S.st]}</div>`+rk;
+ document.getElementById('cupRank').innerHTML=rk;
+ let lv='';try{if(window.GMLive&&GMLive.mode())lv=GMLive.resultHTML()}catch(e){}
+ document.getElementById('cupLive').innerHTML=lv;
+ document.getElementById('cupNext').innerHTML=(S.endKind==='done'&&S.lv<3&&!S.exam?`<button class="big" style="margin-top:8px" onclick="DIFF=${S.lv+1};startLevel(${S.st})">⬆️ جرّبي المستوى ${LEVELS[S.lv+1].n} (${LEVELS[S.lv+1].t}) لهذه المرحلة</button>`:'')+(S.endKind==='done'&&STAGES[S.st+1]?`<button class="big" style="margin-top:8px" onclick="startLevel(${S.st+1})">➡️ ${STAGE_NAMES[S.st+1]}: ${esc(STAGES[S.st+1].t)}</button>`:'');
+ try{if(window.GMReport){GMReport.add((S.exam?'امتحان الصف — ':'')+STAGE_NAMES[S.st]+' · المستوى '+S.L.n,S.ok,S.total);GMReport.score(S.score);if(S.endKind==='done')GMReport.trophy()}}catch(e){}
+ go('cup');
+}
+function replayLevel(){if(MODE.players)MODE.players.forEach(p=>p.s=0);startLevel(LAST)}
+function leaveLive(){try{if(window.GMLive&&GMLive.active())GMLive.leave()}catch(e){}}
+function confirmExit(){openModal(`<h2>الخروج من المرحلة؟</h2><p>ستتوقّف الرحلة ويضيع تقدّمك في هذه المرحلة.</p><div class="grid2" style="margin-top:12px"><button onclick="EXITNOW()">نعم، اخرجي</button><button class="sec" onclick="closeModal()">أكملي</button></div>`);
+ window.EXITNOW=()=>{closeModal();if(S){S.over=true;clearInterval(TICK);clearInterval(QT)}clearInterval(REV.t);leaveLive();go('home')}}
+setInterval(function(){try{if(!window.GMLive||!GMLive.active()||!S)return;GMLive.report({step:S.ans,pts:S.score,mis:S.bad,done:!!S.over,won:!!S.over&&S.endKind==='done'})}catch(e){}},1000);
+
+/* ================= أوراق العمل ================= */
+let Qz={};
+function startQuiz(lv){
+ const set=shuffle(WS[lv].qs).slice(0,10);
+ Qz={lv,i:0,score:0,answered:false,set};go('quiz');
+ document.getElementById('quizTabs').innerHTML=WS.map((q,k)=>`<button class="${k===lv?'':'sec'}" onclick="startQuiz(${k})">ورقة ${'١٢٣٤'[k]}<br><small style="font-weight:400">${['سهلة','متوسطة','صعبة','الأصعب'][k]}</small></button>`).join('');
+ document.getElementById('quizTitle').textContent=WS[lv].title;renderQ()}
+function renderQ(){
+ const set=Qz.set;document.getElementById('quizBar').style.width=(Qz.i/set.length*100)+'%';
+ if(Qz.i>=set.length){const pct=Math.round(Qz.score/set.length*100);
+  try{if(window.GMReport)GMReport.add('ورقة العمل '+(Qz.lv+1),Qz.score,set.length)}catch(e){}
+  try{localStorage.setItem('genome_ws_'+Qz.lv,Qz.score)}catch(e){}
+  const next=Qz.lv<3?`<button onclick="startQuiz(${Qz.lv+1})">الورقة ${'١٢٣٤'[Qz.lv+1]} – ${['','متوسطة','صعبة','الأصعب'][Qz.lv+1]} ←</button>`:`<button onclick="showGenie()">🧞‍♂️ المارد وجائزتك</button>`;
+  document.getElementById('quizBox').innerHTML=`<h2>النتيجة: ${AR(Qz.score)} / ${AR(set.length)}</h2><p>${pct>=80?'ممتاز!':pct>=50?'جيد، راجعي البطاقات وحاولي مرة أخرى.':'راجعي بطاقات المعلومات ثم أعيدي المحاولة.'}</p><div class="grid2" style="margin-top:12px">${next}<button class="sec" onclick="startQuiz(${Qz.lv})">إعادة الورقة (أسئلة جديدة)</button></div><button class="ghost big" style="margin-top:8px" onclick="openLearn(0)">مراجعة البطاقات</button>`;return}
+ const q=set[Qz.i];Qz.answered=false;
+ document.getElementById('quizBox').innerHTML=`<p style="color:var(--muted)">السؤال ${AR(Qz.i+1)} من ${AR(set.length)}</p><h3>${esc(q.q)}</h3>${shuffle(q.o.map((o,k)=>k)).map(k=>`<button class="opt" data-k="${k}" onclick="wsAns(${k},this)">${esc(q.o[k])}</button>`).join('')}<div id="wexp"></div>`}
+function wsAns(k,btn){if(Qz.answered)return;Qz.answered=true;const q=Qz.set[Qz.i];
+ document.querySelector('#quizBox .opt[data-k="'+q.a+'"]').classList.add('ok');if(k!==q.a)btn.classList.add('no');else Qz.score++;
+ try{if(window.GMReport){k===q.a?GMReport.correct():GMReport.wrong()}}catch(e){}
+ document.getElementById('wexp').innerHTML=`<p class="${k===q.a?'good':'bad'}" style="margin-top:8px">${k===q.a?'إجابة صحيحة!':'ليست الإجابة الصحيحة.'}</p><p>${esc(q.e)}</p><button class="big" style="margin-top:10px" onclick="Qz.i++;renderQ()">التالي</button>`}
+
+/* ================= المارد ================= */
+const GENIE_GIFTS=['🏅 لقد ربحتِ علامتين!','🤝 بإمكانكِ إنقاذ صديقتك بما تشائين من النقاط','🎁 لديكِ هدية مميزة… اطلبيها من معلّمتك','🌟 ستكونين من نجوم GamnaMarks هذا الأسبوع، ترقّبي ذلك في منصتنا!'];
+function showGenie(){const box=document.getElementById('genieGifts');let chosen=false;
+ document.getElementById('genieResult').style.display='none';box.innerHTML='';
+ shuffle(GENIE_GIFTS.map((t,i)=>i)).forEach(gi=>{const b=document.createElement('button');b.className='gift';b.textContent='🎁';
+  b.onclick=()=>{if(chosen)return;chosen=true;b.classList.add('on');b.textContent='✨';[...box.children].forEach(c=>{if(c!==b)c.classList.add('off')});
+   document.getElementById('genieResultText').textContent=GENIE_GIFTS[gi];const r=document.getElementById('genieResult');r.style.display='block';r.scrollIntoView({behavior:'smooth',block:'center'})};
+  box.appendChild(b)});go('genie')}
+
+/* ================= فيديو اللعبة ================= */
+function introShow(){document.getElementById('introOv').classList.add('on')}
+function introPlay(){GMStory.play({v:'genome-intro-v.mp4',h:'genome-intro.mp4',home:'index.html',onEnd:(ok,skipped)=>{if(skipped)introEnd();else if(!ok)alert('تعذّر تشغيل الفيديو. تأكدي من الإنترنت وجرّبي مرة ثانية.')}})}
+function introEnd(){document.getElementById('introOv').classList.remove('on');try{localStorage.setItem('genome_intro_seen','1')}catch(e){}}
+(function(){let seen=false;try{seen=localStorage.getItem('genome_intro_seen')==='1'}catch(e){}
+ if(false&&!seen&&!/[?&](localnet|nointro)=1/.test(location.search))introShow();
+ ['touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>document.querySelectorAll('.coverbox video').forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})}),{once:true,passive:true}))})();
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&/genome-img/.test(t.src)&&!/bg\.svg/.test(t.src))t.src='genome-img/bg.svg'},true);
+</script>
+<script src="gm-report.js"></script>
+<script src="gm-live.js"></script>
+</body>
+</html>
