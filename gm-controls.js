@@ -4,11 +4,13 @@
   if (window.__gmControls) return;
   window.__gmControls = true;
 
-  var HOME_URL = 'index.html';
+  /* data-home: للألعاب اللي جوّا مجلد (مثلاً ../index.html) */
+  var HOME_URL = (document.currentScript && document.currentScript.getAttribute('data-home')) || 'index.html';
   /* data-gm="home,pause" يحدد أي زر يظهر (بدونه يظهر الاثنين) */
   var cfg = ((document.currentScript && document.currentScript.getAttribute('data-gm')) || 'home,pause').split(',');
   var SHOW_HOME = cfg.indexOf('home') > -1, SHOW_PAUSE = cfg.indexOf('pause') > -1;
   var paused = false;
+  var frozen = false, frozenCtxs = []; /* تجميد اللعبة لحالها بدون شاشة التوقف (مثلاً وقت مراجعة فيديو) */
   var queuedTimeouts = [];
   var queuedFrames = [];
   var pausedMedia = [];
@@ -38,7 +40,7 @@
     var _raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = function (cb) {
       return _raf(function (t) {
-        if (paused) { queuedFrames.push(cb); return; }
+        if (paused || frozen) { queuedFrames.push(cb); return; }
         cb(t);
       });
     };
@@ -89,10 +91,24 @@
     f.forEach(function (cb) { window.requestAnimationFrame(cb); });
   }
 
-  window.GMControls = { pause: pauseGame, resume: resumeGame, isPaused: function () { return paused; } };
+  function freezeGame(on) {
+    on = !!on;
+    if (on === frozen) return;
+    frozen = on;
+    if (on) {
+      frozenCtxs = audioCtxs.filter(function (c) { return c.state === 'running'; });
+      frozenCtxs.forEach(function (c) { try { c.suspend(); } catch (e) {} });
+      return;
+    }
+    frozenCtxs.forEach(function (c) { try { c.resume(); } catch (e) {} });
+    frozenCtxs = [];
+    if (!paused) { var f = queuedFrames; queuedFrames = []; f.forEach(function (cb) { window.requestAnimationFrame(cb); }); }
+  }
+
+  window.GMControls = { freeze: freezeGame, isFrozen: function () { return frozen; }, goHome: function () { goHome(); }, pause: pauseGame, resume: resumeGame, isPaused: function () { return paused; } };
 
   /* ---- الواجهة ---- */
-  var overlay;
+  var overlay, goHome = function () { location.href = HOME_URL; };
   function build() {
     if (document.getElementById('gmCtl')) return;
     var css = document.createElement('style');
@@ -132,7 +148,7 @@
       overlay.addEventListener(ev, stop);
     });
 
-    var goHome = function () {
+    goHome = function () {
       if (confirm('بدك ترجعي للشاشة الرئيسية؟ اللعبة رح تنتهي.')) {
         try { (window.top || window).location.href = HOME_URL; } catch (e) { location.href = HOME_URL; }
       }
