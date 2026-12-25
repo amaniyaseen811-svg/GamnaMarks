@@ -22,6 +22,7 @@
     'cellchess':      { pre: "if(typeof introEnd==='function')introEnd()", ws: [['أوراق العمل الأربع', "startQuiz(0,true)"]] },
     'nabd':           { pre: "if(typeof introEnd==='function')introEnd()", ws: [['أوراق العمل الأربع', "startQuiz(0)"]] },
     'laylat':         { pre: "if(typeof introEnd==='function')introEnd()", ws: [['أوراق العمل الأربع', "startQuiz(0)"]] },
+    'genome':         { pre: "if(typeof introEnd==='function')introEnd()", ws: [['أوراق العمل الأربع', "startQuiz(0)"]] },
     'castle':         { ws: [['ورقة العمل', "go('pgWin');buildWin();var q=document.getElementById('quizSection'),n=q&&q.previousElementSibling;while(n){n.style.display='none';n=n.previousElementSibling;}window.scrollTo(0,0)"]] },
     'cosette-grammar':{ ws: [['أوراق العمل', "document.getElementById('toWs1').click()"]] },
     'ifclauses':      { ws: [['أوراق العمل', "GMHardWS.open()"]] },
