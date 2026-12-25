@@ -176,7 +176,7 @@
   function paint() {
     if (!bar) return;
     var h = '<span>' + LV[S.lv].ic + ' ' + LV[S.lv].t + '</span>';
-    if (C.timer && C.soft && S.left <= 0) h += '<span>⏱ مرّت ٣٠ دقيقة، كمّلي على مهلك</span>';
+    if (C.timer && C.soft && S.left <= 0) h += '<span>⏱ +٣٠ د</span>';
     else if (C.timer) h += '<span class="' + (S.left < 121 ? 'low' : '') + '">⏱ ' + AR(Math.floor(S.left / 60)) + ':' + AR(('0' + S.left % 60).slice(-2)) + '</span>';
     /* ساعة اللعبة نفسها بتنقل لهالشريط، لأنها كانت تغطّي العنوان والأزرار فوق */
     var pc = !C.timer && !C.unity && document.getElementById('pvkClock');
