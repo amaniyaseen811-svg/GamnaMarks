@@ -41,7 +41,7 @@ function until(f){return new Promise(ok=>A.untils.push([f,ok]))}
 /* ---------- الشاشة ---------- */
 function open(){
  if(!$('#advCss')){const s=document.createElement('style');s.id='advCss';s.textContent=css+'html.advOn #gmRepBtn,html.advOn #gpMus,html.advOn #gmCtl,html.advOn #gmhBtn,html.advOn #gpBar,html.advOn #gmlChip{display:none!important}html.advOn body::after{display:none!important}';document.head.appendChild(s)}
- document.documentElement.classList.add('advOn');const d=document.createElement('div');d.id='adv';
+ document.documentElement.classList.add('advOn');plat(false);const d=document.createElement('div');d.id='adv';
  d.innerHTML=`<div id="advTop"><button id="advX">✕ خروج</button><button id="advPs">❚❚</button><button id="advMu">🔊</button><div id="advPow"><i></i><span>طاقة الليزر</span></div><div id="advMis"></div><div id="advHlp"></div><div id="advGoal"></div></div>
  <div id="advBox"><canvas id="advC"></canvas><div id="advPop"></div></div><div id="advSay"></div>
  <div id="advPad"><button data-k="r">▶<br>يمين</button><button data-k="j" >⤒<br>اقفزي</button><button data-k="f" class="f">⚡<br>ليزر</button><button data-k="s" class="h">🛸<br>الصحن</button><button data-k="l">◀<br>يسار</button></div>`;
@@ -56,7 +56,7 @@ function open(){
  $('#advC').addEventListener('pointerup',()=>{if(A&&A.wrap)A.wrap.la=null});
 }
 // موسيقى المنصة تتبع زر الصوت داخل التحدي
-function plat(m){const g=document.getElementById('gpMusic');if(g)g.muted=!!m}
+function plat(m){const g=document.getElementById('gpMusic');if(g){g.muted=!!m;g.volume=A?.07:.22}}
 function pause(p){A.paused=p;$('#advPs').textContent=p?'▶':'❚❚';if(p)voice.pause();else if(voice.src&&!voice.ended&&voice.currentTime>0&&!A.mute)voice.play().catch(()=>{})}
 function close(done){cancelAnimationFrame(raf);voice.pause();removeEventListener('resize',size);removeEventListener('keydown',key);const a=A;A=null;document.documentElement.classList.remove('advOn');plat(false);const d=$('#adv');if(d)d.remove();a.end(done,a)}
 function size(){const c=$('#advC');if(!c)return;const b=$('#advBox').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);shelf=null;if(A&&A.books)place()}
