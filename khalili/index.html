@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:Ta
 @media (pointer:coarse){body.playing:not(.vid) #kjoy{display:block}body.playing:not(.vid) #kjoy-tip{display:block}}
 /* شريط الأزرار: الرئيسية، للخلف، توقف، للأمام */
 #gmCtl{display:none!important}
-@media (orientation:landscape){#gm-title{display:block!important}}
+#gm-sub{display:none}
 #kbar{display:none;position:fixed;z-index:70;direction:rtl;gap:8px}
 #kbar button{all:unset;box-sizing:border-box;width:66px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;background:rgba(20,12,18,.86);border:2px solid rgba(232,194,106,.75);color:#fff;font:bold 12px Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #kbar button b{direction:ltr;unicode-bidi:isolate;font-size:19px;line-height:1;color:#e8c26a}
@@ -75,6 +75,20 @@ body.playing:not(.vid) #gmhBtn{right:auto!important;left:calc(max(6px,env(safe-a
 #kv-prog i{display:block;height:100%;width:0;background:#e8c26a}
 #ktoast{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:80;background:rgba(20,12,18,.94);border:2px solid #e8c26a;color:#fff;border-radius:14px;padding:12px 20px;font-size:17px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #ktoast.on{opacity:1}
+#hwFab{display:none!important}
+#gm-btns .gm-soft{font-size:clamp(14px,2.2vw,18px);padding:10px 16px}
+#gm-cover .vfg{height:calc(100% - 96px)}
+/* على الغلاف: التقرير والمساعدة فوق، عشان ما يغطّوا الأزرار */
+body:not(.playing):not(.vid) #gmRepBtn{top:max(12px,env(safe-area-inset-top))!important;bottom:auto!important;left:12px!important}
+body:not(.playing):not(.vid) #gmhBtn{top:max(12px,env(safe-area-inset-top))!important;bottom:auto!important;left:64px!important}
+#gmWsBar{bottom:auto!important;top:64px!important}
+@media (orientation:portrait){
+#gm-ui{gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#gm-play{flex-basis:82%}
+#gm-btns{gap:7px;width:calc(100vw - 16px)}
+#gm-btns .gm-soft{flex:1;padding:10px 4px;font-size:clamp(12px,3.4vw,16px);white-space:nowrap}
+#gm-cover .vfg{height:calc(100% - 130px)}
+}
 </style>
 </head>
 <body>
@@ -96,6 +110,8 @@ body.playing:not(.vid) #gmhBtn{right:auto!important;left:calc(max(6px,env(safe-a
     <div class="gm-row" id="gm-btns">
       <button class="gm-btn" id="gm-play">▶ ادخل البيت</button>
       <button class="gm-btn gm-soft" id="gm-intro">🎬 فيديو القصة</button>
+      <button class="gm-btn gm-soft" id="gm-how">❓ كيف ألعب؟</button>
+      <button class="gm-btn gm-soft" id="gm-ws">📝 أوراق العمل</button>
     </div>
     <div id="gm-load">
       <div id="gm-msg">جاري تحميل اللعبة...<br>أول مرة بتاخد شوية وقت، استنّى وما تسكّر الصفحة</div>
@@ -137,7 +153,8 @@ var VIDS = {
   1: { t: 'المستوى الأول — الطابق الأرضي: حق المؤلف', h: 'videos/level1-h.mp4', v: 'videos/level1-v.mp4' },
   2: { t: 'المستوى الثاني — الطابق الأول: العلامات والأسرار التجارية والتصميم الصناعي', h: 'videos/level2-h.mp4', v: 'videos/level2-v.mp4' },
   3: { t: 'المستوى الثالث — القبو: براءة الاختراع والترخيص', h: 'videos/level3-h.mp4', v: 'videos/level3-v.mp4' },
-  4: { t: 'سقوط القناع — نهاية القصة', h: 'videos/level3-h.mp4', v: 'videos/level3-v.mp4' }
+  4: { t: 'سقوط القناع — نهاية القصة', h: 'videos/level3-h.mp4', v: 'videos/level3-v.mp4' },
+  5: { t: 'كيف ألعب؟', h: 'videos/howto-h.mp4', v: 'videos/howto-v.mp4' }
 };
 function portrait() { return window.innerHeight > window.innerWidth; }
 function pick(n) { var x = VIDS[n]; return portrait() ? x.v : x.h; }
@@ -148,7 +165,8 @@ var SCENES = {
   1: [0, 20.5, 51.2, 71, 85.2, 95.8, 116.5, 133.2, 148.8, 166.2, 181.2, 197, 215.5, 230.2, 241.5, 256, 264.8, 273, 281.8, 315.8, 331.8, 350.5, 366, 378.8, 388.5, 405, 418.5, 427.2],
   2: [0, 30, 76.2, 88.5, 129.2, 143.5, 191, 208, 255.2, 273.2, 303.5],
   3: [0, 36.2, 83, 138.5, 180.2],
-  4: [224, 255.8]
+  4: [224, 255.8],
+  5: [0.0, 12.37, 28.63, 33.4, 54.9, 65.17, 83.47, 91.47, 102.4, 110.13, 118.67, 123.43, 130.9, 139.1, 150.63, 156.4, 169.67, 189.03, 212.6, 220.03, 250.03, 277.1, 293.0, 318.17, 331.07]
 };
 
 /* كشف الناسخ ما بيطلع قبل اللعب: فيديو المستوى الثالث بيوقف قبل الكشف،
@@ -185,9 +203,9 @@ function openVideo(n) {
   cfg.pause(); cbg.pause();
   document.body.classList.add('vid');
   document.getElementById('kv-top').textContent = VIDS[n].t;
-  kvGo.textContent = n !== 0 ? '▶ ابدأ المستوى' : (afterStory ? '▶ ادخل البيت' : '✔ رجوع');
+  kvGo.textContent = n === 5 ? '✔ رجوع' : n !== 0 ? '▶ ابدأ المستوى' : (afterStory ? '▶ ادخل البيت' : '✔ رجوع');
   kvGo.style.display = 'none';
-  skipBtn(review || (n === 0 && !afterStory) || seen(n));
+  skipBtn(review || n === 5 || (n === 0 && !afterStory) || seen(n));
   var from = sceneStart() ? '#t=' + sceneStart() : '';
   kbg.src = kfg.src = pick(n) + from;
   if (window.khaliliJoyReset) khaliliJoyReset();
@@ -214,7 +232,7 @@ function closeVideo() {
   kvSound.style.display = 'none';
   if (review) { review = false; GMControls.freeze(false); return; } /* كانت مراجعة من جوّا اللعبة */
   if (n === 0 && afterStory) { var go = afterStory; afterStory = null; storyShown = true; go(); return; }
-  if (n === 0) { if (!started) { cfg.play().catch(function(){}); cbg.play().catch(function(){}); } return; }
+  if (n === 0 || n === 5) { if (!started) { cfg.play().catch(function(){}); cbg.play().catch(function(){}); } return; }
   if (window.gmUnity) { try { window.gmUnity.SendMessage('KhaliliWebBridge', 'OnVideoDone', String(n)); } catch (e) {} }
 }
 kvGo.onclick = closeVideo;
@@ -222,9 +240,28 @@ function skipBtn(on) { document.body.classList.toggle('canskip', !!on); document
 document.getElementById('kb-skip').onclick = function () { closeVideo(); };
 document.getElementById('gm-intro').onclick = function () { if (afterStory) document.getElementById('gm-play').onclick(); else openVideo(0); };
 
+document.getElementById('gm-how').onclick = function () { openVideo(5); };
+
+/* ---------- أوراق العمل الأربع (hardws/khalili.js) ---------- */
+var allDone = false;
+function openSheets() {
+  if (!window.GMHardWS) return;
+  if (window.gmUnity) GMControls.freeze(true); /* اللعبة بتستنّى مكانها */
+  cfg.pause(); cbg.pause();
+  GMHardWS.open();
+  var t = setInterval(function () {
+    var r = document.getElementById('hwRoot');
+    if (r && r.style.display === 'block') return;
+    clearInterval(t);
+    if (window.gmUnity) { if (kvLevel < 0) GMControls.freeze(false); }
+    else if (!started) { cfg.play().catch(function () {}); cbg.play().catch(function () {}); }
+  }, 300);
+}
+document.getElementById('gm-ws').onclick = openSheets;
+
 /* ---------- الرئيسية / للخلف / توقف / للأمام ---------- */
 function toast(t) { var e = document.getElementById('ktoast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2200); }
-function seekTo(t) { kfg.currentTime = t; kbg.currentTime = t; kvGo.style.display = 'none'; skipBtn(review || seen(kvLevel)); if (kfg.paused) kfg.play().catch(function () {}); }
+function seekTo(t) { kfg.currentTime = t; kbg.currentTime = t; kvGo.style.display = 'none'; skipBtn(review || kvLevel === 5 || seen(kvLevel)); if (kfg.paused) kfg.play().catch(function () {}); }
 function sceneStart() { return kvLevel === 4 ? REVEAL : (kvLevel === 1 && storyShown && !review) ? STORY_END : 0; }
 function goBack() {
   if (kvLevel < 0) { /* وسط اللعب: منرجع لفيديو المستوى، واللعبة بتستنّى مكانها */
@@ -238,6 +275,7 @@ function goBack() {
   if (prev >= 0) { seekTo(prev); return; }
   if (review) { closeVideo(); return; }
   if (kvLevel === 1 && storyShown) { returnTo = 1; openVideo(0); return; }
+  if (kvLevel === 5) { closeVideo(); return; }
   if (kvLevel === 0 && returnTo < 0) { /* أول القصة: منرجع للغلاف */
     if (!afterStory) { closeVideo(); return; }
     kfg.pause(); kbg.pause(); kv.classList.remove('on'); document.body.classList.remove('vid'); kvLevel = -1; started = false;
@@ -248,6 +286,7 @@ function goBack() {
   seekTo(from);
 }
 function goNext() {
+  if (kvLevel < 0 && allDone) { openSheets(); return; }
   if (kvLevel < 0) { toast('حلّ التحدّي عشان تنتقل للي بعده'); return; }
   var t = kfg.currentTime, next = -1;
   SCENES[kvLevel].forEach(function (s) { if (next < 0 && s > t + 0.4) next = s; });
@@ -264,7 +303,7 @@ kfg.addEventListener('timeupdate', function () {
   var a = kvLevel < 0 ? 0 : sceneStart(), d = kvLevel === 3 ? CUT : (kfg.duration || 0);
   document.querySelector('#kv-prog i').style.width = d > a ? Math.max(0, Math.min(100, 100 * (kfg.currentTime - a) / (d - a))) + '%' : '0';
 });
-setInterval(function () { document.getElementById('kb-next').classList.toggle('off', kvLevel < 0); }, 300);
+setInterval(function () { document.getElementById('kb-next').classList.toggle('off', kvLevel < 0 && !allDone); }, 300);
 
 /* لفّ الجوال وسط الفيديو: منبدّل بين الطولي والعرضي ومنكمّل من نفس الثانية */
 function fixRotation() {
@@ -312,6 +351,10 @@ window.khaliliLevelResult = function (level, score, max, correct, wrong, hints, 
   GMReport.add(names[level] || ('المستوى ' + level), score, max);
 };
 window.khaliliFinished = function (total, max, rank, name) {
+  /* خلّص المستويات كلها: زر «للأمام» بيصير يفتح أوراق العمل */
+  allDone = true;
+  document.getElementById('kb-next').innerHTML = '<b>📝</b>الأوراق';
+  toast('أحسنت! اضغط «الأوراق» لتحلّ أوراق العمل');
   if (!window.GMReport) return;
   GMReport.score(total);
   GMReport.add('المجموع' + (rank ? ' — ' + rank : ''), total, max);
@@ -446,5 +489,7 @@ function start(story) {
 })();
 </script>
 <script src="../gm-report.js" data-game="وصيّة الخليلي"></script>
+<script src="../hardws/khalili.js"></script>
+<script src="../gm-hardws.js" data-bank="khalili" data-manual="1" data-after="0"></script>
 </body>
 </html>

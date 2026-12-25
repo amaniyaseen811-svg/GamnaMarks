@@ -48,12 +48,17 @@
     'sirr-alkhait':   { ws: [['أوراق العمل', "GMHardWS.open()"]] },
     'smurfs':         { pre: "if(typeof skipIntro==='function'){var s=document.getElementById('introScreen');if(s&&s.style.display!=='none')skipIntro()}", ws: [['أوراق العمل', "go(7)"]] },
     'tawjeeh':        { ws: [['ورقة العمل', "document.getElementById('toSheet').click()"]] },
+    'khalili':        { ws: [['أوراق العمل الأربع', "GMHardWS.open()"]] },
     'wiam':           { ws: [['أوراق العمل', "WSS={sheet:1,i:0,score:0,total:0,locked:false};go('ws');renderWS()"]] }
   };
 
   var NOTE = 'إذا رحتي لأوراق العمل بدون ما تلعبي، <b>ما رح تاخدي أي نقاط</b> بمسابقة النقاط — بس علامتك بتنحفظ عند المعلمة.';
 
-  function pageOf(href) { return String(href || '').split(/[?#]/)[0].split('/').pop().replace(/\.html?$/i, ''); }
+  /* لعبة جوّا مجلد (مثل khalili/): اسمها هو اسم المجلد */
+  function pageOf(href) {
+    var p = String(href || '').split(/[?#]/)[0].split('/'), last = p.pop().replace(/\.html?$/i, ''), dir = p.pop() || '';
+    return (!last || last === 'index') && WS[dir] ? dir : last;
+  }
   var PAGE = pageOf(location.pathname) || 'index';
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function run(code) { try { new Function(code)(); return true; } catch (e) { try { console.warn('GMHub', e); } catch (x) {} return false; } }
