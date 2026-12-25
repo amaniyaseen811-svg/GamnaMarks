@@ -743,7 +743,7 @@ function startGame(size){
   clearInterval(G.tid);G.tid=setInterval(tick,1000);
 }
 function tick(){G.time--;updHUD();if(G.time<=0){clearInterval(G.tid);closeModal();results(true)}}
-function updHUD(){const m=Math.max(0,Math.floor(G.time/60)),s=Math.max(0,G.time%60);$('#timer').textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`;$('#timer').classList.toggle('warn',G.time<=60);$('#hearts').textContent='❤️'.repeat(G.hearts)+'🤍'.repeat(3-G.hearts);$('#score').textContent=`⭐ ${G.score}`}
+function updHUD(){const m=Math.max(0,Math.floor(G.time/60)),s=Math.max(0,G.time%60);$('#timer').textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`;$('#timer').classList.toggle('warn',G.time<=60);$('#hearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🤍'.repeat(3-G.hearts);$('#score').textContent=`⭐ ${G.score}`}
 function showChooser(first){
   $('#quiz').hidden=true;$('#chooser').hidden=false;
   $('#buildMsg').innerHTML=first?`<h2>${T('🏗️ حان وقت البناء!')}</h2><p>${T('أنت المهندس الآن.')}<br>${T('أي جزء من فيلا NutriHouse تريد أن تبني أولًا؟')}</p>`:`<h2>${T('ماذا تريد أن تبني الآن؟')}</h2><p>${L('{0} من 7 أقسام ثابتة على الأرض.',G.order.length)}</p>`;
@@ -1472,5 +1472,6 @@ const NHMP=(function(){
 </script>
 <script src="gm-report.js"></script>
 <script src="gm-hardws.js" data-bank="nutrients"></script>
+<script src="gm-plus.js" defer></script>
 </body>
 </html>

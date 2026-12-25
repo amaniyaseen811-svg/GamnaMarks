@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>القصر الملعون</title>
 <style>
@@ -1292,7 +1293,7 @@ function formatTime(sec){
   return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
 }
 
-var cs=0,curS=0,curW=0,lives=2,correct=0,total=0,sIdx=0,aLtrs=[],wsData=[];
+var cs=0,curS=0,curW=0,lives=3,correct=0,total=0,sIdx=0,aLtrs=[],wsData=[];
 var done=JSON.parse(localStorage.getItem('cg5_done')||'{}');
 var NAMES=['شهريار','لبيب','أمير','حورية','ملكانة','جنان','شُجاع'];
 var BOY=[1,2,6];
@@ -1405,7 +1406,7 @@ function clean(s){return s.replace(/[\u064B-\u065F\u0670]/g,'')}
 
 function openStg(i){
   if(!gameStartTime)startGameTimer();
-  curS=i;curW=0;correct=0;lives=2;total=STAGES[i].words.length;wsData=[];
+  curS=i;curW=0;correct=0;lives=3;total=STAGES[i].words.length;wsData=[];
   var s=STAGES[i];var isBoy=BOY.indexOf(i)!==-1;
   document.getElementById('chImg').src=isBoy?BOY_TRAPPED:TRAPPED;
   var lh='<div class="lbox"><h4>💡 '+s.les.t+'</h4><p>'+s.les.p+'</p>';
@@ -1967,5 +1968,6 @@ document.write('<button id="cgBreakBtn" onclick="cgToggleBreak()" style="positio
 <script src="hardws/lang-math.js"></script>
 <script src="hardws/basic.js"></script>
 <script src="gm-hardws.js" data-bank="diminutive" data-after="1"></script>
+<script src="gm-plus.js" defer></script>
 </body>
 </html>

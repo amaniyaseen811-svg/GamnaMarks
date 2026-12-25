@@ -200,6 +200,7 @@ body.cchost .hud:not(.cconly),body.cchost .prog,body.cchost .actions:not(.cconly
     <div class="lv" onclick="startLevel(1)"><b>المستوى ١ – الجندي (سهل)</b><br>أسماء المعلومات مكتوبة على القطع، والمربعات المسموحة مضاءة، ولا جمل خاطئة.</div>
     <div class="lv" onclick="startLevel(2)"><b>المستوى ٢ – الحصان (متوسط)</b><br>الأسماء مخفية؛ تذكّري من يحمل ماذا. المربعات المسموحة مضاءة، وتظهر جمل خاطئة.</div>
     <div class="lv" onclick="startLevel(3)"><b>المستوى ٣ – الوزير (صعب)</b><br>الأسماء مخفية، لا إضاءة للمربعات، جمل خاطئة، و٤٠ ثانية لكل جملة.</div>
+<div class="lv" onclick="startLevel(4)"><b>المستوى ٤ – الملك (الأصعب)</b><br>الجمل غير مرتّبة، وفيها جمل فخّ أصعب، و٢٠ ثانية فقط لكل جملة، وثلاثة أخطاء تُنهي اللعبة.</div>
   </div>
 </section>
 
@@ -393,6 +394,14 @@ const CARDS={
   'تنفصل خليتان جديدتان، لكل منهما نواة ونصيب من السيتوبلازم والعضيات، وتبدآن دورة جديدة من G1.']}
 };
 const LEARN_ORDER=['R1','K','P1','P2','P3','N1','P4','P5','P6','P7','P8','R2','B1','Q','B2','N2'];
+/* المستوى الرابع: جمل فخّ أصعب، والجمل كلها غير مرتّبة */
+const CLUES4=[
+{o:null,t:'في الطور الانفصالي يبقى عدد الكروموسومات في خلية الإنسان 46 كما كان في الاستوائي.',fix:'خطأ! بعد انفصال الكروماتيدات يصير العدد مؤقتًا 92، منها 46 عند كل قطب.'},
+{o:null,t:'كمية DNA في نهاية G1 ضعف كميتها في نهاية S.',fix:'خطأ! العكس: تتضاعف كمية DNA في طور S، فتكون في نهايته ضعف ما كانت عليه في G1.'},
+{o:null,t:'تنقسم الخلية النباتية بتخصّر غشائها من الخارج إلى الداخل.',fix:'خطأ! في النباتية تتكوّن صفيحة خلوية من الوسط نحو الخارج، أما التخصّر ففي الحيوانية.'},
+{o:null,t:'يختفي الغلاف النووي في الطور النهائي لتخرج الكروموسومات.',fix:'خطأ! يختفي الغلاف النووي في التمهيدي، ويتكوّن من جديد في النهائي.'},
+{o:null,t:'الخليتان الناتجتان من الانقسام المتساوي تحمل كل منهما نصف المادة الوراثية للخلية الأم.',fix:'خطأ! كل خلية ناتجة تحمل نسخة كاملة مطابقة للخلية الأم.'}
+];
 const CLUES=[
  {o:'R1',t:'رحلة تبدأ بتكوّن الخلية وتنتهي بانقسامها، ومعظمها استعداد.'},
  {o:'K', t:'أنا السرّ الذي تحميه الخلية، أكون خيوطًا ثم أتكثّف.'},
@@ -503,11 +512,11 @@ const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
 let S={};
 function newGame(lv){
  initBoard();
- const clues=CLUES.filter(c=>lv>1||c.o);
+ const clues=lv===4?CLUES.concat(CLUES4).sort(()=>Math.random()-.5):CLUES.filter(c=>lv>1||c.o);
  S={lv,clues,ci:0,score:0,lost:0,sel:null,last:null,busy:true,over:false,time:40};
- document.getElementById('lvTitle').textContent=['','المستوى ١ – الجندي','المستوى ٢ – الحصان','المستوى ٣ – الوزير'][lv];
+ document.getElementById('lvTitle').textContent=['','المستوى ١ – الجندي','المستوى ٢ – الحصان','المستوى ٣ – الوزير','المستوى ٤ – الملك'][lv];
  document.getElementById('clueTot').textContent=clues.length;
- document.getElementById('timerBox').style.display=lv===3?'':'none';
+ document.getElementById('timerBox').style.display=lv>=3?'':'none';
  document.getElementById('btnFalse').style.display=lv===1?'none':'';
  updHud();go('game');if(!G3.ok&&G3.init)G3.init();if(G3.fit)setTimeout(G3.fit,50);render();
  document.getElementById('clueText').textContent='ارمي قطعة النقود لتحديد من يبدأ';
@@ -535,6 +544,7 @@ function updHud(){
 function cur(){return S.clues[S.ci]}
 function nextClue(){
  if(S.over)return;
+ if(S.lv===4&&(S.slips||0)>=3)return endGame('slips');
  if(S.ci>=S.clues.length){return endGame('done')}
  S.busy=false;S.sel=null;updHud();
  const c=cur();
@@ -547,11 +557,11 @@ function nextClue(){
   showCard(c.o,'صاحبة هذه البطاقة خرجت من الرقعة، لكن معلومتها باقية: اقرئيها.',()=>{S.ci++;afterPlayer()});
   return;
  }
- if(S.lv===3)startTimer();
+ if(S.lv>=3)startTimer();
 }
 function ownerSq(id){return B.findIndex(p=>p&&p.c==='w'&&p.id===id)}
 let TM=null;
-function startTimer(){stopTimer();S.time=40;document.getElementById('timer').textContent=S.time;TM=setInterval(()=>{S.time--;document.getElementById('timer').textContent=S.time;if(S.time<=0){stopTimer();timeUp()}},1000)}
+function startTimer(){stopTimer();S.time=S.lv===4?20:40;document.getElementById('timer').textContent=S.time;TM=setInterval(()=>{S.time--;document.getElementById('timer').textContent=S.time;if(S.time<=0){stopTimer();timeUp()}},1000)}
 function stopTimer(){if(TM){clearInterval(TM);TM=null}}
 function timeUp(){if(S.busy)return;S.busy=true;const c=cur();setMsg('انتهى الوقت! ضاعت النقطة.','bad');
  if(c.o)showCard(c.o,'انتهى الوقت. هذه صاحبة الجملة:',()=>{S.ci++;afterPlayer()});
@@ -608,7 +618,7 @@ function tap(i){
  setTimeout(()=>showCard(c.o,'✔️ صحيح! اقرئي بطاقتك:',()=>{S.ci++;afterPlayer()}),G3.ok?900:0);
 }
 function selMsg(p){const N={P:'الجندي',R:'القلعة',B:'الفيل',N:'الحصان',Q:'الوزير',K:'الملك'}[p.t];setMsg(S.lv===1?`اخترتِ ${N}: ${CARDS[p.id].title}`:`اخترتِ ${N}`,'')}
-function removeW(sq){if(B[sq]&&B[sq].t==='K'){S.score=Math.max(0,S.score-2);S.sel=null;render();updHud();return}B[sq]=null;S.lost++;S.sel=null;S.score=Math.max(0,S.score-1);render();updHud()}
+function removeW(sq){if(B[sq]&&B[sq].t==='K'){S.score=Math.max(0,S.score-2);S.sel=null;render();updHud();return}B[sq]=null;S.lost++;S.sel=null;S.score=Math.max(0,S.score-1);S.slips=(S.slips||0)+1;render();updHud()}
 function pressBlocked(){
  if(S.busy||S.over)return;stopTimer();S.busy=true;const c=cur();
  if(!c.o){setMsg('لا! الجملة خاطئة علميًا، وكان عليكِ اختيار «معلومة خاطئة».','bad');return showFix(c,()=>{S.ci++;afterPlayer()})}
@@ -626,6 +636,7 @@ function afterPlayer(){
  if(S.over)return;
  const bm=allLegal(B,'b');
  if(bm.length===0){return endGame(inCheck(B,'b')?'win':'draw')}
+ if(S.lv===4&&(S.slips||0)>=3)return endGame('slips');
  if(S.ci>=S.clues.length){return endGame('done')}
  S.busy=true;document.getElementById('turnInfo').textContent='الفريق المنافس يتحرك…';
  setTimeout(()=>{aiMove();if(S.over)return;setTimeout(()=>{if(S.over)return;
@@ -655,11 +666,11 @@ function showFix(c,cb){
 }
 function endGame(kind){
  S.over=true;S.endKind=kind;stopTimer();updHud();document.getElementById('progBar').style.width='100%';
- const t={win:'🏆 كش مات! أسقطتِ ملك المنافس.',lose:'💔 سقط ملكك… لم تُحمَ المادة الوراثية!',draw:'🤝 تعادل: لا حركات متاحة.',done:'🎉 انتهت جمل المستوى!',time:'⏰ انتهت الثلاثون دقيقة! هذه نتيجتك.'}[kind];
+ const t={win:'🏆 كش مات! أسقطتِ ملك المنافس.',lose:'💔 سقط ملكك… لم تُحمَ المادة الوراثية!',draw:'🤝 تعادل: لا حركات متاحة.',done:'🎉 انتهت جمل المستوى!',slips:'💔 ثلاثة أخطاء تُنهي المستوى الرابع! راجعي البطاقات وحاولي من جديد.',time:'⏰ انتهت الثلاثون دقيقة! هذه نتيجتك.'}[kind];
  try{const k='cellchess_best_'+S.lv;const old=+localStorage.getItem(k)||0;if(S.score>old)localStorage.setItem(k,S.score)}catch(e){}
  openModal(`<h2>${t}</h2><p>نقاطك: <b>${S.score}</b> — خرج منك: <b>${S.lost}</b></p><button class="big" style="margin-top:12px" onclick="closeModal();showCup()">🏆 استلمي الكأس ←</button>`);
 }
-function confirmExit(){stopTimer();openModal(`<h2>الخروج من اللعبة؟</h2><div class="grid2" style="margin-top:10px"><button onclick="closeModal();S.over=true;go('home')">نعم</button><button class="sec" onclick="closeModal();if(S.lv===3&&!S.busy)startTimer()">متابعة اللعب</button></div>`)}
+function confirmExit(){stopTimer();openModal(`<h2>الخروج من اللعبة؟</h2><div class="grid2" style="margin-top:10px"><button onclick="closeModal();S.over=true;go('home')">نعم</button><button class="sec" onclick="closeModal();if(S.lv>=3&&!S.busy)startTimer()">متابعة اللعب</button></div>`)}
 function setMsg(t,c){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+c}
 function openModal(h){document.getElementById('modalBox').innerHTML=h;document.getElementById('modal').classList.add('on')}
 function closeModal(){document.getElementById('modal').classList.remove('on')}
@@ -924,7 +935,7 @@ function hotseat(){
  const b=(document.getElementById('pn1').value.trim()||(d?'اللاعبة الثانية':'الفريق الثاني'));
  MODE.players=[{n:a,s:0},{n:b,s:0}];closeModal();go('levels');
 }
-function clueCount(lv){return CLUES.filter(c=>lv>1||c.o).length}
+function clueCount(lv){return lv===4?CLUES.length+CLUES4.length:CLUES.filter(c=>lv>1||c.o).length}
 function startLevel(lv){
  LASTLV=lv;
  if(MODE.online&&window.GMLive){
@@ -997,7 +1008,7 @@ setInterval(function(){
 
 /* --- نهاية الجولة: الكأس --- */
 function showCup(){
- const t={win:'🏆 كش مات! أسقطتِ ملك المنافس',lose:'سقط الملك… لكن معلوماتك ربحت',draw:'🤝 تعادل',done:'🎉 أنهيتِ جمل المستوى',time:'⏰ انتهت الثلاثون دقيقة'}[S.endKind]||'🎉 أحسنتِ';
+ const t={win:'🏆 كش مات! أسقطتِ ملك المنافس',lose:'سقط الملك… لكن معلوماتك ربحت',draw:'🤝 تعادل',done:'🎉 أنهيتِ جمل المستوى',slips:'💔 ثلاثة أخطاء تُنهي المستوى الرابع! راجعي البطاقات وحاولي من جديد.',time:'⏰ انتهت الثلاثون دقيقة'}[S.endKind]||'🎉 أحسنتِ';
  document.getElementById('cupTitle').textContent=t;
  let material=0;B.forEach(p=>{if(p&&p.c==='w'&&p.t!=='K')material++});
  document.getElementById('cupText').innerHTML=`<p>${S.exam?'📝 امتحان الصف — '+esc(MODE.name)+'<br>':''}المستوى ${S.lv} · النقاط: <b>${S.score}</b><br>جمل صحيحة: <b>${S.ok}</b> من ${S.clues.length} · قطعك الباقية: <b>${material}</b> من 15</p>`;
@@ -1345,5 +1356,6 @@ ccStart=function(){reviewThen(()=>_ccStart0(),'اعرضي البطاقات عل�
 </script>
 <script src="gm-report.js"></script>
 <script src="gm-live.js"></script>
+<script src="gm-plus.js" defer></script>
 </body>
 </html>

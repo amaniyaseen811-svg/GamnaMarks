@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>مغامرة كوزيت النحوية | PlayVerse</title>
 <meta name="theme-color" content="#0e1230">
@@ -1277,7 +1278,7 @@ input.wsin.no{border-color:var(--red);background:#3a1414}
     <p>⏳ <b>وقت المغامرة:</b> ٣٠ دقيقة تنازلية لكل مستوى، تظهر أعلى الشاشة.</p>
     <p>⏱️ <b>وقت السؤال:</b> ٢٠ ثانية تنازلية، والسرعة تزيد نقاطك.</p>
     <p>⏸️ <b>الإيقاف المؤقت:</b> زر ⏸️ يوقف كل المؤقتات.</p>
-    <p>❤️ <b>القلوب:</b> ٤ قلوب، وكل خطأ يُقرّب تينارديه من كوزيت.</p>
+    <p>❤️ <b>القلوب:</b> ٣ قلوب، وكل خطأ يُقرّب تينارديه من كوزيت.</p>
     <p>🔥 <b>السلسلة:</b> ٣ إجابات صحيحة متتالية = نقاط مضاعفة.</p>
     <p>🕯️ <b>الشمعة:</b> ٣ مساعدات تحذف إجابتين خاطئتين.</p>
     <p>🏠 ↩ <b>التنقّل:</b> زر الرئيسية وزر الرجوع في أعلى الشاشة دائماً.</p>
@@ -1794,11 +1795,11 @@ $('quizMap').onclick=()=>{SFX.click();clearInterval(S.qTimer);renderMap();jump('
 
 /* ============ STAGE / QUIZ ============ */
 function startStage(i){
-  S.stage=i;S.qi=0;S.lives=4;S.right=0;S.hints=3;S.combo=0;S.stagePts=0;S.score=0;S.marks=[];
+  S.stage=i;S.qi=0;S.lives=3;S.right=0;S.hints=3;S.combo=0;S.stagePts=0;S.score=0;S.marks=[];
   const st=STAGES[i];
   playStory(Object.assign({},st.intro,{img:st.img}),'المرحلة '+(i+1)+' • '+st.title,()=>renderQ());
 }
-function renderHearts(){$('hearts').innerHTML=[0,1,2,3].map(n=>'<span class="heart '+(n<S.lives?'':'gone')+'">❤️</span>').join('');}
+function renderHearts(){$('hearts').innerHTML=[0,1,2].map(n=>'<span class="heart '+(n<S.lives?'':'gone')+'">❤️</span>').join('');}
 function renderSegs(){
   $('segs').innerHTML=Array.from({length:QPS},(_,i)=>
     '<div class="seg '+(i<S.qi?(S.marks[i]===1?'ok':'bad'):(i===S.qi?'now':''))+'"></div>').join('');
@@ -2238,5 +2239,6 @@ renderLevels();syncPauseBtn();
 <script src="gm-report.js"></script>
 <script src="hardws/lang-math.js"></script>
 <script src="gm-hardws.js" data-bank="grammar"></script>
+<script src="gm-plus.js" defer></script>
 </body>
 </html>

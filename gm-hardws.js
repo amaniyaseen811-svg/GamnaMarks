@@ -551,7 +551,9 @@
     return true;
   }
 
-  window.GMHardWS = { unlock: unlock, open: function () { if (!getBank()) return; build(); openNext(); }, bank: BANK_KEY };
+  window.GMHardWS = { unlock: unlock, open: function () { if (!getBank()) return; build(); openNext(); }, bank: BANK_KEY,
+    /* كل أسئلة الدرس لبوابات التحدّي (gm-plus.js) */
+    sets: function () { var b = getBank(), s = (window.GMHardWSBasic || {})[BANK_KEY] || {}; return b ? { s1: s.s1, s2: s.s2, s3: b.s3, s4: b.s4, ltr: b.ltr } : null; } };
 
   function init() {
     var n = 0;

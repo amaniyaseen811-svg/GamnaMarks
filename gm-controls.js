@@ -20,6 +20,7 @@
   /* ---- المؤقتات: setTimeout / setInterval ---- */
   var _setTimeout = window.setTimeout.bind(window);
   var _setInterval = window.setInterval.bind(window);
+  var _native = { setTimeout: _setTimeout, setInterval: _setInterval };
   window.setTimeout = function (fn, ms) {
     var args = Array.prototype.slice.call(arguments, 2);
     if (typeof fn !== 'function') return _setTimeout.apply(window, arguments);
@@ -105,7 +106,14 @@
     if (!paused) { var f = queuedFrames; queuedFrames = []; f.forEach(function (cb) { window.requestAnimationFrame(cb); }); }
   }
 
-  window.GMControls = { freeze: freezeGame, isFrozen: function () { return frozen; }, goHome: function () { goHome(); }, pause: pauseGame, resume: resumeGame, isPaused: function () { return paused; } };
+  /* توقيف مؤقتات اللعبة وحركتها بدون شاشة التوقف (شاشات gm-plus.js: المستويات وبوابات التحدّي) */
+  var held = false;
+  function holdGame(on) {
+    on = !!on; if (on === held) return;
+    if (on) { if (paused) return; held = true; paused = true; suspendedCtxs = []; audioCtxs.forEach(function (c) { if (c.state === 'running') { try { c.suspend(); suspendedCtxs.push(c); } catch (e) {} } }); return; }
+    held = false; pausedMedia = []; resumeGame();
+  }
+  window.GMControls = { native: _native, hold: holdGame, freeze: freezeGame, isFrozen: function () { return frozen; }, goHome: function () { goHome(); }, pause: pauseGame, resume: resumeGame, isPaused: function () { return paused; } };
 
   /* ---- الواجهة ---- */
   var overlay, goHome = function () { location.href = HOME_URL; };

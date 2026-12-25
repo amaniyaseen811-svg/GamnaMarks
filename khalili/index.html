@@ -359,7 +359,7 @@ window.khaliliFinished = function (total, max, rank, name) {
   GMReport.score(total);
   GMReport.add('المجموع' + (rank ? ' — ' + rank : ''), total, max);
   GMReport.trophy();
-  setTimeout(function () { try { GMReport.finish(); } catch (e) {} }, 12000);
+  if (!window.GMPlus) setTimeout(function () { try { GMReport.finish(); } catch (e) {} }, 12000); /* مع gm-plus: الكأس ← المارد ← أوراق العمل */
 };
 
 /* ---------- تحميل يونتي ---------- */
@@ -491,5 +491,6 @@ function start(story) {
 <script src="../gm-report.js" data-game="وصيّة الخليلي"></script>
 <script src="../hardws/khalili.js"></script>
 <script src="../gm-hardws.js" data-bank="khalili" data-manual="1" data-after="0"></script>
+<script src="../gm-plus.js" defer></script>
 </body>
 </html>
