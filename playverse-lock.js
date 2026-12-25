@@ -9,7 +9,6 @@
 
   /* ---------- إعدادات تقدرين تغيّريها ---------- */
   var SECRET       = 'PV#2026$amani!qareb';        // نفس القيمة في صفحة توليد الأكواد
-  var TEACHER_PASS = 'amani2026';                   // كلمة سر المعلمة (فتح دائم)
   var WHATSAPP     = '972594090764';                // رقم التواصل
   var TRIAL_DAYS   = 60;                            // التجربة المجانية (0 = بدون تجربة)
   var EPOCH        = Date.UTC(2026, 0, 1);          // بداية حساب التواريخ
@@ -313,7 +312,7 @@
     });
 
     wrap.querySelector('#pvPassGo').addEventListener('click', function () {
-      if (wrap.querySelector('#pvPass').value === TEACHER_PASS) {
+      if (gmPass(wrap.querySelector('#pvPass').value)) {
         save({ forever: true, kind: 'T', tier: 'F', since: today() });
         applyOfflineMode('F');
         unlock();

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1019,7 +1019,6 @@ body{background:#fff}main{padding:0}}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1151,7 +1150,7 @@ body{background:#fff}main{padding:0}}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -1448,7 +1447,7 @@ var QAR=[{"f": 1, "t": "mc", "q": "ماذا ينصّ المبدأ الأساسي
 var CUP_SVG="<svg viewBox=\"0 0 200 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\">\n<defs>\n<linearGradient id=\"g1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#fff3c4\"/><stop offset=\".45\" stop-color=\"#f5b433\"/>\n<stop offset=\"1\" stop-color=\"#a5741a\"/></linearGradient>\n<radialGradient id=\"g2\" cx=\".5\" cy=\".3\"><stop offset=\"0\" stop-color=\"#fff8dd\" stop-opacity=\".95\"/>\n<stop offset=\"1\" stop-color=\"#f5b433\" stop-opacity=\"0\"/></radialGradient>\n</defs>\n<ellipse cx=\"100\" cy=\"196\" rx=\"66\" ry=\"12\" fill=\"#000\" opacity=\".45\"/>\n<circle class=\"gleam\" cx=\"100\" cy=\"72\" r=\"66\" fill=\"url(#g2)\"/>\n<path d=\"M52 28h96v40c0 30-21 54-48 54S52 98 52 68z\" fill=\"url(#g1)\" stroke=\"#7d5510\" stroke-width=\"2.5\"/>\n<path d=\"M52 40H32a20 20 0 0 0 0 40h10\" fill=\"none\" stroke=\"url(#g1)\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n<path d=\"M148 40h20a20 20 0 0 1 0 40h-10\" fill=\"none\" stroke=\"url(#g1)\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n<rect x=\"92\" y=\"122\" width=\"16\" height=\"30\" fill=\"url(#g1)\" stroke=\"#7d5510\" stroke-width=\"2\"/>\n<path d=\"M66 152h68l8 26H58z\" fill=\"url(#g1)\" stroke=\"#7d5510\" stroke-width=\"2.5\"/>\n<rect x=\"48\" y=\"178\" width=\"104\" height=\"14\" rx=\"4\" fill=\"url(#g1)\" stroke=\"#7d5510\" stroke-width=\"2.5\"/>\n<path d=\"M100 44l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z\" fill=\"#fffbe8\" opacity=\".92\"/>\n<path class=\"gleam\" d=\"M70 36c-6 16-4 34 6 48\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" opacity=\".55\" stroke-linecap=\"round\"/>\n</svg>";
 var GENIE_SVG="<svg viewBox=\"0 0 200 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\">\n<defs>\n<linearGradient id=\"b1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#7ef0ff\"/><stop offset=\".6\" stop-color=\"#2ba7c4\"/>\n<stop offset=\"1\" stop-color=\"#0f5c66\" stop-opacity=\".25\"/></linearGradient>\n<linearGradient id=\"b2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#ffd98a\"/><stop offset=\"1\" stop-color=\"#a5741a\"/></linearGradient>\n<radialGradient id=\"b3\" cx=\".5\" cy=\".5\"><stop offset=\"0\" stop-color=\"#9ff6ff\" stop-opacity=\".55\"/>\n<stop offset=\"1\" stop-color=\"#54e0ef\" stop-opacity=\"0\"/></radialGradient>\n</defs>\n<ellipse cx=\"100\" cy=\"204\" rx=\"58\" ry=\"10\" fill=\"#000\" opacity=\".45\"/>\n<circle class=\"gleam\" cx=\"100\" cy=\"96\" r=\"80\" fill=\"url(#b3)\"/>\n<g class=\"genie\">\n<path d=\"M100 176c-14-16-6-30 2-40 9-11 12-22 6-32 16 6 24 20 20 34-3 11-10 18-8 28 1 6 5 9 10 10z\" fill=\"url(#b1)\" opacity=\".85\"/>\n<ellipse cx=\"100\" cy=\"86\" rx=\"30\" ry=\"27\" fill=\"url(#b1)\"/>\n<path d=\"M74 74c8-14 44-14 52 0-6-16-20-24-26-24s-20 8-26 24z\" fill=\"#0d4d5c\" opacity=\".8\"/>\n<path d=\"M70 72h60l-6-12a24 24 0 0 0-48 0z\" fill=\"url(#b2)\"/>\n<circle cx=\"100\" cy=\"56\" r=\"6\" fill=\"#fff3c4\"/>\n<ellipse cx=\"90\" cy=\"86\" rx=\"4.5\" ry=\"5.5\" fill=\"#04222b\"/>\n<ellipse cx=\"110\" cy=\"86\" rx=\"4.5\" ry=\"5.5\" fill=\"#04222b\"/>\n<path d=\"M90 100q10 9 20 0\" stroke=\"#04222b\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n<path d=\"M64 112q36-16 72 0-14 18-36 18t-36-18z\" fill=\"url(#b1)\" opacity=\".9\"/>\n<path d=\"M58 118c-10 4-14 12-10 18\" stroke=\"#7ef0ff\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" opacity=\".85\"/>\n<path d=\"M142 118c10 4 14 12 10 18\" stroke=\"#7ef0ff\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" opacity=\".85\"/>\n</g>\n<path d=\"M56 190h88c4 0 6-3 5-7l-4-14c-1-4-4-6-8-6H63c-4 0-7 2-8 6l-4 14c-1 4 1 7 5 7z\" fill=\"url(#b2)\" stroke=\"#7d5510\" stroke-width=\"2\"/>\n<path d=\"M144 172c12-2 20 2 22 8-8 1-14-1-20-4z\" fill=\"url(#b2)\" stroke=\"#7d5510\" stroke-width=\"1.6\"/>\n<circle class=\"gleam\" cx=\"100\" cy=\"163\" r=\"7\" fill=\"#fff8dd\" opacity=\".9\"/>\n</svg>";
 
-var COLL='archimedes_results', TEACHER_PW='amani2026';
+var COLL='archimedes_results';
 var TOTAL_MS=30*60*1000, MAX_PAUSE=2, PAUSE_SEC=20, MAX_LIVES=3;
 
 /* ---------- Firebase ---------- */
@@ -2019,7 +2018,7 @@ function openBoard(){
   });
 }
 function tcEnter(){
-  if($('tcPw').value!==TEACHER_PW){$('tcPw').style.borderColor='var(--rust)';$('tcPw').value='';return}
+  if(!gmPass($('tcPw').value)){$('tcPw').style.borderColor='var(--rust)';$('tcPw').value='';return}
   $('tcLogin').style.display='none';$('tcPanel').style.display='block';
   $('tcBody').innerHTML='<p class="tiny center">'+T('loading')+'</p>';
   loadResults(function(){

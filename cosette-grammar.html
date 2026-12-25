@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -984,7 +984,6 @@ input.wsin.no{border-color:var(--red);background:#3a1414}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1116,7 +1115,7 @@ input.wsin.no{border-color:var(--red);background:#3a1414}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -1937,7 +1936,7 @@ $('resetProg').onclick=()=>{if(confirm('هل تريد مسح كل التقدم؟
 const FIREBASE_CONFIG={apiKey:"AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y",authDomain:"cursed-castle-bb43b.firebaseapp.com",
   projectId:"cursed-castle-bb43b",storageBucket:"cursed-castle-bb43b.firebasestorage.app",
   messagingSenderId:"458563878259",appId:"1:458563878259:web:715ce9f960b2972ccd9906"};
-const ROOMS='cosette-rooms', TPASS='amani2026';
+const ROOMS='cosette-rooms';
 let RM={db:null,code:null,id:null,name:'',isTeacher:false,visible:'all',level:0,unsub:null,on:false,data:null,started:false};
 
 function fbInit(){
@@ -1967,7 +1966,7 @@ $('tVall').onclick=()=>{tVis='all';$('tVall').classList.add('sel');$('tVteach').
 $('tVteach').onclick=()=>{tVis='teacher';$('tVteach').classList.add('sel');$('tVall').classList.remove('sel');SFX.click()};
 
 $('tCreate').onclick=async()=>{
-  if($('tPass').value.trim()!==TPASS){alert('كلمة السر غير صحيحة');return;}
+  if(!gmPass($('tPass').value.trim())){alert('كلمة السر غير صحيحة');return;}
   const nm=$('tName').value.trim()||'صفّي';
   $('tCreate').disabled=true;$('tCreate').textContent='🔄 جاري الإنشاء…';
   const db=await waitDb(9000);

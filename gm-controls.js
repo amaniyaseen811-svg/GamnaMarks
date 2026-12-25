@@ -7,6 +7,29 @@
   /* data-home: للألعاب اللي جوّا مجلد (مثلاً ../index.html) */
   var HOME_URL = (document.currentScript && document.currentScript.getAttribute('data-home')) || 'index.html';
   /* data-gm="home,pause" يحدد أي زر يظهر (بدونه يظهر الاثنين) */
+  /* data-dock="1": صفحات بتنزل لتحت — على الجوال الأزرار بشريط لحالها، والصفحة بتترك إلها مكان، فما بتغطي سؤال ولا وقت */
+  var DOCK = !!(document.currentScript && document.currentScript.getAttribute('data-dock'));
+  if (DOCK) {
+    document.documentElement.classList.add('gmDock');
+    var dk = document.createElement('style');
+    dk.textContent =
+      '@media (max-width:899px) and (orientation:portrait){' +
+      'html.gmDock body{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}' +
+      'html.gmDock body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));background:#0b1130;border-top:1px solid rgba(255,255,255,.22);z-index:2147482650;pointer-events:none}' +
+      'html.gmDock #gmCtl{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none;flex-direction:row;gap:8px}' +
+      'html.gmDock #gmhBtn{left:108px;bottom:calc(7px + env(safe-area-inset-bottom))}' +
+      'html.gmDock #gmRepBtn{left:160px;bottom:calc(7px + env(safe-area-inset-bottom))}' +
+      'html.gmDock #gpBar{left:auto;right:8px;transform:none;bottom:calc(13px + env(safe-area-inset-bottom));z-index:2147482660;padding:3px 9px;gap:6px;font-size:13px}' +
+      'html.gmDock #gmlChip{top:auto;right:56px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147482655;padding:5px 9px;font-size:.8rem;max-width:122px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      'html.gmDock #gpMus{position:fixed!important;top:auto!important;left:auto!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;z-index:2147483600!important}' +
+      'html.gmDock .gml-ov,html.gmDock .modal{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}' +
+      '@media (max-width:1100px) and (orientation:landscape){html.gmDock #gmlChip{top:112px;left:5px;right:auto;width:52px;padding:4px 2px;border-radius:12px;font-size:.66rem;line-height:1.35;text-align:center;box-sizing:border-box}html.gmDock #gmCtl{top:12px;transform:none}}' +
+      '@media (max-width:919px) and (orientation:landscape){' +
+      'html.gmDock body{padding-left:calc(56px + env(safe-area-inset-left))!important;padding-bottom:40px!important}' +
+      'html.gmDock #gmCtl{top:12px;transform:none}' +
+      'html.gmDock .gml-ov,html.gmDock .modal{padding-left:62px}}';
+    (document.head || document.documentElement).appendChild(dk);
+  }
   var cfg = ((document.currentScript && document.currentScript.getAttribute('data-gm')) || 'home,pause').split(',');
   var SHOW_HOME = cfg.indexOf('home') > -1, SHOW_PAUSE = cfg.indexOf('pause') > -1;
   var paused = false;

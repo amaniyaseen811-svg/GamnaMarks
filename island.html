@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><script src="gm-pass.js"></script><meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>الجزيرة المسحورة</title><style>*{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Tajawal,Arial,sans-serif;background:#050010;color:#fff;direction:rtl;overflow-x:hidden}
 .pg{display:none;min-height:100vh;flex-direction:column;align-items:center}
@@ -835,7 +835,6 @@ body{font-family:Tajawal,Arial,sans-serif;background:#050010;color:#fff;directio
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -945,7 +944,7 @@ body{font-family:Tajawal,Arial,sans-serif;background:#050010;color:#fff;directio
     bT.onclick = function () {
       var v = name(); if (!v) return;
       var pw = prompt('كلمة سر المعلمة:');
-      if (pw !== TEACHER_PASS) { if (pw !== null) toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pw)) { if (pw !== null) toast('كلمة السر غير صحيحة'); return; }
 
       var saved = lsGet(LS_TROOM);
       var code = saved;

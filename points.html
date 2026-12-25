@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GamnaMarks — مسابقة النقاط (صفحة المعلمة)</title>
@@ -87,7 +87,6 @@
 
 <script>
 (function(){
-  var PASS='amani2026';
   var PROJECT='cursed-castle-bb43b', API_KEY='AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y';
   var DOCS='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
   var COLL='gm_points';
@@ -213,7 +212,7 @@
   $('search').oninput=render;
   $('reload').onclick=load;
   function enter(){
-    if($('pw').value===PASS){try{sessionStorage.setItem('gm_pts_t','1');localStorage.setItem('gm_teacher','1')}catch(e){}$('login').style.display='none';$('app').style.display='block';load()}
+    if(gmPass($('pw').value)){try{sessionStorage.setItem('gm_pts_t','1');localStorage.setItem('gm_teacher','1')}catch(e){}$('login').style.display='none';$('app').style.display='block';load()}
     else $('pwNote').textContent='كلمة السر غلط';
   }
   $('pwGo').onclick=enter;$('pw').onkeydown=function(e){if(e.key==='Enter')enter()};

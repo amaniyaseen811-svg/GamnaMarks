@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>شطرنج الانقسام – لعبة انقسام الخلية</title>
-<script src="gm-controls.js"></script>
+<script src="gm-controls.js?v=4" data-dock="1"></script>
 <style>
 :root{
   --bg:#0f1b2d; --panel:#16263f; --panel2:#1d3252; --ink:#f3f6fb; --muted:#a9b8d0;
@@ -940,7 +940,7 @@ function startLevel(lv){
  LASTLV=lv;
  if(MODE.online&&window.GMLive){
   try{GMLive.leave()}catch(e){}
-  GMLive.open({game:'cellchess',total:clueCount(lv),lvl:'normal',modes:MODE.modes,
+  GMLive.open({game:'cellchess',words:{go:'بتكمّل لوح الشطرنج',goN:'بإكمال لوح الشطرنج',did:'كمّلت لوح الشطرنج',you:'كمّلتي لوح الشطرنج',all:'يكمّل لوح الشطرنج',team:'كمّل لوح الشطرنج',bridge:'لوح الفريق',bicon:'♟️',build:'بتكمّل',built:'كمّلت',i0:'🔬',im:'🧬',ig:'👑'},total:clueCount(lv),lvl:'normal',modes:MODE.modes,
    onStart:function(cfg){try{GMLive.refresh()}catch(e){}newGame(lv)},
    onBack:function(){go('levels')}});
   return;

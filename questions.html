@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أسئلة الطالبات — GamnaMarks</title>
@@ -73,7 +73,7 @@ button.red{background:#b91c1c}
 </div>
 
 <script>
-var PROJECT='cursed-castle-bb43b',API_KEY='AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y',PASS='amani2026';
+var PROJECT='cursed-castle-bb43b',API_KEY='AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y';
 var DOCS='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
 var Q=[],B=[],cur='new';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -84,7 +84,7 @@ function patch(coll,id,obj){var fields={},mask=[];Object.keys(obj).forEach(funct
 function all(coll){return fetch(DOCS+':runQuery?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],limit:1000}})})
   .then(function(r){return r.ok?r.json():[]}).then(function(rows){return(rows||[]).filter(function(x){return x.document}).map(function(x){var o=unf(x.document.fields);o._id=x.document.name.split('/').pop();return o})})}
 function fmt(iso){try{var d=new Date(iso);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){return''}}
-function unlock(){if(document.getElementById('pw').value.trim()===PASS){sessionStorage.setItem('gmq_ok','1');start()}else document.getElementById('lockMsg').textContent='كلمة السر غلط'}
+function unlock(){if(gmPass(document.getElementById('pw').value.trim())){sessionStorage.setItem('gmq_ok','1');start()}else document.getElementById('lockMsg').textContent='كلمة السر غلط'}
 function start(){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';load()}
 if(sessionStorage.getItem('gmq_ok')==='1'||localStorage.getItem('gm_teacher')==='1')start();
 document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});

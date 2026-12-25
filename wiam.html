@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -1204,7 +1204,6 @@ html[dir="ltr"] .narr{border-inline-start:6px solid var(--royal)}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1336,7 +1335,7 @@ html[dir="ltr"] .narr{border-inline-start:6px solid var(--royal)}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -1723,7 +1722,6 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "458563878259",
   appId: "1:458563878259:web:715ce9f960b2972ccd9906"
 };
-const TEACHER_PASSWORD = "amani2026";
 const ROOM_COLLECTION  = "forgiveness_rooms";
 
 /* ---------- 2) الصور ---------- */
@@ -2463,7 +2461,7 @@ function initFB(){
   catch(e){ console.warn(e); return false; }
 }
 function tLogin(){
-  if($('tpass').value!==TEACHER_PASSWORD){ toast("كلمة المرور غير صحيحة"); return; }
+  if(!gmPass($('tpass').value)){ toast("كلمة المرور غير صحيحة"); return; }
   if(!initFB()){ toast("أضيفي إعدادات Firebase في أعلى الملف"); return; }
   $('tLogin').classList.add('hidden'); $('tBoard').classList.remove('hidden');
   isTeacher=true; S.name=t('teacher'); S.pid='teacher';

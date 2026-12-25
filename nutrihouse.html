@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <script src="gm-controls.js" data-gm="pause"></script>
 <meta charset="UTF-8">
 <script>/* NutriHouse — قاموس الترجمة (7 لغات + العربية الأصلية) */
@@ -858,7 +858,7 @@ $('#resHome').onclick=()=>show('cover');
 const NHMP=(function(){
   const SDK=window.NHMP_SDK||'https://www.gstatic.com/firebasejs/10.12.0/';
   const CFG={apiKey:"AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y",authDomain:"cursed-castle-bb43b.firebaseapp.com",projectId:"cursed-castle-bb43b",storageBucket:"cursed-castle-bb43b.firebasestorage.app",messagingSenderId:"458563878259",appId:"1:458563878259:web:715ce9f960b2972ccd9906"};
-  const PASS='amani2026',COL='pv_rooms',CFGC='pv_config',CFGD='nutrihouse_online',STALE=45000,MAXQ=8;
+  const COL='pv_rooms',CFGC='pv_config',CFGD='nutrihouse_online',STALE=45000,MAXQ=8;
   const AVS=['👧','🧕','👩‍🎓','👩‍🔬','👩‍🍳','👸','🦋','🌸','🌟','🐱','🦄','🌙'];
   const CLASSES=[['9a','التاسع أ'],['9b','التاسع ب'],['9c','التاسع ج'],['9d','التاسع د'],['9e','التاسع هـ'],['9f','التاسع و']];
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1347,7 +1347,7 @@ const NHMP=(function(){
       <input class="nhmp-in" type="password" id="nhmpTP" placeholder="${T('كلمة السر')}" style="max-width:260px;text-align:center">
       <div class="nhmp-msg" id="nhmpTM"></div>
       <div class="nhmp-btns"><button class="btn" id="nhmpTGo">${T('دخول')}</button><button class="btn ghost" id="nhmpTX">${T('إلغاء')}</button></div>`;
-    const go=()=>{if($('#nhmpTP').value===PASS){ss('nhmp_t','1');tPanel()}else $('#nhmpTM').textContent=T('❌ كلمة السر غلط')};
+    const go=()=>{if(gmPass($('#nhmpTP').value)){ss('nhmp_t','1');tPanel()}else $('#nhmpTM').textContent=T('❌ كلمة السر غلط')};
     $('#nhmpTGo').onclick=go;$('#nhmpTP').onkeydown=e=>{if(e.key==='Enter')go()};$('#nhmpTX').onclick=tClose;setTimeout(()=>$('#nhmpTP').focus(),50);
   }
   async function tPanel(){

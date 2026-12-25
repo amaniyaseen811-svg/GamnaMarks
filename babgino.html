@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1667,7 +1667,6 @@
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1799,7 +1798,7 @@
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -5544,7 +5543,7 @@ window.addEventListener('load', () => {
 
 <script>
 /* ===== لوحة النتائج المشتركة — بابجينو ===== */
-var BAB_PASS='amani2026', BAB_GAME='babgino', babDB=null, babName='', BAB_MODE='solo';
+var BAB_GAME='babgino', babDB=null, babName='', BAB_MODE='solo';
 (function(){
   function boot(){
     try{
@@ -5628,7 +5627,7 @@ function babPickMode(m){
 /* سجل الاختبارات — للمعلّمة فقط */
 function babExamLog(){
   var p=prompt('أدخلي كلمة السر لعرض سجل الاختبارات:');
-  if(p!==BAB_PASS){if(p!==null)alert('كلمة السر غير صحيحة');return}
+  if(!gmPass(p)){if(p!==null)alert('كلمة السر غير صحيحة');return}
   document.getElementById('babModeScreen').style.display='none';
   document.getElementById('babLBScreen').style.display='flex';
   document.getElementById('babLBTitle').textContent='📋 سجل الاختبارات';
@@ -5675,13 +5674,13 @@ function babSaveResult(stageNum){
 }
 function babDelOne(id){
   var p=prompt('أدخلي كلمة السر لحذف هذه النتيجة:');
-  if(p!==BAB_PASS){if(p!==null)alert('كلمة السر غير صحيحة');return}
+  if(!gmPass(p)){if(p!==null)alert('كلمة السر غير صحيحة');return}
   if(!babDB){alert('لا يوجد اتصال');return}
   babDB.collection('playverse_scores').doc(id).delete().then(babShowLB).catch(function(){alert('تعذّر الحذف')});
 }
 function babDelAll(){
   var p=prompt('أدخلي كلمة السر لحذف كل النتائج:');
-  if(p!==BAB_PASS){if(p!==null)alert('كلمة السر غير صحيحة');return}
+  if(!gmPass(p)){if(p!==null)alert('كلمة السر غير صحيحة');return}
   if(!confirm('سيتم حذف كل نتائج بابجينو. متأكدة؟'))return;
   if(!babDB){alert('لا يوجد اتصال');return}
   babDB.collection('playverse_scores').where('game','==',BAB_GAME).get().then(function(snap){

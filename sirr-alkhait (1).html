@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سرّ الخيط الأخير — PlayVerse</title>
@@ -1173,7 +1173,6 @@ html[dir=ltr] body{font-family:'Tajawal',system-ui,'Segoe UI',sans-serif}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1305,7 +1304,7 @@ html[dir=ltr] body{font-family:'Tajawal',system-ui,'Segoe UI',sans-serif}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -2620,7 +2619,7 @@ function saveScore(pct){
   localStorage.setItem(k,JSON.stringify(arr.slice(-200)));}catch(e){}
 }
 function openDash(){
- if($('pw').value!=='amani2026'){$('dashOut').innerHTML='<div class="fb bad"><b>'+t('badPw')+'</b></div>';return;}
+ if(!gmPass($('pw').value)){$('dashOut').innerHTML='<div class="fb bad"><b>'+t('badPw')+'</b></div>';return;}
  let arr=[];try{arr=JSON.parse(localStorage.getItem('pv_thread_scores')||'[]');}catch(e){}
  if(!arr.length){$('dashOut').innerHTML='<div class="card"><p class="hint" style="margin:0">'+t('noRes')+'</p></div>';return;}
  arr.sort((a,b)=>b.s-a.s);

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <script src="gm-controls.js" data-gm="pause"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1292,7 +1292,6 @@ body{font-family:'Tajawal',sans-serif;background:var(--dark);color:white;directi
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1424,7 +1423,7 @@ body{font-family:'Tajawal',sans-serif;background:var(--dark);color:white;directi
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -3146,7 +3145,6 @@ function restartAll(){
 var FB_KEY='AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y';
 var FB_PID='cursed-castle-bb43b';
 var FB_URL='https://firestore.googleapis.com/v1/projects/'+FB_PID+'/databases/(default)/documents/maya_rooms';
-var TEACHER_PASS='amani2026';
 var POLL_MS=4000;
 
 /* ---------- أدوات ---------- */
@@ -3423,7 +3421,7 @@ document.addEventListener('visibilitychange',function(){ if(!document.hidden && 
 var tRid='', tRoom='';
 window.showTeacher=function(){ G.teacher=true; showS('s-teacher'); $('tGate').style.display=''; $('tPanel').style.display='none'; $('tPass').value=''; $('tMsg').textContent=''; window.scrollTo(0,0); };
 window.tLogin=function(){
-  if(($('tPass').value||'').trim()!==TEACHER_PASS){ $('tMsg').textContent='❌ كلمة السر غير صحيحة'; return; }
+  if(!gmPass(($('tPass').value||'').trim())){ $('tMsg').textContent='❌ كلمة السر غير صحيحة'; return; }
   $('tGate').style.display='none'; $('tPanel').style.display='';
   $('tRoom').value=pvRoom()||'';
 };

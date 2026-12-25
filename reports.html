@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تقارير الطلاب — GamnaMarks</title>
@@ -80,14 +80,13 @@ td.ok{color:var(--ok);font-weight:700} td.no{color:var(--no);font-weight:700}
 (function(){
   var PROJECT='cursed-castle-bb43b', KEY='AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y';
   var BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/gm_reports';
-  var PASS='amani2026';
   var ALL=[], VIEW='plays';
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function fmt(ms){var s=Math.round((ms||0)/1000),m=Math.floor(s/60),h=Math.floor(m/60);s%=60;m%=60;return (h?h+' س ':'')+(m?m+' د ':'')+s+' ث'}
 
   function unlock(){
-    if($('pw').value.trim()===PASS){try{sessionStorage.setItem('gm_rep_ok','1')}catch(e){}$('lock').style.display='none';$('app').style.display='block';load()}
+    if(gmPass($('pw').value.trim())){try{sessionStorage.setItem('gm_rep_ok','1')}catch(e){}$('lock').style.display='none';$('app').style.display='block';load()}
     else $('pwNote').textContent='كلمة السر غلط';
   }
   $('enter').onclick=unlock;

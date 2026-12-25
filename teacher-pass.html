@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>تغيير كلمة سر المعلمة</title><script src="gm-pass.js"></script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1130;color:#fff;font-family:Tajawal,Tahoma,Arial,sans-serif;padding:16px;box-sizing:border-box}
+main{width:100%;max-width:440px;background:#16204d;border:1px solid #ffd25a66;border-radius:18px;padding:20px;box-sizing:border-box;line-height:1.8}h1{font-size:22px;color:#ffd25a;margin:0 0 6px}
+label{display:block;margin-top:12px;font-weight:700}input,textarea,button{width:100%;box-sizing:border-box;font:inherit;font-size:17px;border-radius:12px;padding:12px;border:1px solid #ffffff55;background:#0b1130;color:#fff}
+button{margin-top:14px;background:#ffd25a;color:#241a00;font-weight:800;border:0;cursor:pointer}#m{color:#ff9aa5;min-height:28px;margin-top:6px}#o{display:none}textarea{direction:ltr;height:84px;resize:none}</style></head><body><main>
+<h1>كلمة سر جديدة للمعلمة</h1><div>الكلمة بتضل على جهازك وما بتنبعت لأي مكان.</div>
+<label for="a">١. اكتبي الكلمة الجديدة (١٠ أحرف أو أكثر)</label><input id="a" type="password" autocomplete="new-password">
+<label for="b">٢. اكتبيها مرة ثانية</label><input id="b" type="password" autocomplete="new-password">
+<button id="g">٣. جهّزي البصمة</button><div id="m" role="alert"></div>
+<div id="o"><label for="t">٤. انسخي هاي البصمة وابعتيها لكلود (البصمة بس، مش الكلمة)</label><textarea id="t" readonly></textarea><button id="c">نسخ البصمة</button></div></main>
+<script>(function(){function $(i){return document.getElementById(i)}
+$('g').onclick=function(){var a=$('a').value.trim(),m='';$('o').style.display='none';if(a.length<10)m='الكلمة قصيرة، لازم ١٠ أحرف أو أكثر';else if(a!==$('b').value.trim())m='الكلمتين مش زي بعض';else if(gmPass(a))m='هاي الكلمة القديمة، اختاري كلمة جديدة';$('m').textContent=m;if(m)return;$('t').value=gmPassMark(a);$('o').style.display='block'};
+$('c').onclick=function(){$('t').select();var ok=function(){$('c').textContent='✔ انتسخت'};if(navigator.clipboard)navigator.clipboard.writeText($('t').value).then(ok,function(){document.execCommand('copy');ok()});else{document.execCommand('copy');ok()}}})()</script></body></html>

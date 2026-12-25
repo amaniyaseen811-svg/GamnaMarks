@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <script src="gm-controls.js" data-gm="pause"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1028,7 +1028,6 @@ body.shared .turnbar{font-size:25px}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1160,7 +1159,7 @@ body.shared .turnbar{font-size:25px}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -2514,7 +2513,7 @@ $('toCert').onclick  = ()=>{
 };
 
 $('tlogin').onclick = ()=>{
-  if($('tpass').value.trim()!=='amani2026'){ toast(J('j_badPass')); return; }
+  if(!gmPass($('tpass').value.trim())){ toast(J('j_badPass')); return; }
   const T=$('tBody'); T.innerHTML='';
   const c=el('div','card');
   c.innerHTML='<h3 class="gold">'+J('j_roomResults')+'</h3>';

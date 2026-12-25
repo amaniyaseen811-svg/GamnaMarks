@@ -177,7 +177,7 @@ python3 generate_videos.py
 ✅ **Firebase Configuration**
 بيانات الدرجات وإحصائيات الطلاب تُحفظ في:
 - Firebase Firestore: `cursed-castle-bb43b`
-- كلمة المعلم: `amani2026`
+- كلمة المعلم: كلمة سر المعلمة (عند د. أماني فقط)
 
 ---
 

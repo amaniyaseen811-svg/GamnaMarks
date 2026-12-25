@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <script src="gm-controls.js" data-gm="pause"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1063,7 +1063,6 @@ input.name::placeholder{color:rgba(255,246,229,.5)}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1195,7 +1194,7 @@ input.name::placeholder{color:rgba(255,246,229,.5)}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -1698,7 +1697,6 @@ const FB_CFG={apiKey:"AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y",authDomain:"curse
   projectId:"cursed-castle-bb43b",storageBucket:"cursed-castle-bb43b.firebasestorage.app",
   messagingSenderId:"458563878259",appId:"1:458563878259:web:715ce9f960b2972ccd9906"};
 const ROOM_COL='noona-rooms';
-const TEACHER_PASS='amani2026';
 let db=null, unsubRoom=null;
 const online={on:false, vis:'all', role:'', code:'', pid:'', name:''};
 
@@ -1724,7 +1722,7 @@ function openRoom(vis){
 }
 function teacherGate(){ document.getElementById('tPass').value=''; show('s-teacher-pass'); }
 function checkPass(){
-  if(document.getElementById('tPass').value.trim()===TEACHER_PASS){ createRoom(); }
+  if(gmPass(document.getElementById('tPass').value.trim())){ createRoom(); }
   else{ const el=document.getElementById('tPass'); el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),400); }
 }
 async function createRoom(){

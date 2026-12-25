@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1127,7 +1127,6 @@
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1259,7 +1258,7 @@
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -2483,7 +2482,6 @@ function revealGift(i){
 /* ============================================================
    أنماط اللعب: فردي / جماعي / نتائج المعلّمة
    ============================================================ */
-const TEACHER_PASS = 'amani2026';
 let gameMode='solo', playerName='', roomCode='';
 
 function pickMode(m){
@@ -2556,7 +2554,7 @@ function loadBoard(forTeacher){
 /* شاشة المعلّمة */
 function checkTeacher(){
   const p=document.getElementById('tPass').value.trim();
-  if(p!==TEACHER_PASS){ document.getElementById('tMsg').textContent='❌ كلمة السر غير صحيحة'; return; }
+  if(!gmPass(p)){ document.getElementById('tMsg').textContent='❌ كلمة السر غير صحيحة'; return; }
   document.getElementById('tMsg').textContent='';
   document.getElementById('teacherLock').style.display='none';
   document.getElementById('teacherPanel').style.display='';

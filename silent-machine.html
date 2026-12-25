@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="utf-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -936,7 +936,6 @@ input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1068,7 +1067,7 @@ input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -1437,7 +1436,6 @@ const firebaseConfig = {
   messagingSenderId: "ضعي_الرقم_هنا",
   appId: "ضعي_المعرّف_هنا"
 };
-const TEACHER_PASS = "amani2026";
 const COL = "sm_rooms";
 
 let db = null, netOK = false;
@@ -2006,7 +2004,7 @@ setInterval(() => {
 
 /* ---------- ١٢) لوحة المعلّمة ---------- */
 function teacherLogin(){
-  if($("tpass").value === TEACHER_PASS){ $("tErr").textContent = ""; show("teacher"); loadRooms(); }
+  if(gmPass($("tpass").value)){ $("tErr").textContent = ""; show("teacher"); loadRooms(); }
   else $("tErr").textContent = "كلمة المرور غير صحيحة.";
 }
 async function loadRooms(){

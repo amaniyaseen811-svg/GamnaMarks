@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GamnaMarks — اشتركي بالقناة</title>
@@ -102,7 +102,7 @@
                "قوس قزح","سنبلة","نخلة","لؤلؤة","كوكب","برتقالة","حمامة","ياسمين","شجرة","مطر",
                "دلفين","بركان","مجرة","صقر","ليمونة","خلية","ذرة","مغناطيس","بوصلة","شلال"];
   var START = Date.UTC(2026, 10, 5);    // أول دورة: ٥ تشرين الثاني ٢٠٢٦
-  var DAYS = 3, TEACHER = "amani2026";
+  var DAYS = 3;
   function period(){
     var n = new Date();
     var d = Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - START) / 86400000);
@@ -146,8 +146,8 @@
   });
   function checkCode(){
     var v = norm(codeIn.value);
-    if (v && (v === norm(codeFor(period())) || v === TEACHER)) {
-      if (v === TEACHER) store(false, "1", "gm_teacher");   // جهاز المعلمة: بيظهر زر 👩‍🏫 بشاشة الألعاب
+    if (v && (v === norm(codeFor(period())) || gmPass(v))) {
+      if (gmPass(v)) store(false, "1", "gm_teacher");   // جهاز المعلمة: بيظهر زر 👩‍🏫 بشاشة الألعاب
       store(false, String(period()), "gm_code_ok");
       codeOk = true;
       store(false, "1");

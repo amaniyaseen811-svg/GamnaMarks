@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -892,7 +892,6 @@ body{font-family:'Tajawal',sans-serif;background:#050208;color:#fff;min-height:1
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1024,7 +1023,7 @@ body{font-family:'Tajawal',sans-serif;background:#050208;color:#fff;min-height:1
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -1612,7 +1611,7 @@ function revPrize(el){
 
 <script>
 /* ===== لوحة النتائج — القصر الملعون ===== */
-var CG_PASS='amani2026', CG_GAME='castle', cgDB=null, CG_MODE='solo';
+var CG_GAME='castle', cgDB=null, CG_MODE='solo';
 (function(){
   function boot(){
     try{
@@ -1698,7 +1697,7 @@ function cgShowLB(){
 
 function cgExamLog(){
   var p=prompt('أدخلي كلمة السر لعرض سجل الاختبارات:');
-  if(p!==CG_PASS){if(p!==null)alert('كلمة السر غير صحيحة');return}
+  if(!gmPass(p)){if(p!==null)alert('كلمة السر غير صحيحة');return}
   go('pgLB');
   document.getElementById('cgLBTitle').textContent='📋 سجل الاختبارات';
   document.getElementById('cgLBSub').textContent='للمعلّمة فقط — نتائج نمط الاختبار';
@@ -1715,13 +1714,13 @@ function cgExamLog(){
 
 function cgDelOne(id){
   var p=prompt('أدخلي كلمة السر لحذف هذه النتيجة:');
-  if(p!==CG_PASS){if(p!==null)alert('كلمة السر غير صحيحة');return}
+  if(!gmPass(p)){if(p!==null)alert('كلمة السر غير صحيحة');return}
   if(!cgDB){alert('لا يوجد اتصال');return}
   cgDB.collection('playverse_scores').doc(id).delete().then(cgShowLB).catch(function(){alert('تعذّر الحذف')});
 }
 function cgDelAll(){
   var p=prompt('أدخلي كلمة السر لحذف كل النتائج:');
-  if(p!==CG_PASS){if(p!==null)alert('كلمة السر غير صحيحة');return}
+  if(!gmPass(p)){if(p!==null)alert('كلمة السر غير صحيحة');return}
   if(!confirm('سيتم حذف كل نتائج القصر الملعون. متأكدة؟'))return;
   if(!cgDB){alert('لا يوجد اتصال');return}
   cgDB.collection('playverse_scores').where('game','==',CG_GAME).get().then(function(snap){

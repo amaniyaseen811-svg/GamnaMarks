@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><script src="gm-pass.js"></script><meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="pause"></script><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>لغز مخطط القفل</title><style>
 @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
@@ -841,7 +841,6 @@ body{font-family:'Tajawal',sans-serif;background:#1a0e06;color:#f5e6c8;min-heigh
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -973,7 +972,7 @@ body{font-family:'Tajawal',sans-serif;background:#1a0e06;color:#f5e6c8;min-heigh
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));

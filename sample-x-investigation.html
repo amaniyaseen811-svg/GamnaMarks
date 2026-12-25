@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>🧪 العينة X — تحقيق في مختبر الكيمياء</title>
@@ -4304,7 +4304,7 @@ function paintModeBtn(){
 $('modeBtn').onclick=()=>showMode();
 $('teacherBtn').onclick=()=>{
   const p=prompt(T('pwPrompt'));
-  if(p==="amani2026"){ st.done1=true; unlockPick2(); alert(T('pwOk')); }
+  if(gmPass(p)){ st.done1=true; unlockPick2(); alert(T('pwOk')); }
   else if(p!==null){ alert(T('pwBad')); }
 };
 function unlockPick2(){
@@ -4788,7 +4788,6 @@ const FB_CONFIG={
   messagingSenderId:"",            // ← الصقي هنا
   appId:""                         // ← الصقي هنا
 };
-const TEACHER_PW="amani2026";
 const ROOMS="playverse_rooms";
 
 let db=null, fbReady=false, unsubMsg=null, unsubRoom=null;
@@ -4917,7 +4916,7 @@ function wireChat(){
     if(!c) return; joinRoom(c.toUpperCase(),n,"student");
   };
   $('joinTeacher').onclick=()=>{
-    const p=prompt(T('pwPrompt')); if(p!==TEACHER_PW){ if(p!==null)alert(T('pwBad')); return; }
+    const p=prompt(T('pwPrompt')); if(!gmPass(p)){ if(p!==null)alert(T('pwBad')); return; }
     const c=($('chatCodeIn').value.trim()||"SCI"+Math.floor(Math.random()*900+100)).toUpperCase();
     $('chatCodeIn').value=c;
     joinRoom(c,$('chatNameIn').value.trim()||"المعلّمة","teacher");
@@ -5009,7 +5008,7 @@ $('teamPick').querySelectorAll('button').forEach(b=>{
 });
 $('lobbyJoin').onclick=()=>lobbyEnter(false);
 $('lobbyCreate').onclick=()=>{
-  const p=prompt(T('pwPrompt')); if(p!==TEACHER_PW){ if(p!==null)alert(T('pwBad')); return; }
+  const p=prompt(T('pwPrompt')); if(!gmPass(p)){ if(p!==null)alert(T('pwBad')); return; }
   gm.isTeacher=true;
   if(!$('lobbyCode').value.trim()) $('lobbyCode').value="SCI"+Math.floor(Math.random()*900+100);
   lobbyEnter(true);

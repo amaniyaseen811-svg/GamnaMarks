@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إحصائياتي — GamnaMarks</title>
@@ -140,7 +140,6 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
 
 <script>
 (function(){
-  var PASS = "amani2026";
   var KEY = "AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y";
   var YT_KEY = "AIzaSyDrShjOuJfLwdupvDl4YSHdYDhVAklEeW0", YT_HANDLE = "GamnaMarks";
   var ROOT = "projects/cursed-castle-bb43b/databases/(default)/documents";
@@ -171,7 +170,7 @@ button,.btn{font:900 15px Tajawal,system-ui,sans-serif;cursor:pointer;border:0;b
   function open(){ $("gate").style.display = "none"; $("app").style.display = "block"; load(); }
   try{ if (sessionStorage.getItem("gm_stats_ok") === "1") { open(); } }catch(e){}
   function tryPass(){
-    if ($("pw").value.trim() === PASS){ try{ sessionStorage.setItem("gm_stats_ok","1"); }catch(e){} open(); }
+    if (gmPass($("pw").value.trim())){ try{ sessionStorage.setItem("gm_stats_ok","1"); }catch(e){} open(); }
     else $("pwErr").textContent = "كلمة السر غلط";
   }
   $("go").onclick = tryPass;

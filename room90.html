@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <script src="gm-controls.js" data-gm="none"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1148,7 +1148,6 @@ svg.art{width:100%;max-width:330px;display:block;margin:4px auto;
   var launchBtn = null, dlg = null;
   var LS_ROOM = 'pv_room', LS_NAME = 'pv_name', LS_ROLE = 'pv_role';
   var LS_TROOM = 'pv_teacher_room';      /* غرفة المعلمة المحفوظة */
-  var TEACHER_PASS = 'amani2026';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -1280,7 +1279,7 @@ svg.art{width:100%;max-width:330px;display:block;margin:4px auto;
 
     function teacherGo() {
       var v = name(); if (!v) return;
-      if (pIn.value.trim() !== TEACHER_PASS) { toast('كلمة السر غير صحيحة'); return; }
+      if (!gmPass(pIn.value.trim())) { toast('كلمة السر غير صحيحة'); return; }
 
       var code = lsGet(LS_TROOM);
       if (!code) code = String(Math.floor(100000 + Math.random() * 900000));
@@ -3736,7 +3735,6 @@ try{
 }catch(e){FBOK=false;}
 
 /* ================= الشات ================= */
-const TEACHER_PW='amani2026';
 const EMO=['😀','😃','😄','😁','😊','😍','🤩','😎','🤔','🤗','😅','😂','🙂','😉','😮','😯','🥳','😇',
  '👍','👏','🙌','🤝','💪','✋','👌','✌️','🙏','❤️','💛','💚','💙','💜','⭐','🌟','✨','🔥','🎉','🎊',
  '🏆','🥇','🎯','💡','🔑','🔒','🔓','📐','📏','🧩','🔍','📚','✏️','📝','🕒','🚪','🏠','😴','🤯','😱'];
@@ -3786,7 +3784,7 @@ G.doJoin=function(role){
  const code=($('#jCode').value||'').trim();
  if(!code){G.chatMsgBox(t('needCode'));return;}
  if(role==='teacher'){
-  if(($('#jPw').value||'')!==TEACHER_PW){G.chatMsgBox(t('badPw'));return;}
+  if(!gmPass(($('#jPw').value||''))){G.chatMsgBox(t('badPw'));return;}
   CHAT.name=t('teacherName');CHAT.role='teacher';
   db.collection('r90_sessions').doc(code).set({open:true,mic:false,
     ts:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})

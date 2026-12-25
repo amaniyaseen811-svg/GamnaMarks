@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>أكاديمية إلمورا — If Clauses</title>
@@ -1274,7 +1274,7 @@ body::before{
 
 <script>
 /* ===== لوحة النتائج المشتركة — إلمورا ===== */
-var ELM_PASS='amani2026', ELM_GAME='elmora', elmDB=null, elmName='', ELM_MODE='solo';
+var ELM_GAME='elmora', elmDB=null, elmName='', ELM_MODE='solo';
 (function(){
   function boot(){
     try{
@@ -1615,7 +1615,7 @@ function screenModes(){
   b2.onclick=function(){
     var pw=prompt('أدخلي كلمة السر لعرض سجل الاختبارات:');
     if(pw===null)return;
-    if(pw!==ELM_PASS){alert('كلمة السر غير صحيحة');return;}
+    if(!gmPass(pw)){alert('كلمة السر غير صحيحة');return;}
     screenBoard('exam');
   };
   p.appendChild(b2);

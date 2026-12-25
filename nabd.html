@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>نبض المملكة – رحلة داخل الجهاز الدوراني والليمفي</title>
-<script src="gm-controls.js"></script>
+<script src="gm-controls.js?v=4" data-dock="1"></script>
 <style>
 :root{--bg:#12061a;--panel:#22102e;--panel2:#331a44;--ink:#fbf4ff;--muted:#cdb8db;--accent:#ffd25a;--pink:#ff7eb6;--good:#3ecf8e;--bad:#ff5c6c;--blue:#7cc4ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -383,7 +383,7 @@ function startLevel(i){
  if(MODE.online&&window.GMLive){
   try{GMLive.leave()}catch(e){}
   const GT=gatesFor(i,DIFF);window._PRESET=GT;
-  GMLive.open({game:'nabd',total:GT.reduce((a,g)=>a+g.qs.length,0),lvl:['easy','normal','hard','expert'][DIFF],modes:MODE.modes,
+  GMLive.open({game:'nabd',words:{go:'بتنقذ الجدّ',goN:'بإنقاذ الجدّ',did:'أنقذت الجدّ',you:'أنقذتي الجدّ',all:'ينقذ الجدّ',team:'أنقذ الجدّ',bridge:'طريق القلب',bicon:'❤️',build:'بتبني',built:'بنت',i0:'🫧',im:'🩸',ig:'❤️'},total:GT.reduce((a,g)=>a+g.qs.length,0),lvl:['easy','normal','hard','expert'][DIFF],modes:MODE.modes,
    onStart:function(){try{GMLive.refresh()}catch(e){}stageIntro(i)},onBack:function(){go('levels')}});return}
  if(MODE.online&&!window.GMLive)alert('اللعب الأونلاين يعمل عند فتح اللعبة من منصة GamnaMarks.');
  if(MODE.players)MODE.players.forEach(p=>p.s=0);

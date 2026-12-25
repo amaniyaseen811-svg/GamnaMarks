@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="gm-pass.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>أكاديمية الملكية الفكرية — AAIPA</title>
@@ -280,7 +280,6 @@ input:focus,select:focus{border-color:var(--gold)}
 /* ================== إعدادات ================== */
 var PROJECT='cursed-castle-bb43b', API_KEY='AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y', COLL='aaipa_learners';
 var DOCS='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/'+COLL;
-var TEACHER_PASS='amani2026';
 var VIDEO_DIR='ipa-videos/';
 var PTS={perQ1:2, perQ2:3, ws1:10, ws2:20, mistake:5, min:10};   /* قواعد النقاط */
 var LEVELS=[
@@ -542,7 +541,7 @@ window.trainerLogin=function(){
   modal('<div class="big">👩‍🏫</div><h3>لوحة المدرب</h3><input id="tp" type="password" placeholder="كلمة السر" style="margin-bottom:12px"><div class="err" id="tpe"></div><button class="btn" onclick="checkT()">دخول</button><button class="btn dark mt" onclick="closeModal()">إلغاء</button>');
   setTimeout(function(){$('tp').focus()},200);
 };
-window.checkT=function(){if($('tp').value.trim()===TEACHER_PASS){sessionStorage.setItem('ipa_t','1');closeModal();openTrainer()}else $('tpe').textContent='كلمة السر غير صحيحة'};
+window.checkT=function(){if(gmPass($('tp').value.trim())){sessionStorage.setItem('ipa_t','1');closeModal();openTrainer()}else $('tpe').textContent='كلمة السر غير صحيحة'};
 function openTrainer(){
   $('tLevel').innerHTML='<option value="">كل المراحل</option>'+LEVELS.map(function(l){return '<option value="'+l.k+'">'+l.t+'</option>'}).join('');
   show('sTrainer');loadTrainer();
