@@ -337,6 +337,7 @@
     applyOwn();
     if (C.errReset && C.err) { var r = document.querySelector(C.errReset); if (r && r.getBoundingClientRect().height > 50) S.hearts = 3; }
     if (S.done || document.hidden || root.classList.contains('on') || document.documentElement.classList.contains('gm-paused')) return paint();
+    if (document.getElementById('gmStory')) return; /* وقت الفيديو ما بينحسب من وقت اللعب */
     if (C.timer && S.left > 0 && (!C.unity || playing())) { S.left--; if (!S.left) { over('⏰ انتهى الوقت', 'انتهت الدقائق الثلاثون المخصّصة للعبة.'); } }
     if (C.unity && !S.gate && !S.grp && !busy() && playing()) {
       S.t = (S.t || 0) + 1; var lim = S.pl.length ? Math.min(180, C.secs[S.lv] || 180) : C.secs[S.lv];
@@ -348,7 +349,7 @@
   function playing() { return PAGE === 'khalili' ? document.body.classList.contains('playing') : !document.querySelector('#gm-cover:not(.hide)') && !document.getElementById('palace-load') && !shown('pn') && !!document.querySelector('canvas'); }
   function shown(id) { var e = document.getElementById(id); return !!e && e.getBoundingClientRect().height > 50; }
 
-  window.GMPlus = { state: S, cfg: C, ev: ev, gate: gate, setup: setup, finale: finale, begin: begin, setLevel: function (i) { S.lv = i; } };
+  window.GMPlus = { state: S, cfg: C, ev: ev, gate: gate, setup: setup, finale: finale, begin: begin, /* قصة ثانية بنفس اللعبة: ترجع البوابات والوقت والقلوب */ again: function () { if (!S.on) return; S.done = false; S.gate = false; S.ok = S.no = S.since = 0; S.hearts = 3; S.ch = LV[S.lv].ch; S.left = 1800; paint(); }, setLevel: function (i) { S.lv = i; } };
 
   function init() {
     build(); watch(); nSI(tick, 1000);

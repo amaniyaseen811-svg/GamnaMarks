@@ -4415,6 +4415,9 @@ function unlockPick2(){
 }
 
 function startLevel(n){
+  if(window.GMPlus&&GMPlus.state.done) GMPlus.again();
+  // الاسم اللي كتبته الطالبة بأول شاشة بيوصل للشهادة بدون ما تكتبه مرة ثانية
+  try{ if(!$('name').value.trim()) $('name').value=(GMReport.data()||{}).name||''; }catch(e){}
   st.name=($('name').value||"محقّق مجهول").trim();
   musicScene('main');
   if(isShared()) gm.players.forEach(p=>{p.score=0;p.first=0});
