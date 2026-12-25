@@ -3,7 +3,7 @@
    لتغييرها: افتحي teacher-pass.html، اكتبي الكلمة الجديدة، وحطي البصمة الناتجة مكان HASH. */
 (function (w) {
   'use strict';
-  var HASH = '3cd0527895d44b68dfac908ec4e2dc6a666eb6bc97ef82afc08e0ed477a9e6e0';
+  var HASH = 'ba2b8fdb1f8f0698cec79d4de19632c1b65dece0bff2425da0c03f3032aedcba';
   var SALT = 'gamnamarks|teacher|1', N = 3000;
   var K = [], P = [];
   (function () { var n = 2, i = 0, f = function (x) { return ((x - Math.floor(x)) * 4294967296) | 0; };
