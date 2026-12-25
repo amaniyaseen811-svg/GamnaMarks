@@ -52,8 +52,8 @@
     /* هدول عندهم أربع مستويات من جوّا: بس موسيقى */
     'genome': { only: 1, music: 'arch-bgm.m4a' }, 'laylat': { only: 1, music: 'bg.mp3' }, 'nabd': { only: 1, music: 'arch-bgm.m4a' }, 'cellchess': { only: 1, music: 'maya_music.mp3' },
     /* يونيتي: البوابات بالوقت لأن أسئلة اللعبة جوّا يونيتي */
-    'palace': { unity: 1, timer: 1, secs: [0, 300, 210, 150], how: ['ادخلي القصر وحرّري آدم: كل باب عليه سؤال، وكل غرفة فيها مفتاح برقم سري.', 'اجمعي الأرقام بالترتيب لتفتحي قفل القبو.', 'إذا أخطأتِ يهجم وحش وتخسرين قلبًا.', 'تعليمات الأزرار كاملة موجودة داخل اللعبة من زر «تعليمات اللعب».'] },
-    'poison': { unity: 1, modes: 1, secs: [0, 300, 210, 150], how: ['تعلّمي أعضاء الجهاز الهضمي في رحلة جسم الدكتور كريم.', 'أجيبي بالإشارة إلى العضو الذي فيه الحل.', 'اجمعي الأدلة الثلاثة، ثم اختاري المتهم.', 'داخل اللعبة اختاري «العادي» في المستويين الأول والثاني، و«الصعب» في الثالث والرابع.'] },
+    'palace': { unity: 1, timer: 1, soft: 1, /* ٨ غرف وقبو: ٣٠ دقيقة ما بتكفي، فالوقت بيتذكّر بس وما بينهي اللعبة */ secs: [0, 300, 210, 150], how: ['ادخلي القصر وحرّري آدم: كل باب عليه سؤال، وكل غرفة فيها مفتاح برقم سري.', 'اجمعي الأرقام بالترتيب لتفتحي قفل القبو.', 'إذا أخطأتِ يهجم وحش وتخسرين قلبًا.', 'تعليمات الأزرار كاملة موجودة داخل اللعبة من زر «تعليمات اللعب».'] },
+    'poison': { unity: 1, modes: 1, secs: [0, 300, 210, 150], how: ['تعلّمي أعضاء الجهاز الهضمي في رحلة جسم الدكتور كريم.', 'أجيبي بالإشارة إلى العضو الذي فيه الحل.', 'افتحي الأدلة الخمسة، ثم اكشفي المتهم.', 'داخل اللعبة اختاري «العادي» في المستويين الأول والثاني، و«الصعب» في الثالث والرابع.'] },
     'khalili': { unity: 1, modes: 1, cup: 'كأس حارس الإبداع', genie: 1, late: 6000, secs: [0, 420, 300, 200], how: ['شاهدي فيديو كل طابق أولًا، ففيه المعلومات التي ستُسألين عنها.', 'ادخلي الغرف، وافحصي الأشياء، وحلّي تحدّي كل غرفة.', 'الخطأ يسرق دقيقة من وقتك، والشمعة تُنقص ثلاث نقاط.', 'في القبو محاكمة أخيرة: اكشفي من هو الناسخ.'] }
   };
   var C = GAMES[PAGE]; if (!C) return;
@@ -97,7 +97,7 @@
     '#gpBar{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2147481000;display:none;gap:9px;align-items:center;pointer-events:none;white-space:nowrap;direction:rtl;background:rgba(14,10,36,.86);border:1px solid rgba(255,215,106,.5);color:#fff;border-radius:20px;padding:3px 13px;font:700 14px/1.6 Cairo,Tajawal,Tahoma,sans-serif}' +
     '#gpBar.on{display:flex}#gpBar .low{color:#ff8a8a}#gpBar .tn{color:#ffd76a}' +
     '#gpMus{all:unset;box-sizing:border-box;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(20,24,48,.78);color:#fff;font-size:19px;border:1.5px solid rgba(255,255,255,.55);opacity:.85}' +
-    '.gpHide,html.gpOpen #gmCtl,html.gpOpen #pvkBar,html.gpOpen #pvkClock{display:none!important}' + (C.unity ? 'html body #gmCtl{top:8px;left:58px;transform:none;flex-direction:row}' + (PAGE === 'palace' ? '#gpBar{bottom:auto;top:56px;left:8px;transform:none}' : '#gpBar{bottom:auto;top:10px;transition:opacity .4s}#gpBar.dim{opacity:0}') : '');
+    '.gpHide,html.gpOpen #gmCtl,html.gpOpen #pvkBar,html.gpOpen #pvkClock{display:none!important}' + (C.unity ? /* رسالة النقاط صغيرة وعلى الحرف، عشان ما تغطّي أزرار اللعبة */ 'html body #gmpToast{bottom:2px;font-size:12px;padding:3px 12px}html body #gmCtl{top:8px;left:58px;transform:none;flex-direction:row}' + (PAGE === 'palace' ? /* عمود شمال تحت لوحة الوقت، وفوق دائرة المشي: ما بيغطّي الوقت ولا الأخطاء */ '#gpBar{bottom:auto;top:calc(14vh + 6px);left:calc(max(8px,env(safe-area-inset-left)) + 52px);transform:none}html body #pwHome{top:14vh;left:max(8px,env(safe-area-inset-left))}html body #gmCtl{top:calc(14vh + 48px);left:max(8px,env(safe-area-inset-left))}html body #gmhBtn{top:calc(14vh + 98px);bottom:auto;left:max(8px,env(safe-area-inset-left));width:42px;height:42px}' : (PAGE === 'poison' ? /* الأزرار بعمود لحالها على الشمال، والصورة بتبدأ بعده (poison/index.html) */ 'html body #pwHome{top:8px;left:max(6px,env(safe-area-inset-left))}html body #gmCtl{top:58px;left:max(6px,env(safe-area-inset-left))}html body #gmhBtn{top:108px;bottom:auto;left:max(6px,env(safe-area-inset-left));width:42px;height:42px}' : '') + '#gpBar{bottom:auto;top:10px;transition:opacity .4s}#gpBar.dim{opacity:0}') : '');
   var root, bar;
   function build() {
     if (root) return;
@@ -139,7 +139,7 @@
   function how(next) {
     var L = LV[S.lv];
     show('<h2>📖 كيف نلعب؟</h2><ol>' + C.how.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
-      '<h3>' + L.ic + ' المستوى ' + L.n + ' – ' + L.t + '</h3><p>' + L.d + '</p>' + (C.timer ? '<p>⏱ الوقت الكلي ٣٠ دقيقة.</p>' : '') +
+      '<h3>' + L.ic + ' المستوى ' + L.n + ' – ' + L.t + '</h3><p>' + L.d + '</p>' + (C.soft ? '<p>⏱ حاولي أن تنتهي خلال ٣٠ دقيقة، وإن انتهى الوقت فأكملي اللعب.</p>' : C.timer ? '<p>⏱ الوقت الكلي ٣٠ دقيقة.</p>' : '') +
       '<button class="go" id="gpOk">' + (next === begin ? 'فهمت، يلّا نبدأ ←' : '↩ رجوع') + '</button>');
     $('#gpOk').onclick = next;
   }
@@ -176,7 +176,8 @@
   function paint() {
     if (!bar) return;
     var h = '<span>' + LV[S.lv].ic + ' ' + LV[S.lv].t + '</span>';
-    if (C.timer) h += '<span class="' + (S.left < 121 ? 'low' : '') + '">⏱ ' + AR(Math.floor(S.left / 60)) + ':' + AR(('0' + S.left % 60).slice(-2)) + '</span>';
+    if (C.timer && C.soft && S.left <= 0) h += '<span>⏱ مرّت ٣٠ دقيقة، كمّلي على مهلك</span>';
+    else if (C.timer) h += '<span class="' + (S.left < 121 ? 'low' : '') + '">⏱ ' + AR(Math.floor(S.left / 60)) + ':' + AR(('0' + S.left % 60).slice(-2)) + '</span>';
     /* ساعة اللعبة نفسها بتنقل لهالشريط، لأنها كانت تغطّي العنوان والأزرار فوق */
     var pc = !C.timer && !C.unity && document.getElementById('pvkClock');
     if (pc && /\d/.test(pc.textContent)) { h += '<span class="' + (pc.classList.contains('pvk-low') ? 'low' : '') + '">⏱ ' + AR(pc.textContent.replace(/[^\d:]/g, '')) + '</span>'; }
@@ -344,7 +345,7 @@
     if (C.errReset && C.err) { var r = document.querySelector(C.errReset); if (r && r.getBoundingClientRect().height > 50) S.hearts = 3; }
     if (S.done || document.hidden || root.classList.contains('on') || document.documentElement.classList.contains('gm-paused')) return paint();
     if (document.getElementById('gmStory')) return; /* وقت الفيديو ما بينحسب من وقت اللعب */
-    if (C.timer && S.left > 0 && (!C.unity || playing())) { S.left--; if (!S.left) { over('⏰ انتهى الوقت', 'انتهت الدقائق الثلاثون المخصّصة للعبة.'); } }
+    if (C.timer && S.left > 0 && (!C.unity || playing())) { S.left--; if (!S.left && C.soft) paint(); else if (!S.left) { over('⏰ انتهى الوقت', 'انتهت الدقائق الثلاثون المخصّصة للعبة.'); } }
     if (C.unity && !S.gate && !S.grp && !busy() && playing()) {
       S.t = (S.t || 0) + 1; var lim = S.pl.length ? Math.min(180, C.secs[S.lv] || 180) : C.secs[S.lv];
       if (lim && S.t >= lim) { S.t = 0; gate(true); }

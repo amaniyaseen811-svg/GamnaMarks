@@ -37,6 +37,7 @@ body.playing #gm-rotate{display:none}
 </style>
 </head>
 <body>
+<div id="gm-safe" style="position:fixed;visibility:hidden;width:env(safe-area-inset-left);height:0"></div>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 
 <div id="gm-rotate"><b>📱</b><div>لفّي الموبايل بالعرض<br>عشان تلعبي</div></div>
@@ -86,7 +87,9 @@ function fail(e) {
 }
 function fitCanvas() {
   var c = document.getElementById('unity-canvas');
-  c.style.width = window.innerWidth + 'px'; c.style.height = window.innerHeight + 'px';
+  /* عمود على الشمال لأزرار الرئيسية والتوقف والمساعدة، عشان ما تغطّي كلام اللعبة */
+  var safe = document.getElementById('gm-safe'), L = window.innerWidth > window.innerHeight ? Math.max(6, safe ? safe.offsetWidth : 0) + 48 : 0;
+  c.style.left = L + 'px'; c.style.width = (window.innerWidth - L) + 'px'; c.style.height = window.innerHeight + 'px';
 }
 window.addEventListener('resize', fitCanvas); fitCanvas();
 function resumeAudio() { try { var w = window.WEBAudio; if (w && w.audioContext && w.audioContext.state !== 'running') w.audioContext.resume(); } catch (e) {} }
