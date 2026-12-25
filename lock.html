@@ -1136,13 +1136,18 @@ if(i===14) renderQ('q4',Q4,'nb4');
 if(i===15) renderQ('q5',Q5,'nb5');
 if(i===30) renderQ('qws',QWS,'nbws');
 if(i===31){resetPrize();if(window.GMHardWS)GMHardWS.unlock();}
-if(i===0){finalAttempts=0;pauseUsed=false;timerPaused=false;}var tbar=document.getElementById('toolBar');if(tbar)tbar.style.display=(i===0?'none':'flex');
+if(i===0){finalAttempts=0;pauseUsed=false;timerPaused=false;resetSuspects();}var tbar=document.getElementById('toolBar');if(tbar)tbar.style.display=(i===0?'none':'flex');
 window.scrollTo(0,0);
+}
+function resetSuspects(){
+var g=function(x){return document.getElementById(x)};
+g('finalFeedback').style.display='none';g('suspectBtns').style.display='';g('nbEnd').style.display='none';g('nbRestart').style.display='none';
+['ahmed','laith','samer'].forEach(function(w,k){var b=g('suspectBtns').children[k];b.classList.remove('dis','wrg');b.onclick=function(){pickSuspect(w,b)};});
 }
 function resetPrize(){
 document.getElementById('prizeResult').style.display='none';
 var boxes=document.querySelectorAll('.prize-box');
-for(var i=0;i<boxes.length;i++){boxes[i].innerHTML='❓';boxes[i].style.background='linear-gradient(135deg,#4a2e1a,#6b4226)';boxes[i].style.cursor='pointer';}
+for(var i=0;i<boxes.length;i++){boxes[i].innerHTML='❓';boxes[i].style.background='linear-gradient(135deg,#4a2e1a,#6b4226)';boxes[i].style.cursor='pointer';boxes[i].style.opacity='1';boxes[i].style.border='3px solid #d4a849';(function(b,n){b.onclick=function(){revealPrize(b,n)};})(boxes[i],i+1);}
 }
 function revealPrize(el,n){
 var prizes={
@@ -1213,7 +1218,7 @@ var Q1=[
 ];
 var Q2=[
 {q:"ما أهمية كيس الصفن؟",o:["الإنتاج","التستوستيرون","حماية وتنظيم حرارة","النقل"],c:2,ok:"حماية وتنظيم حرارة.",no:"الصحيح: حماية وتنظيم حرارة."},
-{q:"ما يرفع حرارة كيس الصفن؟",o:["اللابتوب على الأرجل","بنطلونات ضيقة","أ + ج","السوائل الساخنة"],c:2,ok:"أ + ج.",no:"الصحيح: أ + ج."},
+{q:"أيّ مجموعة كلّها ترفع حرارة كيس الصفن؟",o:["الماء البارد والملابس الواسعة","النوم المبكر وشرب الماء الكافي","اللابتوب على الأرجل والملابس الضيقة","الفواكه الطازجة والتغذية السليمة"],c:2,ok:"اللابتوب على الأرجل والملابس الضيقة.",no:"الصحيح: اللابتوب على الأرجل والملابس الضيقة."},
 {q:"ما وظيفة البربخ؟",o:["الإنتاج","نضج وتخزين مؤقت","التستوستيرون","البول"],c:1,ok:"نضج وتخزين.",no:"الصحيح: نضج وتخزين."},
 {q:"ما وظيفة الوعاء الناقل؟",o:["الإنتاج","سائل مغذٍّ","نقل الحيوانات المنوية","الحرارة"],c:2,ok:"النقل.",no:"الصحيح: النقل."}
 ];
@@ -1228,15 +1233,15 @@ var Q5=[
 ];
 var QWS=[
 {q:"الرقم 1 في الصورة — ما اسم هذا الجزء؟",o:["البربخ","الخصية","كيس الصفن","القضيب"],c:1,ok:"الرقم 1 = الخصية",no:"الصحيح: الخصية"},
-{q:"ما وظيفة الجزء رقم 1 (الخصية)؟",o:["نقل الحيوانات المنوية","إفراز سائل مغذٍّ","إنتاج الحيوانات المنوية والتستوستيرون","تسهيل المرور"],c:2,ok:"إنتاج الحيوانات المنوية والتستوستيرون",no:"الصحيح: إنتاج الحيوانات المنوية والتستوستيرون"},
+{q:"ما وظيفة الجزء رقم 1 (الخصية)؟",o:["نقل الحيوانات المنوية إلى الخارج","إفراز سائل مغذٍّ غني بالفركتوز","إنتاج الحيوانات المنوية والتستوستيرون","تخزين البول وتسهيل مروره"],c:2,ok:"إنتاج الحيوانات المنوية والتستوستيرون",no:"الصحيح: إنتاج الحيوانات المنوية والتستوستيرون"},
 {q:"الرقم 2 في الصورة — ما اسم هذا الجزء؟",o:["الإحليل","كيس الصفن","الوعاء الناقل","البربخ"],c:1,ok:"الرقم 2 = كيس الصفن",no:"الصحيح: كيس الصفن"},
-{q:"ما وظيفة الجزء رقم 2 (كيس الصفن)؟",o:["إنتاج الحيوانات المنوية","حماية الخصيتين وتنظيم الحرارة","إفراز التستوستيرون","نقل السائل المنوي"],c:1,ok:"حماية الخصيتين وتنظيم الحرارة",no:"الصحيح: حماية الخصيتين وتنظيم الحرارة"},
+{q:"ما وظيفة الجزء رقم 2 (كيس الصفن)؟",o:["إنتاج الحيوانات المنوية وتخزينها","حماية الخصيتين وتنظيم الحرارة","إفراز هرمون التستوستيرون","نقل السائل المنوي إلى الخارج"],c:1,ok:"حماية الخصيتين وتنظيم الحرارة",no:"الصحيح: حماية الخصيتين وتنظيم الحرارة"},
 {q:"الرقم 3 في الصورة — ما اسم هذا الجزء؟",o:["الحويصلة المنوية","البربخ","غدة كوبر","القضيب"],c:1,ok:"الرقم 3 = البربخ",no:"الصحيح: البربخ"},
-{q:"ما وظيفة الجزء رقم 3 (البربخ)؟",o:["إنتاج الهرمونات","نضج وتخزين مؤقت للحيوانات المنوية","إفراز سائل مُزلّق","نقل البول"],c:1,ok:"نضج وتخزين مؤقت",no:"الصحيح: نضج وتخزين مؤقت"},
+{q:"ما وظيفة الجزء رقم 3 (البربخ)؟",o:["إنتاج الهرمونات الذكرية وتخزينها","نضج وتخزين مؤقت للحيوانات المنوية","إفراز سائل مُزلّق قبل القذف","نقل البول من المثانة إلى الخارج"],c:1,ok:"نضج وتخزين مؤقت",no:"الصحيح: نضج وتخزين مؤقت"},
 {q:"الرقم 4 في الصورة — ما اسم هذا الجزء؟",o:["البربخ","الحويصلة المنوية","الوعاء الناقل","غدة كوبر"],c:1,ok:"الرقم 4 = الحويصلة المنوية",no:"الصحيح: الحويصلة المنوية"},
-{q:"ما وظيفة الجزء رقم 4 (الحويصلة المنوية)؟",o:["نقل الحيوانات المنوية","إفراز سائل مغذٍّ غني بالطاقة","تنظيم الحرارة","إنتاج التستوستيرون"],c:1,ok:"إفراز سائل مغذٍّ غني بالطاقة",no:"الصحيح: إفراز سائل مغذٍّ"},
+{q:"ما وظيفة الجزء رقم 4 (الحويصلة المنوية)؟",o:["نقل الحيوانات المنوية والبول","إفراز سائل مغذٍّ غني بالطاقة","تنظيم حرارة الخصيتين","إنتاج هرمون التستوستيرون"],c:1,ok:"إفراز سائل مغذٍّ غني بالطاقة",no:"الصحيح: إفراز سائل مغذٍّ"},
 {q:"الرقم 5 في الصورة — ما اسم هذا الجزء؟",o:["غدة البروستاتا","الوعاء الناقل","الإحليل","غدة كوبر"],c:0,ok:"الرقم 5 = غدة البروستاتا",no:"الصحيح: غدة البروستاتا"},
-{q:"الرقم 6 في الصورة — ما اسم هذا الجزء؟",o:["الإحليل","القضيب","الوعاء الناقل","كيس الصفن"],c:2,ok:"الرقم 6 = الوعاء الناقل",no:"الصحيح: الوعاء الناقل"}
+{q:"الرقم 6 في الصورة — ما اسم هذا الجزء؟",o:["البربخ الملتفّ","كيس الصفن","الوعاء الناقل","الإحليل"],c:2,ok:"الرقم 6 = الوعاء الناقل",no:"الصحيح: الوعاء الناقل"}
 ];
 function getQs(c){if(c==='q1')return Q1;if(c==='q2')return Q2;if(c==='q3')return Q3;if(c==='q4')return Q4;if(c==='q5')return Q5;return QWS;}
 function shuffle(arr){
@@ -1277,7 +1282,7 @@ attempts[cid][qi]=(attempts[cid][qi]||0)+1;btn.classList.add('wrg');btn.classLis
 lfimg.src=LOCK_OPN;lf.className='lf show';
 if(attempts[cid][qi]>=2){
 fb.className='fb show wfb';fb.innerHTML='❌ '+q.no;
-for(var j=0;j<allB.length;j++)allB[j].classList.add('dis');allB[q.c].classList.add('cor');
+for(var j=0;j<allB.length;j++)allB[j].classList.add('dis');for(var j=0;j<allB.length;j++)if(parseInt(allB[j].getAttribute('data-o'))===q.c)allB[j].classList.add('cor');
 var cont=document.getElementById(cid),ans=parseInt(cont.getAttribute('data-ans'))+1;
 cont.setAttribute('data-ans',String(ans));
 if(ans>=parseInt(cont.getAttribute('data-total')))

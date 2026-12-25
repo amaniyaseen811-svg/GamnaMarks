@@ -594,7 +594,16 @@
     }
     return '<div class="gml-bh">' + head + '</div>' + track + (full ? rows : foot);
   }
+  /* شاشة النتيجة بتتحدّث لحالها: اللي خلّصت أول كانت تضل تشوف نتيجة قديمة لحد ما تطلع */
+  var finH = '';
+  function renderFinal() {
+    var el = document.querySelector('.gml-final'); if (!el || !S.started) return;
+    var h = window.GMLive.resultHTML(); if (!h || h === finH) return;
+    finH = h; var d = document.createElement('div'); d.innerHTML = h;
+    if (d.firstElementChild) el.innerHTML = d.firstElementChild.innerHTML;
+  }
   function renderBoards() {
+    try { renderFinal(); } catch (e) { }
     if (!S.started) return;
     S.boards.forEach(function (el) { if (el && el.isConnected) el.innerHTML = boardHTML(false); });
     if (fullOv && fullOv.classList.contains('on')) { $('gmlFB').innerHTML = boardHTML(true); fullSub(); }
