@@ -398,7 +398,15 @@ function start(story) {
 (function () {
   var cv = document.getElementById('unity-canvas'); if (!cv || window.__gmTouchFix) return; window.__gmTouchFix = 1;
   var id = null;
-  function fire(type, t, btns) { cv.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY, button: 0, buttons: btns })); }
+  var lx = 0, ly = 0;
+  function fire(type, t, btns) {
+    /* اللعبة بتلفّ الكاميرا حسب مقدار الحركة، والحدث المصنوع لازم نحطّ فيه المقدار بإيدنا */
+    var drag = type === 'mousemove' && btns, mx = drag ? Math.round(t.clientX - lx) : 0, my = drag ? Math.round(t.clientY - ly) : 0;
+    lx = drag ? lx + mx : t.clientX; ly = drag ? ly + my : t.clientY;
+    var ev = new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY, button: 0, buttons: btns, movementX: mx, movementY: my });
+    if (ev.movementX !== mx || ev.movementY !== my) { try { Object.defineProperty(ev, 'movementX', { value: mx }); Object.defineProperty(ev, 'movementY', { value: my }); } catch (e) {} }
+    cv.dispatchEvent(ev);
+  }
   function find(list) { for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i]; return null; }
   window.addEventListener('touchstart', function (e) { if (e.target !== cv) return; e.preventDefault(); e.stopImmediatePropagation(); if (id !== null) return; var t = e.changedTouches[0]; id = t.identifier; fire('mousemove', t, 0); fire('mousedown', t, 1); }, { capture: true, passive: false });
   window.addEventListener('touchmove', function (e) { if (id === null) return; e.preventDefault(); e.stopImmediatePropagation(); var t = find(e.changedTouches); if (t) fire('mousemove', t, 1); }, { capture: true, passive: false });
