@@ -2311,11 +2311,11 @@ function nextIntro(){
   if(iIdx < INTRO.length-1){ iIdx++; drawIntro(); }
   else { const cb=iDone; iDone=null; if(cb) cb(); }
 }
-function playIntro(cb){ iIdx=0; iDone=cb; drawIntro(); show('s-intro'); }
+function playIntro(cb){ if(window.GP_STORY_SEEN){ window.GP_STORY_SEEN=0; if(cb) cb(); return; } /* انعرضت القصة بالفيديو */ iIdx=0; iDone=cb; drawIntro(); show('s-intro'); }
 $('iNext').onclick  = nextIntro;
 $('iStage').onclick = nextIntro;
 $('iSkip').onclick  = ()=>{ const cb=iDone; iDone=null; if(cb) cb(); };
-$('replayIntro').onclick = ()=> playIntro(()=>{ renderTower(); show('s-tower'); });
+$('replayIntro').onclick = ()=> (window.GP_STORY_SEEN=0, playIntro)(()=>{ renderTower(); show('s-tower'); });
 
 
 /* ================= بنك الأسئلة + وضع المواجهة ================= */

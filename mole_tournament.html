@@ -1441,7 +1441,7 @@
         <div class="team-name">لاعب واحد</div>
         <div class="team-tagline">العب لوحدك ضد الأسئلة</div>
         <div class="mode-desc">
-          <span>📱 جهاز واحد</span><span>🌐 بدون إنترنت</span><span>❤️ محاولتين</span>
+          <span>📱 جهاز واحد</span><span>🌐 بدون إنترنت</span><span>❤️ ٣ محاولات</span>
           <p>تدرّبي على حالك بأي وقت. ١١ سؤال من الحارس للمهاجم، وبتقدري تراجعي الشرح بالنهاية. مثالية للمراجعة قبل الامتحان.</p>
         </div>
       </div>
@@ -1852,7 +1852,7 @@
       </div>
       <div class="hud-cell">
         <div class="hud-label">المحاولات</div>
-        <div class="hud-value lives" id="hudLives">❤️❤️</div>
+        <div class="hud-value lives" id="hudLives">❤️❤️❤️</div>
       </div>
     </div>
 
@@ -2206,7 +2206,7 @@ const state = {
   team: 'sky',
   questionIndex: 0,
   score: 0,
-  lives: 2,
+  lives: 3,
   locked: false,
   audioEnabled: true,
   audioCtx: null,
@@ -2383,7 +2383,7 @@ function renderHUD() {
   sEl.textContent = state.score;
   pEl.textContent = (state.questionIndex + 1) + '/' + QUESTIONS.length;
   let livesHTML = '';
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     if (i < state.lives) livesHTML += '❤️';
     else livesHTML += '<span class="hud-lives-dim">🤍</span>';
   }
@@ -2583,7 +2583,7 @@ function showCelebration2(kind, durationMs, title, subtitle) {
 function startGame() {
   state.questionIndex = 0;
   state.score = 0;
-  state.lives = 2;
+  state.lives = 3;
   state.locked = false;
   showScreen('game');
   renderAll();
@@ -2624,7 +2624,7 @@ function handleCorrect() {
   
   showCelebration(kind, duration, function() {
     const nextIndex = state.questionIndex + 1;
-    state.lives = 2;
+    state.lives = 3;
     if (nextIndex >= QUESTIONS.length) {
       finishGame();
     } else {
@@ -2642,7 +2642,7 @@ function handleWrong() {
     showCelebration('reset', 2200, function() {
       state.questionIndex = 0;
       state.score = 0;
-      state.lives = 2;
+      state.lives = 3;
       renderAll();
       state.locked = false;
     });
@@ -3470,7 +3470,7 @@ function mpEnterGame() {
   // Reset local state and switch to game screen
   state.questionIndex = (state.mp.roomData && state.mp.roomData.currentQuestionIndex) || 0;
   state.score = 0;
-  state.lives = 2; // unused in versus
+  state.lives = 3; // unused in versus
   state.locked = false;
   state.mp.answered = false;
   state.mp.questionResolved = false;
@@ -5689,7 +5689,7 @@ var MX_IMG = {
   var HUD_HTML = '<div class="hud-cell"><div class="hud-label">النقاط</div><div class="hud-value score" id="hudScore">0</div></div>' +
     '<div class="hud-cell"><div class="hud-label">اللاعب</div><div class="hud-value" id="hudPlayer">1/11</div></div>' +
     '<div class="hud-cell mx-clock" id="mxClockCell"><div class="hud-label">الوقت</div><div class="hud-value" id="mxClock">30:00</div></div>' +
-    '<div class="hud-cell"><div class="hud-label">المحاولات</div><div class="hud-value lives" id="hudLives">❤️❤️</div></div>';
+    '<div class="hud-cell"><div class="hud-label">المحاولات</div><div class="hud-value lives" id="hudLives">❤️❤️❤️</div></div>';
   function ensureSoloHud() {
     var h = $('gameHud'); if (!h) return;
     if (!$('hudScore') || !$('mxClock')) { h.innerHTML = HUD_HTML; }
