@@ -28,7 +28,7 @@ const css=`#adv{position:fixed;inset:0;z-index:2147482000;background:#05060f;dis
 .slots{display:flex;gap:12px;justify-content:center;direction:ltr}.slots b{width:64px;height:72px;border:3px solid #ffd76a;border-radius:12px;font-size:42px;display:grid;place-items:center;background:#050819}
 @media(orientation:landscape) and (max-height:520px){#adv{display:grid;grid-template:auto 1fr auto/1fr 190px;grid-template-areas:"t t" "b p" "s p"}#advTop{grid-area:t}#advBox{grid-area:b}#advPad{grid-area:p;flex-wrap:wrap;align-content:center}#advPad button{flex:1 1 44%;min-height:58px}#advSay{grid-area:s;min-height:44px;font-size:15px;padding:4px 10px}#advGoal{width:auto;flex:2}.advP>div{padding:10px 14px}.advP p{font-size:16px;padding:6px;margin:5px 0}.advP h3{margin:0 0 4px;font-size:17px}.advP button{padding:9px}.keys{grid-template-columns:repeat(10,1fr)}.slots b{width:48px;height:50px;font-size:30px}}`;
 const $=s=>document.querySelector(s),R=Math.random,lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const IM={};['soldier.webp','hero-back.webp','sci.webp','zorak.webp'].forEach(f=>{const i=new Image();i.src='genome-img/'+f;IM[f.split('.')[0]]=i});
+const IM={};['soldier.webp','hero-back.webp','sci0.webp','sci1.webp','sci2.webp','sci3.webp','sci3b.webp','zorak.webp'].forEach(f=>{const i=new Image();i.src='genome-img/'+f;IM[f.split('.')[0]]=i});
 let A=null,ctx,W=1,H=1,raf=0,last=0,shelf=null;
 /* ---------- صوت ---------- */
 let AC=null;const voice=new Audio();
@@ -159,10 +159,10 @@ function draw(){const t=A.t;ctx.save();ctx.clearRect(0,0,W,H);if(A.sh>0)ctx.tran
  if(A.sh>0){ctx.fillStyle='rgba(255,30,60,'+A.sh*.5+')';ctx.fillRect(-20,-20,W+40,H+40)}
  if(A.paused){ctx.fillStyle='#000a';ctx.fillRect(-20,-20,W+40,H+40);ctx.fillStyle='#fff';ctx.font='900 30px Tahoma';ctx.textAlign='center';ctx.fillText('توقّف مؤقّت',W/2,H/2)}
  ctx.restore()}
-function drawCage(t){const x=W/2,b=H*.6,ch=H*.4*(1+A.wv*.12),w=ch*.42,op=A.op;glow(x,b-ch*.5,ch*.8,'#ffd76a33');const n=A.i===3?2:1;
- for(let k=0;k<n;k++){const mx=Math.sin(t*1.7+k*2)*w*.1*(op?0:1);spr(IM.sci,6,Math.floor(t*2.4)+k*2,x+(n>1?(k?1:-1)*w*.2:0)+mx,b-ch*.06+(op?op*H*.05:0),ch*.74*(1+op*.12),1,k===1||(A.i%2&&n===1))}
- ctx.save();ctx.translate(0,-op*ch*1.25);ctx.strokeStyle='#ffd84d';ctx.lineWidth=4;for(let k=0;k<7;k++){const bx=x-w/2+w*k/6;ctx.beginPath();ctx.moveTo(bx,b-ch*.92);ctx.lineTo(bx,b-ch*.04);ctx.stroke()}ctx.fillStyle='#8a6a22';ctx.beginPath();ctx.ellipse(x,b-ch*.93,w*.58,w*.12,0,0,7);ctx.fill();
- if(!op){ctx.fillStyle='#d8a62a';ctx.fillRect(x-w*.13,b-ch*.45,w*.26,w*.24);ctx.strokeStyle='#e9edf8';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,b-ch*.45,w*.085,Math.PI,0);ctx.stroke()}ctx.restore();
+function drawCage(t){const x=W/2,b=H*.6,ch=H*.48*(1+A.wv*.1),w=ch*.5,op=A.op;ctx.fillStyle='rgba(8,11,34,'+.78*(1-op*.35)+')';ctx.fillRect(x-w/2,b-ch*.92,w,ch*.9);glow(x,b-ch*.5,ch*.55,'#ffe6a02e');const n=A.i===3?2:1;
+ for(let k=0;k<n;k++){const mx=0;spr(IM['sci'+A.i+(k?'b':'')],12,Math.floor(t*6)+k*5,x+(n>1?(k?1:-1)*w*.2:0)+mx,b-ch*.06+(op?op*H*.05:0),ch*.8*(1+op*.08),1,false)}
+ ctx.save();ctx.translate(0,-op*ch*1.25);ctx.strokeStyle='#ffd84d';ctx.lineWidth=Math.max(2,ch*.011);for(let k=0;k<6;k++){const bx=x-w/2+w*k/5;ctx.beginPath();ctx.moveTo(bx,b-ch*.92);ctx.lineTo(bx,b-ch*.04);ctx.stroke()}ctx.fillStyle='#8a6a22';ctx.beginPath();ctx.ellipse(x,b-ch*.93,w*.58,w*.12,0,0,7);ctx.fill();
+ if(!op){ctx.fillStyle='#d8a62a';ctx.fillRect(x-w*.1,b-ch*.4,w*.2,w*.19);ctx.strokeStyle='#e9edf8';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,b-ch*.4,w*.065,Math.PI,0);ctx.stroke()}ctx.restore();
  ctx.fillStyle='#3a2d14';ctx.beginPath();ctx.ellipse(x,b-ch*.02,w*.6,w*.13,0,0,7);ctx.fill();
  const nm=(A.cur||{n:''}).n;ctx.font=`900 ${cl(ch*.115,17,34)}px "Aref Ruqaa",Tajawal,Tahoma`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#1a0f00';const sx=Math.cos(t*.9);ctx.save();ctx.translate(x+Math.sin(t*.9)*w*.22,b-ch*1.02);ctx.scale(.86+.14*Math.abs(sx),1);ctx.strokeText(nm,0,0);ctx.fillStyle='#ffe08a';ctx.fillText(nm,0,0);ctx.restore()}
 function drawHaz(q,t){const p=px(0,Math.max(0,q.z)),wd=W*.5*lerp(1.1,.62,Math.max(0,q.z));
