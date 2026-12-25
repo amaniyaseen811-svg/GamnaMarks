@@ -49,9 +49,15 @@ for w in ['كشّاف','رنا','سلمى','يامن','عرس','حارة','لم�
 open('genome.html','w',encoding='utf8').write(s)
 import collections
 print([(g['n'],len(g['qs'])) for g in stage['gates']],sum(len(g['qs']) for g in stage['gates']),[len(w['qs']) for w in WS])
+# التحديات قبل حاسوب الباب
+r('onclick="newGame(${i})">⚡ اشحني الليزر وابدئي ←</button>`)}','onclick="advThen(${i})">⚡ ابدئي التحديات ←</button>`+(advDone()?`<button class="big ghost" style="margin-top:8px" onclick="newGame(${i})">⏭ إلى حاسوب باب الخروج مباشرة</button>`:\'\'))}\nfunction advDone(){try{return localStorage.getItem(\'genome_adv\')===\'1\'}catch(e){return false}}\nfunction advThen(i){if(MODE.k===\'exam\'||MODE.online||!window.GenomeAdv)return newGame(i);\n GenomeAdv.start({level:DIFF,onEnd:(ok,a)=>{if(!ok)return go(\'levels\');try{localStorage.setItem(\'genome_adv\',\'1\')}catch(e){}\n  storyScreen(\'حاسوب باب الخروج\',\'genome-img/zorak.jpg\',[[\'N\',\'تحطّم القفل الأول، لكنّ باب الأرشيف أُغلق فجأة، وظهر عليه حاسوب زوراك.\'],[\'Z\',\'لن يخرج أحد حتى يجيب عن كلّ أسئلتي!\'],[\'G\',\'كلّ بوابة أسئلة تفتح جزءًا من الباب. ركّزي!\']],`<button class="big" onclick="newGame(${i})">💻 أجيبي وافتحي الباب ←</button>`)}})}')
+r('  <button class="big" onclick="go(\'modes\')">إلى اللعب ←</button>\n</section>\n\n<!-- MODES -->','  <div class="card"><h3>🕹️ تحديات الأقفاص الأربعة</h3><ol style="padding-right:20px"><li>داخل <b>الفقاعة</b> اقرئي على شاشة الصحن معلومتين صحيحتين عن العالِم.</li><li>اركضي نحو الكتب وتفادي أشعّة زوراك: <b>اقفزي</b> فوق الشعاع المنخفض، وتحرّكي <b>يمينًا ويسارًا</b> عن الستارة والبرج.</li><li>يمسح الصحن الرفوف فتضيء الكتب. اضغطي كتابًا، واقرئي بطاقته: خذيها إن كانت صحيحة، وأرجعيها إن كانت خاطئة. إذا أخذتِ الخاطئة فأمامكِ <b>ثانيتان</b> لإرجاعها.</li><li>يخرج جنديّ من خلف الكتاب: <b>أطلقي الليزر</b> عليه، أو اطلبي مساعدة <b>الصحن</b> (5 مرّات فقط).</li><li>كلّ بطاقة صحيحة تعطيكِ <b>رقمًا</b> لقفل القفص. أدخلي الرقمين فينفتح.</li><li><b>ثلاثة أخطاء:</b> يحميكِ الصحن في فقاعة، ويُنزلكِ إلى الأرض، ثم تكملين.</li><li>التحدي الأخير: لفّي DNA حول الهستونات مرّتين، ثم حطّمي القفل الأول، وأجيبي عن أسئلة حاسوب الباب لتخرجي.</li></ol></div>\n  <button class="big" onclick="go(\'modes\')">إلى اللعب ←</button>\n</section>\n\n<!-- MODES -->',1)
+s=s.replace('<script src="gm-report.js">','<script src="genome-adv.js"></script>\n<script src="gm-report.js">',1)
+r('الليزر والأقفاص وأنواع الأسئلة والنقاط','الأقفاص والجنود والليزر، وحاسوب الباب، والنقاط')
+r('القصة والشخصيات','القصة والشرح: زوراك والحارسة وجينا')
+r('أجيبي عن أسئلة الأقفاص قبل أن تنفد <b>طاقة الليزر</b>، وحرّري العلماء من جنود الطفرة!','ابحثي في الكتب عن البطاقات الصحيحة، وقاتلي جنود الطفرة، وحرّري العلماء من الأقفاص!')
 # لحد ما يوصل الفيديو والغلاف: خلفية الجينوم، بدون زر فيديو
-VID=False
-s=s.replace('url(genome-cover.jpg)','url(genome-img/bg.svg)')
+VID=True
 if not VID:
     s=re.sub(r'<video src="genome-cover\.mp4"[^>]*></video>','',s)
     s,n=re.subn(r'    <button class="sec" onclick="introShow\(\)">.*?</button>\n','',s); assert n==1
@@ -60,6 +66,7 @@ open('genome.html','w',encoding='utf8').write(s)
 # نسخة المعاينة الخاصة: بدون ربط بقاعدة بيانات الطالبات
 import os,shutil
 os.makedirs('prev/genome-img',exist_ok=True)
-p=re.sub(r'<script src="gm-[a-z]+\.js"></script>\n?','',s)
+p=re.sub(r'<script src="gm-(?!story)[a-z]+\.js"></script>\n?','',s)
 p=re.sub(r'  <button class="ghost big" style="margin-top:4px" onclick="location\.href=.*?</button>\n','',p)
-open('prev/index.html','w',encoding='utf8').write(p); shutil.copy('genome-img/bg.svg','prev/genome-img/bg.svg')
+open('prev/index.html','w',encoding='utf8').write(p); shutil.copytree('genome-img','prev/genome-img',dirs_exist_ok=True);shutil.copytree('genome-snd','prev/genome-snd',dirs_exist_ok=True)
+for f in ['genome-adv.js','genome-cover.jpg','genome-cover.mp4','genome-intro-v.mp4','genome-intro.mp4','/home/claude/g/gm-story.js']:shutil.copy(f,'prev/')
