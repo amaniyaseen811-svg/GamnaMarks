@@ -396,10 +396,10 @@ public class Level1Manager : MonoBehaviour
         };
 
         OpenPanel(ch.title, header);
-        Para(st.q, 30, Paper);
+        Para(st.q, 38, Paper);
         var card = Box(content, "Card", new Color(0.93f, 0.88f, 0.75f), 130);
-        cardTxt = Label(card, "", 34, new Color(0.15f, 0.1f, 0.05f), TextAnchor.MiddleCenter, 20);
-        if (st.cardTime > 0) timerTxt = Para("", 28, Gold, TextAnchor.MiddleCenter);
+        cardTxt = Label(card, "", 44, new Color(0.15f, 0.1f, 0.05f), TextAnchor.MiddleCenter, 20);
+        if (st.cardTime > 0) timerTxt = Para("", 36, Gold, TextAnchor.MiddleCenter);
         var row = Row(content, 90);
         catBtns = new Button[st.cats.Length];
         for (int c = st.cats.Length - 1; c >= 0; c--)          // من اليمين لليسار
@@ -416,7 +416,7 @@ public class Level1Manager : MonoBehaviour
                 else WrongAnswer(fb, "ليس هذا مكانها. الناسخ سرق دقيقة!");
             }, 32);
         }
-        fb = Para("", 28, Paper, TextAnchor.MiddleCenter);
+        fb = Para("", 36, Paper, TextAnchor.MiddleCenter);
         showCard();
     }
 
@@ -436,8 +436,8 @@ public class Level1Manager : MonoBehaviour
     void McqStep(Ch ch, string header, Step st, Action next)
     {
         OpenPanel(ch.title, header);
-        if (!string.IsNullOrEmpty(st.ctx)) Para(st.ctx, 29, Paper);
-        Para(st.q, 31, Gold);
+        if (!string.IsNullOrEmpty(st.ctx)) Para(st.ctx, 37, Paper);
+        Para(st.q, 39, Gold);
         ArabicUIText fb = null;
         var btns = new List<Button>();
         var opts = new List<Opt>(st.opts); Shuffle(opts);
@@ -454,10 +454,10 @@ public class Level1Manager : MonoBehaviour
                     AddContinue(next);
                 }
                 else { b.interactable = false; Tint(b, new Color(0.4f, 0.1f, 0.1f)); WrongAnswer(fb, "إجابة خاطئة… الناسخ سرق دقيقة!"); }
-            }, 28, 64);
+            }, 36, 76);
             btns.Add(b);
         }
-        fb = Para("", 28, Paper, TextAnchor.MiddleCenter);
+        fb = Para("", 36, Paper, TextAnchor.MiddleCenter);
         if (Auto) StartCoroutine(AutoMcq(btns, opts));
     }
 
@@ -465,8 +465,8 @@ public class Level1Manager : MonoBehaviour
     void MultiStep(Ch ch, string header, Step st, Action next)
     {
         OpenPanel(ch.title, header);
-        if (!string.IsNullOrEmpty(st.ctx)) Para(st.ctx, 29, Paper);
-        Para(st.q, 31, Gold);
+        if (!string.IsNullOrEmpty(st.ctx)) Para(st.ctx, 37, Paper);
+        Para(st.q, 39, Gold);
         var opts = new List<Opt>(st.opts); Shuffle(opts);
         var picked = new bool[opts.Count];
         var btns = new List<Button>();
@@ -479,7 +479,7 @@ public class Level1Manager : MonoBehaviour
                 picked[idx] = !picked[idx];
                 b.GetComponentInChildren<ArabicUIText>().Set((picked[idx] ? "■  " : "□  ") + opts[idx].t);
                 Tint(b, picked[idx] ? new Color(0.35f, 0.28f, 0.1f) : BtnCol);
-            }, 28, 64);
+            }, 36, 76);
             btns.Add(b);
         }
         Button confirm = null;
@@ -496,7 +496,7 @@ public class Level1Manager : MonoBehaviour
             }
             else WrongAnswer(fb, "اختيارك ناقص أو فيه خطأ… الناسخ سرق دقيقة!");
         }, 30, 70);
-        fb = Para("", 28, Paper, TextAnchor.MiddleCenter);
+        fb = Para("", 36, Paper, TextAnchor.MiddleCenter);
         if (Auto) StartCoroutine(AutoMulti(btns, opts, confirm));
     }
 
@@ -504,8 +504,8 @@ public class Level1Manager : MonoBehaviour
     void CodeStep(Ch ch, string header, Step st, Action next)
     {
         OpenPanel(ch.title, header);
-        if (!string.IsNullOrEmpty(st.ctx)) Para(st.ctx, 29, Paper);
-        Para(st.q, 31, Gold);
+        if (!string.IsNullOrEmpty(st.ctx)) Para(st.ctx, 37, Paper);
+        Para(st.q, 39, Gold);
         string typed = "";
         var disp = Box(content, "Display", new Color(0.02f, 0.02f, 0.02f), 90);
         var dt = PlainText(disp, 52, Gold);
@@ -538,7 +538,7 @@ public class Level1Manager : MonoBehaviour
                 refresh();
             }, 30, 0);
         }
-        fb = Para("", 28, Paper, TextAnchor.MiddleCenter);
+        fb = Para("", 36, Paper, TextAnchor.MiddleCenter);
         if (Auto) StartCoroutine(AutoCode(keys, st.code));
     }
 
@@ -590,7 +590,7 @@ public class Level1Manager : MonoBehaviour
     {
         busy = true;
         OpenPanel("وصيّة الخليلي", null);
-        Para("اكتبي اسمك كما سيظهر في شهادتك، ثم اضغطي «متابعة».", 34, Paper, TextAnchor.MiddleCenter);
+        Para("اكتبي اسمك كما سيظهر في شهادتك، ثم اضغطي «متابعة».", 44, Paper, TextAnchor.MiddleCenter);
         var box = Box(content, "NameBox", new Color(0.93f, 0.88f, 0.75f), 110);
         var nameLbl = Label(box, "", 44, new Color(0.15f, 0.1f, 0.05f), TextAnchor.MiddleCenter, 16);
         StartCoroutine(TypeName(nameLbl));
@@ -646,16 +646,16 @@ public class Level1Manager : MonoBehaviour
         TotalScore += score;
         if (!Auto) KhaliliWebBridge.LevelResult(level, score, MaxPoints(level), webRight, webWrong, webHints, Mathf.FloorToInt(timeLeft / 60f));
         OpenPanel(level == 1 ? "شهادة إتمام المستوى الأول" : level == 2 ? "شهادة إتمام المستوى الثاني" : "شهادة إتمام المستوى الثالث", null);
-        Para("تُمنح هذه الشهادة إلى", 32, Paper, TextAnchor.MiddleCenter);
+        Para("تُمنح هذه الشهادة إلى", 40, Paper, TextAnchor.MiddleCenter);
         Para(playerName, 58, Gold, TextAnchor.MiddleCenter);
         Para(level == 1 ? "لإتمام المستوى الأول «حقّ المؤلِّف» في لعبة «وصيّة الخليلي»"
            : level == 2 ? "لإتمام المستوى الثاني «العلامات التجارية والأسرار التجارية والتصميم الصناعي» في لعبة «وصيّة الخليلي»"
                         : "لإتمام المستوى الثالث «براءة الاختراع والترخيص» في لعبة «وصيّة الخليلي»", 30, Paper, TextAnchor.MiddleCenter);
-        Para("مكافأة الوقت المتبقّي: +" + Num(bonus) + " نقطة", 28, new Color(0.75f, 0.75f, 0.82f), TextAnchor.MiddleCenter);
+        Para("مكافأة الوقت المتبقّي: +" + Num(bonus) + " نقطة", 36, new Color(0.75f, 0.75f, 0.82f), TextAnchor.MiddleCenter);
         Para("مجموع النقاط: " + Num(score), 40, Paper, TextAnchor.MiddleCenter);
         Para("اللقب: " + RankName(), 48, Gold, TextAnchor.MiddleCenter);
         int mx = MaxPoints(level);
-        Para("محقّق مبتدئ: أقلّ من " + Num(Skilled(mx)) + "   •   محقّق ماهر: " + Num(Skilled(mx)) + " فأكثر   •   حارس الإبداع: " + Num(Master(mx)) + " فأكثر", 24, new Color(0.75f, 0.75f, 0.82f), TextAnchor.MiddleCenter);
+        Para("محقّق مبتدئ: أقلّ من " + Num(Skilled(mx)) + "   •   محقّق ماهر: " + Num(Skilled(mx)) + " فأكثر   •   حارس الإبداع: " + Num(Master(mx)) + " فأكثر", 30, new Color(0.75f, 0.75f, 0.82f), TextAnchor.MiddleCenter);
         AddContinue(() => { ClosePanel(); busy = false; then(); }, level == 1 ? "إلى الطابق الأول" : level == 2 ? "إلى القبو" : "الشهادة النهائية");
     }
 
@@ -934,7 +934,7 @@ public class Level1Manager : MonoBehaviour
         ClosePanel(); firstSel = false;
         panel = Portrait
             ? Rect(canvas.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-515, -700), new Vector2(515, 640))
-            : Rect(canvas.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-780, -505), new Vector2(780, 465));
+            : Rect(canvas.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-780, -572), new Vector2(780, 392));
         Img(panel, Ink).gameObject.AddComponent<Outline>().effectColor = Gold;
         flash.transform.SetAsLastSibling();
 
@@ -943,7 +943,7 @@ public class Level1Manager : MonoBehaviour
         tl.rectTransform().anchorMin = new Vector2(0, 0.42f); tl.rectTransform().offsetMin = new Vector2(Portrait ? 330 : 420, 0);
         if (!string.IsNullOrEmpty(sub))
         {
-            var sl = Label(head, sub, 26, new Color(0.75f, 0.75f, 0.82f), TextAnchor.MiddleRight, 4);
+            var sl = Label(head, sub, 31, new Color(0.75f, 0.75f, 0.82f), TextAnchor.MiddleRight, 4);
             sl.rectTransform().anchorMax = new Vector2(1, 0.42f); sl.rectTransform().offsetMin = new Vector2(Portrait ? 330 : 420, 0);
         }
 
@@ -970,7 +970,7 @@ public class Level1Manager : MonoBehaviour
         var keepCh = currentCh; currentCh = null;
         OpenPanel(title, null);
         currentCh = keepCh;
-        Para(text, 32, Paper);
+        Para(text, 40, Paper);
         AddContinue(() => { ClosePanel(); busy = false; then?.Invoke(); }, btn);
     }
 
