@@ -1429,12 +1429,12 @@ input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
 /* ---------- ١) إعداد فايربيس ---------- */
 /*  الصقي هنا نفس بيانات مشروعك المستخدمة في ألعاب بلاي فيرس  */
 const firebaseConfig = {
-  apiKey: "ضعي_المفتاح_هنا",
+  apiKey: "AIzaSyADxQ7-3UDxYD3VTOoVrn7d6516_5bqd5Y",
   authDomain: "cursed-castle-bb43b.firebaseapp.com",
   projectId: "cursed-castle-bb43b",
-  storageBucket: "cursed-castle-bb43b.appspot.com",
-  messagingSenderId: "ضعي_الرقم_هنا",
-  appId: "ضعي_المعرّف_هنا"
+  storageBucket: "cursed-castle-bb43b.firebasestorage.app",
+  messagingSenderId: "458563878259",
+  appId: "1:458563878259:web:715ce9f960b2972ccd9906"
 };
 const COL = "sm_rooms";
 
@@ -1713,7 +1713,7 @@ function pickLevel(lv){
   else{
     $("joinTitle").textContent = S.mode === "duel" ? "لاعب ضد لاعب" : "اللعب الجماعي";
     $("netNote").textContent = netOK ? "" :
-      "الاتصال بالخادم غير مُعدّ بعد. الصقي بيانات فايربيس في أعلى ملف اللعبة لتفعيل اللعب الجماعي، أو العبي فردياً الآن.";
+      "تعذّر الاتصال بالإنترنت، واللعب الجماعي يحتاج إليه. تأكدي من الشبكة وحدّثي الصفحة، أو العبي فردياً الآن.";
     show("join");
   }
 }
@@ -1908,10 +1908,14 @@ function restartSame(){ S.room = null; beginGame(); }
 function code5(){ const L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for(let i=0;i<5;i++) s += L[Math.floor(Math.random()*L.length)]; return s; }
 function needNet(){
   if(netOK) return true;
-  alert("اللعب الجماعي يحتاج إلى إعداد فايربيس. الصقي بيانات مشروعك في أعلى ملف اللعبة.");
+  alert("تعذّر الاتصال بالإنترنت، واللعب الجماعي يحتاج إليه. تأكدي من الشبكة وحدّثي الصفحة ثم جرّبي مرة ثانية.");
   return false;
 }
-async function createRoom(){
+/* لو انقطع النت أو رفض الخادم: رسالة واضحة بدل ما يضلّ الزر بلا جواب */
+function roomFail(e){ console.warn(e); S.room = null; S.pid = null; alert("تعذّر الاتصال بالغرفة. تأكدي من الإنترنت وجرّبي مرة ثانية."); }
+async function createRoom(){ try{ await createRoom0(); }catch(e){ roomFail(e); } }
+async function joinRoom(){ try{ await joinRoom0(); }catch(e){ roomFail(e); } }
+async function createRoom0(){
   const nm = ($("pname").value || "").trim();
   if(!nm) return alert("اكتبي اسمك أولاً.");
   if(!needNet()) return;
@@ -1926,7 +1930,7 @@ async function createRoom(){
   await addMe();
   enterLobby();
 }
-async function joinRoom(){
+async function joinRoom0(){
   const nm = ($("pname").value || "").trim();
   const c = ($("rcode").value || "").trim().toUpperCase();
   if(!nm) return alert("اكتبي اسمك أولاً.");
