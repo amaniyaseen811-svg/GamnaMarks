@@ -45,6 +45,9 @@
   /* كلمات القصة: كل لعبة بتقدر تغيّرها عبر cfg.words (الافتراضي: الجزيرة المسحورة) */
   var WD = { go: 'بتحرّر فارس', goN: 'بتحرير فارس', did: 'حرّرت فارس', you: 'حرّرتي فارس', all: 'يحرّر فارس', team: 'حرّر فارس', bridge: 'جسر الفريق', bicon: '🌉', build: 'بتبني', built: 'بنت', i0: '🏝️', im: '🐊', ig: '👹' };
   /* private:true = العلامات مخفية عن الطالبات، كل وحدة بتشوف علامتها بس، والمعلمة بتشوف الكل */
+  /* المكان المشترك (cfg.place): كل البنات بنفس المشهد، لحد ٦ بالغرفة */
+  function roomMax() { return S.cfg && S.cfg.place ? (S.cfg.max || 6) : 0; }
+  function fullMsg(n) { return 'الغرفة مليانة (' + n + ' لاعبات). اعملي غرفة جديدة أو ادخلي غرفة ثانية 🙂'; }
   function hidePts(p) { return !!(S.cfg && S.cfg.private) && !S.host && !S.spec && p.id !== S.pid; }
   function W(k) { var w = (S.cfg && S.cfg.words) || {}; return w[k] != null ? w[k] : WD[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -184,6 +187,30 @@
       '#gmlChip{position:fixed;top:62px;right:12px;z-index:99996;display:none;background:rgba(2,30,55,.92);border:2px solid #4fc3f7;color:#fff;border-radius:30px;padding:6px 12px;font-family:Tajawal,Arial,sans-serif;font-weight:900;font-size:.9rem;cursor:pointer;box-shadow:0 0 14px rgba(79,195,247,.4)}',
       '#gmlToast{position:fixed;top:62px;left:50%;transform:translateX(-50%) translateY(-20px);z-index:2147482650;opacity:0;pointer-events:none;background:linear-gradient(135deg,#0288d1,#4fc3f7);color:#001220;font-family:Tajawal,Arial,sans-serif;font-weight:900;font-size:.95rem;border-radius:30px;padding:8px 18px;transition:all .35s;max-width:90vw;text-align:center}',
       '#gmlToast.on{opacity:1;transform:translateX(-50%) translateY(0)}',
+      /* المكان المشترك */
+      '.gml-board.pl{padding:6px 6px 6px;cursor:default}',
+      '.gml-sc{position:relative;width:100%;aspect-ratio:780/460;border-radius:12px;overflow:hidden;background:#06202c center/cover no-repeat;border:1px solid rgba(79,195,247,.4);cursor:pointer;touch-action:manipulation}',
+      '.gml-sc .wv{position:absolute;left:-30%;right:-30%;height:12%;opacity:.35;background:radial-gradient(ellipse 34px 5px at 50% 50%,rgba(190,255,245,.75),transparent 70%) 0 0/92px 100%;animation:gmlWv 7s linear infinite}',
+      '@keyframes gmlWv{to{transform:translateX(92px)}}',
+      '.gml-p{position:absolute;width:var(--w);transform:translate(-50%,-100%);transition:left 1.2s cubic-bezier(.45,.05,.4,1),top .6s,opacity .4s;text-align:center;pointer-events:none}',
+      '.gml-p .b{position:relative;animation:gmlBob 3s ease-in-out infinite;animation-delay:var(--dl)}',
+      '@keyframes gmlBob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-3px) rotate(1.2deg)}}',
+      '.gml-p .fig{display:block;margin:0 auto -13%;height:var(--h);max-width:none;position:relative;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}',
+      '.gml-p .fe{display:block;font-size:calc(var(--h)*.62);line-height:1.15;margin-bottom:-8%}',
+      '.gml-p svg{position:relative;display:block;width:100%;z-index:2}',
+      '.gml-p .nm{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900;line-height:16px;color:#111;background:var(--c);border-radius:8px;padding:0 6px;box-shadow:0 1px 3px #000}',
+      '.gml-p.me .nm{outline:2px solid #fff}',
+      '.gml-p .bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,8px) scale(.4);opacity:0;transition:all .25s;background:#fff;border-radius:14px;padding:1px 7px;font-size:20px;line-height:26px;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.5)}',
+      '.gml-p .bub.on{opacity:1;transform:translate(-50%,8px) scale(1)}',
+      '.gml-p.up .b{animation:gmlUp .9s ease}.gml-p.no .b{animation:gmlNo .7s ease}.gml-p.no .fig{filter:grayscale(.8) brightness(.75)}',
+      '@keyframes gmlUp{0%{transform:none}35%{transform:translateY(-16px) rotate(-5deg)}70%{transform:translateY(2px) rotate(3deg)}100%{transform:none}}',
+      '@keyframes gmlNo{0%,100%{transform:none}20%,60%{transform:translateX(-5px) rotate(-6deg)}40%,80%{transform:translateX(5px) rotate(6deg)}}',
+      '.gml-p.off{opacity:.45}.gml-p.win .fig,.gml-p.win .fe{filter:drop-shadow(0 0 8px #ffd54f)}',
+      '.gml-em{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:5px}',
+      '.gml-em button{flex:1;max-width:58px;height:36px;font-size:19px;line-height:1;border-radius:11px;border:1.5px solid rgba(79,195,247,.5);background:rgba(255,255,255,.08);cursor:pointer;padding:0}',
+      '.gml-em button:active{transform:scale(.9)}',
+      'body.gml-placed .gml-hide{display:none!important}',
+      '@media (prefers-reduced-motion:reduce){.gml-p .b,.gml-sc .wv{animation:none!important}}',
       '.gml-final{background:rgba(79,195,247,.1);border:1.5px solid #4fc3f7;border-radius:14px;padding:10px;margin:10px 0;text-align:center}',
       '.gml-final .t{font-size:1.15rem;font-weight:900;color:#ffc107;margin-bottom:4px}'
     ].join('\n');
@@ -238,6 +265,7 @@
       ((S.cfg.modes || []).indexOf('teams') > -1 ? '<li>🛡️ <b>فرق ضد فرق:</b> كل بنت بتختار 🔵 الأزرق أو 🔴 الأحمر بغرفة الانتظار، وكل إجابة صح بتقدّم فريقها — الفريق اللي بيوصل أبعد بيفوز.</li>' : '') +
       ((S.cfg.modes || []).indexOf('duel') > -1 ? '<li>⚔️ <b>تحدّي ١ ضد ١:</b> غرفة لطالبتين بس، كل وحدة على جهازها، والأسرع بتفوز.</li>' : '') +
       '<li>👀 <b>مسار السباق:</b> فوق الأسئلة بتشوفي كل وحدة بصورتها وين واصلة، ومركزك من الكل. اضغطي على المسار أو الشارة فوق عشان تشوفي الترتيب الكامل.</li>' +
+      (S.cfg.place ? '<li>👭 <b>المكان المشترك:</b> بالغرفة لحد ٦ لاعبات، وكلكم بنفس المشهد. اللي بتجاوب صح بتمشي لقدّام، وتحت المشهد أزرار تشجيع 👏 💪 بتطلع فوق شخصيتك عند الكل.</li>' : '') +
       '<li>🔔 <b>تنبيهات:</b> بتطلعلك رسالة لما وحدة تسبقك، أو تجاوب صح، أو ترجع من البداية.</li>' +
       '<li>👩‍🏫 <b>للمعلمة:</b> وهي بتعمل الغرفة بتعلّم على «أنا المعلمة، بتابع بس وما بلعب» — بتفتحلها لوحة «متابعة الغرفة مباشرة» بالترتيب والنقاط والأخطاء، وبتقدر تعرضها على شاشة الصف.</li>' +
       '<li>🏆 <b>بالآخر:</b> شاشة نتيجتك فيها ترتيب الغرفة كلها.</li>' +
@@ -336,7 +364,7 @@
         S.code = code; S.host = true; S.spec = $('gmlSpec').checked; S.mode = m;
         S.pid = 'p' + now().toString(36) + Math.random().toString(36).slice(2, 6);
         await withStore(function () {
-          return f.setDoc(roomDoc(), { game: S.cfg.game || 'game', mode: m, lvl: S.lvl, total: S.total, host: S.pid, hostName: S.name, state: 'lobby', created: now(), startAt: 0 });
+          return f.setDoc(roomDoc(), { game: S.cfg.game || 'game', mode: m, lvl: S.lvl, total: S.total, host: S.pid, hostName: S.name, state: 'lobby', created: now(), startAt: 0, max: roomMax() });
         });
         await writeMe(true);
         listen(); viewLobby();
@@ -369,6 +397,13 @@
         var r = d.data();
         if (r.game && S.cfg.game && r.game !== S.cfg.game) { btn.disabled = false; err('هاي الغرفة للعبة ثانية'); return; }
         if (r.state === 'end') { btn.disabled = false; err('هاي الغرفة خلصت'); return; }
+        var rmax = r.max || 0;
+        if (rmax && r.mode !== 'duel') {
+          var inn = await withStore(function () { return f.getDocs(f.collection(f.db, S.st.coll, S.st.pre + code, 'players')); }), nIn = 0, mePid = '';
+          try { mePid = sessionStorage.getItem('gml_pid_' + code) || ''; } catch (e) { }
+          inn.forEach(function (x) { var p = x.data(); if (!p.spec && p.id !== mePid && now() - (p.last || 0) < 90000) nIn++; });
+          if (nIn >= rmax) { btn.disabled = false; err(fullMsg(rmax)); return; }
+        }
         if (r.mode === 'duel') {
           var cnt = 0, pls = await withStore(function () { return f.getDocs(f.collection(f.db, S.st.coll, S.st.pre + code, 'players')); });
           pls.forEach(function (x) { var p = x.data(); if (!p.spec) cnt++; });
@@ -397,6 +432,12 @@
     if (S.started) return;
     var pl = playersArr();
     var players = pl.filter(function (p) { return !p.spec; });
+    /* دخلوا بنفس اللحظة وصاروا أكثر من الحد: الأخيرة بتطلع */
+    var rm = (S.room && S.room.max) || 0;
+    if (rm && !S.spec && !S.host && S.mode !== 'duel') {
+      var live = players.filter(function (p) { return p.id === S.pid || now() - (p.last || 0) < 90000; });
+      if (live.map(function (p) { return p.id; }).indexOf(S.pid) >= rm) { leave(); viewJoin(); err(fullMsg(rm)); return; }
+    }
     /* كل شخصية لبنت وحدة بس: المأخوذة بتنقفل، واللي دخلت بعدين بتنعطى شخصية فاضية */
     var me = S.players[S.pid], taken = {};
     players.forEach(function (p) { if (p.id !== S.pid) taken[p.av] = p; });
@@ -425,7 +466,7 @@
       '<div class="gml-h">🏠 غرفة اللعب</div>' +
       '<div class="gml-sub">' + (S.host ? 'خلّي صاحباتك يدخلوا بهاد الكود:' : 'إنتِ جوّا الغرفة 🎉') + '</div>' +
       '<div class="gml-code">' + esc(S.code) + '</div>' +
-      '<div><span class="gml-tag">' + modeName(S.mode) + '</span><span class="gml-tag">' + lvlName(S.lvl) + '</span><span class="gml-tag">👥 ' + players.length + '</span></div>' +
+      '<div><span class="gml-tag">' + modeName(S.mode) + '</span><span class="gml-tag">' + lvlName(S.lvl) + '</span><span class="gml-tag">👥 ' + players.length + (rm && S.mode !== 'duel' ? ' من ' + rm : '') + '</span></div>' +
       '<div class="gml-pl">' + pl.map(function (p) {
         return '<div class="gml-pc" style="--c:' + (S.mode === 'teams' && !p.spec ? TEAMS[teamOf(p)].c : p.c) + '"><div class="e">' + (p.spec ? '👩‍🏫' : avHTML(p.av)) + '</div><div class="n">' + (S.mode === 'teams' && !p.spec ? TEAMS[teamOf(p)].e + ' ' : '') + esc(p.n) + (p.id === S.pid ? ' (أنا)' : '') + '</div>' +
           (p.host ? '<div style="font-size:.65rem;color:#ffc107">👑 صاحبة الغرفة</div>' : '') + '</div>';
@@ -500,6 +541,7 @@
     S.code = ''; S.players = {}; S.started = false; S.room = null; S.toasts = {}; S.avMoved = false;
     /* غرفة ثانية بنفس الصفحة بتبدأ من صفر: لا نتيجة الغرفة القديمة ولا فريقها */
     S.mine = { step: 0, pts: 0, mis: 0, done: false, won: false, runs: 0 }; S.lastSent = ''; S.tmSet = false; S.prev = {};
+    S.boards.forEach(unPlace); if ($('gmlFB')) $('gmlFB').innerHTML = ''; document.body.classList.remove('gml-placed');
     if (chip) chip.style.display = 'none';
   }
 
@@ -602,6 +644,75 @@
     }
     return '<div class="gml-bh">' + head + '</div>' + track + (full ? rows : foot);
   }
+  /* ---------------- المكان المشترك ---------------- */
+  var EMO = ['👏', '💪', '❤️', '😂', '🎉'], emLock = 0;
+  function boatSVG(c) {
+    return '<svg viewBox="0 0 100 34"><path d="M2 5 Q50 15 98 5 L84 29 Q50 35 16 29Z" fill="#5d3a1e" stroke="#2b1808" stroke-width="2"/><path d="M7 13 Q50 22 93 13" fill="none" stroke="#8a5a30" stroke-width="2"/><path d="M2 5 Q50 15 98 5" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/></svg>';
+  }
+  function placeFig(p) {
+    var c = charOf(p.av), f = c && S.cfg.place.fig && S.cfg.place.fig(c);
+    return f ? '<img class="fig" alt="" src="' + f + '">' : '<span class="fe">' + avHTML(p.av) + '</span>';
+  }
+  function bubble(el, t, msT) { var b = el.querySelector('.bub'); b.textContent = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); }, msT || 2600); }
+  function react(el, cls, t) { el.classList.remove('up', 'no'); void el.offsetWidth; el.classList.add(cls); bubble(el, t); clearTimeout(el._r); el._r = setTimeout(function () { el.classList.remove(cls); }, 1300); }
+  function sendEmo(e) {
+    if (!S.started || S.spec || now() - emLock < 1500) return; emLock = now();
+    var me = S.players[S.pid], t = (me && me.emN || 0) + 1; if (me) { me.em = e; me.emN = t; renderBoards(); }
+    try { S.fb.setDoc(plDoc(), { em: e, emN: t }, { merge: true }).catch(function () { }); } catch (x) { }
+  }
+  function renderPlace(el) {
+    var P = S.cfg.place, sc = el.querySelector('.gml-sc');
+    if (!sc) {
+      el.classList.add('pl');
+      el.innerHTML = '<div class="gml-bh"></div><div class="gml-sc"><i class="wv" style="top:64%"></i><i class="wv" style="top:80%;animation-duration:10s;animation-direction:reverse"></i></div>' +
+        (S.spec ? '' : '<div class="gml-em">' + EMO.map(function (e) { return '<button type="button" aria-label="تشجيع">' + e + '</button>'; }).join('') + '</div>');
+      sc = el.querySelector('.gml-sc'); sc.style.backgroundImage = 'url("' + P.bg + '")';
+      el.querySelectorAll('.gml-em button').forEach(function (b, i) { b.onclick = function (ev) { ev.stopPropagation(); sendEmo(EMO[i]); }; });
+      el._pl = {};
+    }
+    var pl = playersArr().filter(function (p) { return !p.spec; }), n = pl.length, r = ranked(), mr = 0, sum = 0;
+    r.forEach(function (p, i) { if (p.id === S.pid) mr = i + 1; }); pl.forEach(function (p) { sum += p.pts || 0; });
+    var hd = S.mode === 'teams' ? (function () { var t = teamStats(); return '<span>' + TEAMS.A.e + ' ' + t.A.pct + '%</span><span>' + TEAMS.B.e + ' ' + t.B.pct + '%</span>'; })()
+      : S.mode === 'coop' ? '<span>🤝 تعاون · الفريق ' + teamPct(pl) + '%</span><span>' + (S.cfg.private && !S.host && !S.spec ? '' : '💚 ' + sum) + '</span>'
+      : '<span>' + modeName(S.mode) + '</span><span>' + (mr ? '🎯 مركزك ' + mr + ' من ' + n : (r[0] ? '👑 ' + esc(r[0].n) : '')) + '</span>';
+    var bh = el.querySelector('.gml-bh'); if (bh._h !== hd) { bh.innerHTML = hd; bh._h = hd; }
+    /* صفوف بالعمق: البعيدة أصغر والقريبة أكبر، عشان ما وحدة تغطي الثانية */
+    var w0 = n <= 2 ? 24 : n <= 4 ? 20 : 18, yA = P.y0 || 68, yB = P.y1 || 99, seen = {}, xs = [], off = w0 * 1.08, rows = Math.min(n, 3);
+    pl.forEach(function (p, i) { xs.push(100 - w0 / 2 - 1 - (n > 1 && i % rows === 1 ? off / 2 : 0) - (100 - w0 - (P.goal || 3) - 1 - (n > 1 && i % rows === 1 ? off / 2 : 0)) * Math.max(0, Math.min(p.step || 0, S.total)) / S.total); });
+    /* قاربين بنفس الصف وقريبين من بعض: بنبعّدهم عشان كل وجه يضل باين */
+    for (var a = 0; a + 3 < n; a++) { var b0 = a + 3, dx = xs[a] - xs[b0]; if (Math.abs(dx) < off) { var hi = Math.min(100 - w0 / 2 - 1, (xs[a] + xs[b0] + off) / 2), lo = hi - off; if (lo < w0 / 2 + 1) { lo = w0 / 2 + 1; hi = lo + off; } if (dx >= 0) { xs[a] = hi; xs[b0] = lo; } else { xs[a] = lo; xs[b0] = hi; } } }
+    pl.forEach(function (p, i) {
+      seen[p.id] = 1;
+      var col = S.mode === 'teams' ? TEAMS[teamOf(p)].c : p.c, q = el._pl[p.id], st = Math.max(0, Math.min(p.step || 0, S.total));
+      if (!q || q._av !== p.av) {
+        if (q) q.remove();
+        q = document.createElement('div'); q.className = 'gml-p' + (p.id === S.pid ? ' me' : '');
+        q.innerHTML = '<div class="b"><span class="bub"></span>' + placeFig(p) + boatSVG(col) + '<span class="nm">' + esc(p.n) + '</span></div>';
+        q._av = p.av; q._st = st; q._mis = p.mis || 0; q._em = p.emN || 0; q._runs = p.runs || 0; q._done = p.done; sc.appendChild(q); el._pl[p.id] = q;
+      }
+      var row = n === 1 ? 0 : i % rows, dep = n === 1 ? .7 : row / (rows - 1), w = w0 * (.88 + .12 * dep);
+      q.style.setProperty('--c', col); q.style.setProperty('--w', w + '%'); q.style.setProperty('--dl', (-i * .7) + 's');
+      q.style.setProperty('--h', Math.round((sc.clientWidth || 340) * w / 100 * 1.15) + 'px');
+      q.style.left = xs[i] + '%'; q.style.top = (yA + (yB - yA) * dep) + '%'; q.style.zIndex = 10 + row * 10 + i;
+      q.classList.toggle('off', !p.done && now() - (p.last || 0) > 60000); q.classList.toggle('win', !!(p.done && p.won));
+      if ((p.emN || 0) !== q._em) { q._em = p.emN || 0; if (p.em) bubble(q, EMO.indexOf(p.em) > -1 ? p.em : '👏', 3500); }
+      else if (p.done && !q._done) react(q, 'up', p.won ? '🏆' : '🏁');
+      else if ((p.runs || 0) > q._runs) react(q, 'no', '😱');
+      else if (st > q._st) react(q, 'up', '✨');
+      else if ((p.mis || 0) > q._mis) react(q, 'no', '😢');
+      q._st = st; q._mis = p.mis || 0; q._runs = p.runs || 0; q._done = p.done;
+    });
+    Object.keys(el._pl).forEach(function (k) { if (!seen[k]) { el._pl[k].remove(); delete el._pl[k]; } });
+  }
+  function unPlace(el) { if (el && el._pl) { el.classList.remove('pl'); el.innerHTML = ''; el._pl = null; } }
+  function fullBody() {
+    var b = $('gmlFB');
+    if (!(S.cfg && S.cfg.place)) { b.innerHTML = boardHTML(true); fullSub(); return; }
+    if (!$('gmlFP')) b.innerHTML = '<div class="gml-board" id="gmlFP"></div><div id="gmlFR"></div>';
+    renderPlace($('gmlFP'));
+    var d = document.createElement('div'); d.innerHTML = boardHTML(true); var rw = d.querySelector('.gml-rows'), h = rw ? rw.outerHTML : '', fr = $('gmlFR');
+    if (fr._h !== h) { fr.innerHTML = h; fr._h = h; } fullSub();
+  }
   /* شاشة النتيجة بتتحدّث لحالها: اللي خلّصت أول كانت تضل تشوف نتيجة قديمة لحد ما تطلع */
   var finH = '';
   function renderFinal() {
@@ -613,8 +724,9 @@
   function renderBoards() {
     try { renderFinal(); } catch (e) { }
     if (!S.started) return;
-    S.boards.forEach(function (el) { if (el && el.isConnected) el.innerHTML = boardHTML(false); });
-    if (fullOv && fullOv.classList.contains('on')) { $('gmlFB').innerHTML = boardHTML(true); fullSub(); }
+    var pc = !!(S.cfg && S.cfg.place); document.body.classList.toggle('gml-placed', pc);
+    S.boards.forEach(function (el) { if (el && el.isConnected) { if (pc) renderPlace(el); else el.innerHTML = boardHTML(false); } });
+    if (fullOv && fullOv.classList.contains('on')) fullBody();
     if (chip) {
       var vis = S.boards.some(function (el) { return el && el.isConnected && el.offsetParent !== null; });
       chip.style.display = vis ? 'none' : 'block';
@@ -630,7 +742,7 @@
     $('gmlFT').textContent = spec || S.spec ? '👩‍🏫 متابعة الغرفة مباشرة' : (S.mode === 'coop' ? '🤝 الفريق' : S.mode === 'teams' ? '🛡️ الفرق' : S.mode === 'duel' ? '⚔️ التحدّي' : '🏁 السباق');
     $('gmlFC').style.display = (spec || S.spec) ? 'none' : 'block';
     $('gmlFH').style.display = (spec || S.spec) ? 'block' : 'none';
-    $('gmlFB').innerHTML = boardHTML(true); fullSub(); fullOv.classList.add('on');
+    fullOv.classList.add('on'); fullBody();
   }
 
   /* ---------------- public API ---------------- */

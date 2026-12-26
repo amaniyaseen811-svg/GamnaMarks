@@ -128,7 +128,8 @@ button:disabled{opacity:.45;cursor:default}
     <button onclick="openLearn(0)">١. تعلّمي قبل الرحلة<small>شرح المرحلة الأولى بالقصة، وبطاقات المعلومات</small></button>
     <button onclick="go('rules')">٢. تعليمات اللعبة<small>الأقفاص والجنود والليزر، وحاسوب الباب، والنقاط</small></button>
     <button onclick="go('modes')">٣. العبي<small>فردي · تحدّي · فرق · تعاون · تنافس الصف · امتحان الصف</small></button>
-    <button class="sec" onclick="introShow()">🎬 فيديو اللعبة<small>القصة والشرح: زوراك والحارسة وجينا</small></button>
+    <button class="sec" onclick="introShow()">🎬 فيديو القصة<small>زوراك والحارسة والصحن الطائر.. هل تساعد جينا؟</small></button>
+    <button class="sec" onclick="lessonPlay()">🔬 فيديو شرح المرحلة الأولى<small>من مندل إلى النيوكليوسوم خطوة خطوة</small></button>
     <button class="sec" onclick="startQuiz(0)">٤. أوراق العمل<small>أربع أوراق متدرّجة الصعوبة، ثم المارد</small></button>
   </div>
   <button class="ghost big" style="margin-top:4px" onclick="location.href='index.html?home=1'">🏠 العودة إلى ألعاب جيمنا ماركس</button>
@@ -277,7 +278,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="coverbox"><video src="genome-cover.mp4" poster="genome-cover.jpg" muted loop autoplay playsinline onerror="this.style.display='none'"></video></div>
     <h1>حارسة الجينوم</h1>
     <p class="sub">حرّري الأرض من زوراك!</p>
-    <button class="big" onclick="introPlay()">🎬 شاهدي فيديو اللعبة</button>
+    <button class="big" onclick="introPlay()">🎬 شاهدي فيديو القصة</button>
     <button class="big ghost" style="margin-top:8px" onclick="introEnd()">⏭ تخطّي إلى اللعبة</button>
   </div>
 </div>
@@ -578,9 +579,10 @@ function showGenie(){const box=document.getElementById('genieGifts');let chosen=
 
 /* ================= فيديو اللعبة ================= */
 function introShow(){document.getElementById('introOv').classList.add('on')}
-function introPlay(){GMStory.play({v:'genome-intro-v.mp4',h:'genome-intro.mp4',home:'index.html',onEnd:(ok,skipped)=>{if(skipped)introEnd();else if(!ok)alert('تعذّر تشغيل الفيديو. تأكدي من الإنترنت وجرّبي مرة ثانية.')}})}
-function introEnd(){document.getElementById('introOv').classList.remove('on');try{localStorage.setItem('genome_intro_seen','1')}catch(e){}}
-(function(){let seen=false;try{seen=localStorage.getItem('genome_intro_seen')==='1'}catch(e){}
+function introPlay(){GMStory.play({v:'genome-story-v.mp4',h:'genome-story.mp4',home:'index.html',onEnd:(ok,skipped)=>{if(ok||skipped)introEnd();else if(!ok)alert('تعذّر تشغيل الفيديو. تأكدي من الإنترنت وجرّبي مرة ثانية.')}})}
+function lessonPlay(){GMStory.play({v:'genome-lesson1-v.mp4',h:'genome-lesson1.mp4',home:'index.html',onEnd:(ok,skipped)=>{if(!ok&&!skipped)alert('تعذّر تشغيل الفيديو. تأكدي من الإنترنت وجرّبي مرة ثانية.')}})}
+function introEnd(){document.getElementById('introOv').classList.remove('on');try{localStorage.setItem('genome_story_seen','1')}catch(e){}}
+(function(){let seen=false;try{seen=localStorage.getItem('genome_story_seen')==='1'}catch(e){}
  if(!seen&&!/[?&](localnet|nointro)=1/.test(location.search))introShow();
  ['touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>document.querySelectorAll('.coverbox video').forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})}),{once:true,passive:true}))})();
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&/genome-img/.test(t.src)&&!/bg\.svg/.test(t.src))t.src='genome-img/bg.svg'},true);
