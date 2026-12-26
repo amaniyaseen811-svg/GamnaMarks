@@ -61,15 +61,17 @@
       <select id="month"></select>
       <select id="who">
         <option value="all">الكل</option>
-        <option value="verified">طالباتي + المأكّدين بس</option>
+        <option value="verified">طالباتي + المشتركات بس</option>
         <option value="student">طالباتي بس 🏫</option>
-        <option value="guest">الزوار بس 👤</option>
+        <option value="google">المشتركات فقط ⭐</option>
+        <option value="guest">الزائرات فقط 👤</option>
       </select>
       <input id="search" placeholder="🔍 كود جائزة (GM-1234) أو اسم">
       <button id="reload">🔄 تحديث</button>
     </div>
     <div id="rkLegend" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px"></div>
     <div class="stats" id="stats"></div>
+    <div class="win" id="members" style="background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.5)"></div>
     <div class="win" id="winner"></div>
     <div class="win" id="jumps" style="background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5);text-align:right"></div>
   </div>
@@ -80,8 +82,8 @@
       <tbody id="rows"></tbody>
     </table>
     <div class="note" id="loading">⏳ جاري التحميل...</div>
-    <div class="note">🏫 طالبة (بالكود الشخصي) · ✅ مأكّدة بـ Google · 👤 زائرة بلقب<br>
-      الهدية والعلامة الإضافية لطالباتك بس · فائزة الشهر لازم تكون 🏫 أو ✅</div>
+    <div class="note">🏫 طالبة (بالكود الشخصي) · ⭐ مشتركة (مجاني بحساب جوجل) · 👤 زائرة بلقب<br>
+      الهدية والعلامة الإضافية لطالباتك بس · فائزة الشهر لازم تكون 🏫 أو ⭐</div>
   </div>
 </div>
 
@@ -128,7 +130,7 @@
     $('month').innerHTML=ks.map(function(k){return '<option value="'+k+'">'+mName(k)+(k===mkOf(new Date())?' ⭐':'')+'</option>'}).join('');
     if(cur&&set[cur])$('month').value=cur;
   }
-  function icon(x){return x.type==='student'?'🏫':x.type==='google'?'✅':'👤'}
+  function icon(x){return x.type==='student'?'🏫':x.type==='google'?'⭐ مشتركة':'👤'}
   function render(){
     var mk=$('month').value, who=$('who').value, q=$('search').value.trim().toUpperCase();
     var list=ALL.map(function(x){x.pts=x.monthsObj[mk]||0;return x}).filter(function(x){return x.pts>0});
@@ -138,6 +140,7 @@
       if(who==='verified'&&!x.verified)return false;
       if(who==='student'&&x.type!=='student')return false;
       if(who==='guest'&&x.type!=='guest')return false;
+      if(who==='google'&&x.type!=='google')return false;
       return true;
     });
     var hitPid=null;
@@ -151,6 +154,11 @@
     var st=list.filter(function(x){return x.type==='student'}).length;
     $('stats').innerHTML='<div class="stat"><b>'+list.length+'</b>لعبوا هالشهر</div><div class="stat"><b>'+st+'</b>من طالباتي</div>'+
       '<div class="stat"><b>'+list.filter(function(x){return x.pts>=100}).length+'</b>وصلوا 100+</div><div class="stat"><b>'+list.reduce(function(s,x){return s+x.pts},0)+'</b>مجموع النقاط</div>';
+    /* الاشتراك المجاني: من أول يوم، مش بس هالشهر */
+    var mem=ALL.filter(function(x){return x.type==='google'}), w7=new Date(); w7.setDate(w7.getDate()-6);
+    var w7k=w7.getFullYear()+'-'+pad(w7.getMonth()+1)+'-'+pad(w7.getDate());
+    $('members').innerHTML='⭐ المشتركات: <b>'+mem.length+'</b> · الجديدات هذا الأسبوع: <b>'+mem.filter(function(x){return (x.memberSince||'')>=w7k}).length+'</b><br>'+
+      '👤 زائرات لعبن ولم يشتركن: <b>'+ALL.filter(function(x){return x.type==='guest'&&(x.total||0)>0}).length+'</b> · زائرات أصبحن مشتركات: <b>'+mem.filter(function(x){return x.from}).length+'</b>';
     $('winner').innerHTML=winner?'👑 '+(mk===mkOf(new Date())?'المتصدرة حالياً':'فائزة الشهر')+': <b>'+esc(winner.display)+'</b> '+icon(winner)+(winner.klass?' — '+esc(winner.klass):'')+' — '+winner.pts+' نقطة'+
       (mk!==mkOf(new Date())?'<br><span style="font-size:13px">🔐 كود الفائزة: <b style="direction:ltr;display:inline-block">'+code(winner.pid,mk,'win')+'</b> — بيطلعلها احتفال أول ما تفتح التطبيق'+(winner.type!=='student'?'، ومعه زر واتساب لتتواصل معك':'')+'</span>':''):'لسا ما في فائزة لهاد الشهر';
     /* 🚀 الأكثر تقدّماً: نقاط آخر 7 أيام مقارنة بالـ 7 أيام اللي قبلها */
@@ -182,7 +190,7 @@
       }).join('<br>');
       return '<tr class="'+(x.banned?'banned':'')+(x.pid===hitPid?' hit':'')+'"><td>'+rank+'</td><td><b>'+esc(x.display)+'</b> <span class="tag">'+icon(x)+'</span>'+badges(x)+(x.klass?'<br><span style="font-size:12px;opacity:.75">'+esc(x.klass)+'</span>':'')+(x.banned?'<br><span class="tag">🚫 محظورة</span>':'')+
         '<div class="log" style="display:none" id="log_'+esc(x.pid)+'">'+(log||'ما في تفاصيل')+'</div></td>'+
-        '<td><b style="color:#fcd34d;font-size:17px">'+x.pts+'</b></td><td class="hideM">'+(x.total||0)+'</td><td>'+(cl||'—')+'</td>'+
+        '<td><b style="color:#fcd34d;font-size:17px">'+x.pts+'</b></td><td class="hideM">'+(x.total||0)+(x.bonus?'<br><span style="font-size:12px;opacity:.75">🎁 منها '+x.bonus+' مكافأة الاشتراك</span>':'')+'</td><td>'+(cl||'—')+'</td>'+
         '<td><button data-log="'+esc(x.pid)+'">🔍</button> <button class="'+(x.banned?'green':'red')+'" data-ban="'+esc(x.pid)+'">'+(x.banned?'رفع الحظر':'🚫 حظر')+'</button></td></tr>';
     }).join('');
     $('loading').textContent=filtered.length?'':'ما في نتائج';
