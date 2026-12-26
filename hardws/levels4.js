@@ -1091,102 +1091,18 @@
 ]
 ],
 "s4": [
-[
-"Find the mistakes: «If I was you, I will tell her.»",
-"was → were  and  will → would",
-"was → were  only, the rest is correct",
-"will → would  only, the rest is correct",
-"there is no mistake in this sentence",
-"نصيحة خيالية = Type 2: If I were you, I would tell her."
-],
-[
-"«If you don’t hurry, you will be late.» has the same meaning as:",
-"Unless you hurry, you will be late.",
-"Unless you don’t hurry, you will be late.",
-"If you hurry, you will be late.",
-"Unless you hurry, you would be late.",
-"unless = if not، فلا نضع بعدها نفياً."
-],
-[
-"«I am not tall, so I can’t reach the shelf.» → If I ___ taller, I ___ the shelf.",
-"were / could reach",
-"am / can reach",
-"was / will reach",
-"were / can reach",
-"عكس الواقع في الحاضر = Type 2: were / could."
-],
-[
-"Which sentence talks about something very unlikely?",
-"If I won a million dollars, I would build a hospital.",
-"If I study hard this week, I will pass the exam.",
-"If you leave ice in a warm room, it melts quickly.",
-"If it is sunny tomorrow, we will go to the park.",
-"المواقف البعيدة الحدوث تأخذ Type 2."
-],
-[
-"«She would come to the party if she weren’t ill.» What is true?",
-"She is ill, so she won’t come.",
-"She isn’t ill, and she will come.",
-"She was ill last year.",
-"She will surely come.",
-"Type 2 يعبّر عن عكس الواقع: هي مريضة فعلاً."
-],
-[
-"Choose the correctly punctuated sentence:",
-"If it snows, we will build a snowman.",
-"If it snows we will, build a snowman.",
-"If, it snows we will build a snowman.",
-"We will build a snowman, if, it snows.",
-"عندما تبدأ الجملة بـ If نضع فاصلة بعد جملة الشرط فقط."
-],
-[
-"General fact: If you ______ (not / water) plants, they ______ (die).",
-"don’t water / die",
-"won’t water / die",
-"didn’t water / would die",
-"don’t water / will died",
-"Type 0: مضارع بسيط في الجزأين."
-],
-[
-"Which pair is correct for Type 2?",
-"If + past simple  /  would + base verb",
-"If + present  /  will + base verb",
-"If + past simple  /  will + base verb",
-"If + would  /  past simple",
-"تركيب النوع الثاني: If + ماضٍ، would + مصدر."
-],
-[
-"«If he had a map, he wouldn’t get lost.» What do we understand?",
-"He doesn’t have a map.",
-"He has a map.",
-"He had a map yesterday.",
-"He will buy a map.",
-"Type 2 يدل على عكس الواقع: ليس معه خريطة."
-],
-[
-"Choose the correct sentence:",
-"Unless it rains, we will play outside.",
-"Unless it doesn’t rain, we will play outside.",
-"Unless it will rain, we play outside.",
-"If it rains not, we will play outside.",
-"بعد unless نستعمل مضارعاً مثبتاً، لا will ولا نفي."
-],
-[
-"Rewrite: «Study hard and you will pass.»",
-"If you study hard, you will pass.",
-"If you studied hard, you will pass.",
-"If you will study hard, you pass.",
-"Unless you study hard, you will pass.",
-"المعنى شرط ممكن = Type 1."
-],
-[
-"Which is a correct Type 1 promise?",
-"If you help me, I will buy you ice cream.",
-"If you helped me, I will buy you ice cream.",
-"If you help me, I would bought you ice cream.",
-"If you will help me, I buy you ice cream.",
-"Type 1: If + مضارع، will + مصدر."
-]
+  ["Ali has no phone, so he can’t call us. → Which sentence says this correctly?","If Ali had a phone, he could call us.","If Ali has a phone, he could call us.","If Ali had a phone, he can call us.","If Ali had no phone, he could call us.","عكس الواقع في الحاضر = Type 2: had … could."],
+  ["How many mistakes are there? «If she will study harder, she would passes the exam.»","Two mistakes","One mistake","Four mistakes","No mistakes","الصحيح: If she studies harder, she will pass. الخطآن في «will study» و«would passes»."],
+  ["Sara: «I may miss the bus.» Mum: «______, you will catch it.»","If you leave now","If you left now","Unless you leave now","If you will leave now","النتيجة will + موقف ممكن = Type 1، والمعنى يحتاج if لا unless."],
+  ["«Unless he apologizes, I won’t forgive him.» When will I forgive him?","Only if he apologizes","Only if he doesn’t apologize","Even if he says nothing","He is already forgiven","unless = if not: لن أسامحه إذا لم يعتذر."],
+  ["Same verb, three types: Ice ___ if you heat it. / It ___ if you leave it outside today. / It ___ if the sun were closer.","melts / will melt / would melt","will melt / melts / would melt","melts / would melt / will melt","would melt / will melt / melts","حقيقة عامة، ثم احتمال حقيقي، ثم خيال."],
+  ["Which sentence means that she does NOT live near the school?","If she lived near the school, she would walk.","If she lives near the school, she will walk.","She walks to school if the weather is nice.","Unless she is tired, she walks to school.","Type 2 يدل على أن الشرط غير واقع الآن."],
+  ["Change to Type 2: «If it rains, we will stay at home.»","If it rained, we would stay at home.","If it rained, we will stay at home.","If it rains, we would stay at home.","If it would rain, we stayed at home.","Type 2: الماضي البسيط + would + المصدر."],
+  ["Rewrite with «if»: «Don’t touch the wire, or you will get a shock.»","If you touch the wire, you will get a shock.","If you don’t touch the wire, you will get a shock.","Unless you touch the wire, you will get a shock.","If you touched the wire, you will get a shock.","التحذير: إذا لمستَ السلك تصاب بصدمة، وهو خطر حقيقي = Type 1."],
+  ["Complete the dialogue: A: «What ___ you ___ if you found a wallet?» B: «I ___ it to the police.»","would / do / would take","will / do / will take","would / did / would took","do / do / would take","السؤال تخيّلي لأن فيه found، فالنتيجة would + المصدر."],
+  ["Which pair has the SAME meaning?","Unless you eat, you’ll be weak. / If you don’t eat, you’ll be weak.","Unless you eat, you’ll be weak. / If you eat, you’ll be weak.","If I were rich, I’d travel. / I am rich, so I travel.","If it’s hot, we’ll swim. / Unless it’s hot, we’ll swim.","unless = if not مع بقاء النتيجة نفسها."],
+  ["Which sentence is correct in BOTH grammar and comma?","We would win if we trained every day.","If we trained every day we would win.","We would win, if we trained every day.","If we train every day, we would won.","لا فاصلة عندما تأتي النتيجة أولاً، ونضعها عندما نبدأ بـ if."],
+  ["Find the odd one out (a different type):","If I were a teacher, I would help them.","If you help me, I will finish early.","Unless we hurry, we will be late.","If she calls, I will tell her the news.","الجمل الثلاث الأخرى Type 1، وهذه Type 2."]
 ]
 },
 "mgmtfunc": {
@@ -1879,102 +1795,18 @@
 ]
 ],
 "s4": [
-[
-"محلول حمض قوي رقمه 4 خُفّف بالماء عشر مرات. ماذا يحدث لرقمه تقريباً؟",
-"يرتفع إلى نحو 5",
-"ينخفض إلى نحو 3",
-"يصبح 7 تماماً",
-"يبقى 4",
-"كل تخفيف عشر مرات يرفع الرقم نحو درجة واحدة."
-],
-[
-"محلول A رقمه 2 ومحلول B رقمه 6. كم مرة تركيز أيونات الهيدروجين في A أكبر؟",
-"10000 مرة",
-"4 مرات",
-"3 مرات",
-"400 مرة",
-"فرق 4 درجات = 10 × 10 × 10 × 10."
-],
-[
-"أيّ تغيّر يعني أن تركيز أيونات الهيدروجين زاد 10 مرات؟",
-"انخفاض الرقم من 6 إلى 5",
-"ارتفاع الرقم من 5 إلى 6",
-"انخفاض الرقم من 6 إلى 4",
-"ارتفاع الرقم من 6 إلى 7",
-"كل درجة أقل = حموضة أكثر بـ 10 مرات."
-],
-[
-"أُضيفت قطرات حمض إلى صابون رقمه 11 حتى صار الرقم 7. ماذا حدث؟",
-"تعادل: تفاعل الحمض مع القاعدة وتكوّن ملح وماء",
-"تعادل: تبخر الصابون كله وبقي الحمض وحده في الماء",
-"ازدادت قوة القاعدة: ارتفع عدد أيونات الهيدروكسيد",
-"لم يحدث تفاعل: خفّف الحمض لون الصابون فقط",
-"حمض + قاعدة ← ملح + ماء."
-],
-[
-"رقم العينة X تغيّر من 7 إلى 4. ماذا يدل ذلك؟",
-"أُضيفت إليها مادة حمضية",
-"أُضيفت إليها مادة قاعدية",
-"أُضيف إليها ماء نقي",
-"سُخّنت فقط",
-"انخفاض الرقم تحت 7 = زيادة الحموضة."
-],
-[
-"رتّبي من الأكثر قاعدية إلى الأكثر حموضة: مزيل دهون (13)، ماء (7)، قهوة (5)، حمض المعدة (1.5)",
-"مزيل الدهون ← الماء ← القهوة ← حمض المعدة",
-"حمض المعدة ← القهوة ← الماء ← مزيل الدهون",
-"الماء ← مزيل الدهون ← القهوة ← حمض المعدة",
-"القهوة ← الماء ← حمض المعدة ← مزيل الدهون",
-"الأعلى رقماً أكثر قاعدية."
-],
-[
-"لماذا نضيف الحمض المركّز إلى الماء وليس العكس؟",
-"لأن إضافة الماء إلى الحمض تولّد حرارة شديدة فجأة فقد يتناثر الحمض",
-"لأن الماء يتحول إلى قاعدة قوية عند إضافته إلى الحمض فيتلف الوعاء",
-"لأن الحمض يتبخر كله إذا أُضيف إليه الماء فلا يبقى منه شيء",
-"لأن إضافة الحمض إلى الماء تبرّد المحلول حتى يتجمد في الوعاء",
-"الحمض إلى الماء ببطء مع التحريك."
-],
-[
-"تربة رقمها 5 ونبات يحتاج تربة رقمها قريب من 7. ماذا يُضاف؟",
-"مادة قاعدية مثل الجير بكمية مناسبة",
-"مادة حمضية مثل الخل بكمية قليلة",
-"مادة متعادلة مثل الماء المقطر بكثرة",
-"سماد حمضي يزيد امتصاص الأملاح",
-"القاعدة ترفع رقم التربة الحمضية."
-],
-[
-"حمض رقمه 3 وقاعدة رقمها 11 لهما القوة نفسها، خُلطا بحجمين متساويين. ما الرقم المتوقع؟",
-"قريب من 7",
-"قريب من 3",
-"قريب من 11",
-"قريب من 14",
-"التعادل يقرّب الرقم من 7."
-],
-[
-"أيّ الأدلة يكفي لإثبات أن العينة حمضية؟",
-"قراءة جهاز pH تساوي 3 مع تحوّل تباع الشمس الأزرق إلى الأحمر",
-"طعمها اللاذع مع رائحتها النفاذة عند فتح الزجاجة",
-"لونها الشفاف مع بقاء تباع الشمس الأحمر أحمر كما هو",
-"قراءة جهاز pH تساوي 9 مع بقاء تباع الشمس الأحمر أحمر",
-"الأدلة العلمية: الكاشف وجهاز القياس."
-],
-[
-"قراءة pH تساوي 6.6 تعني أن المحلول:",
-"حمضي ضعيف جداً وقريب من التعادل",
-"قاعدي ضعيف جداً وقريب من التعادل",
-"متعادل تماماً ولا يغيّر الكاشف",
-"حمضي قوي وبعيد عن التعادل",
-"أقل بقليل من 7."
-],
-[
-"قرأ جهاز pH الرقم 7 لعينة، لكن تباع الشمس الأزرق احمرّ قليلاً. ما التصرف العلمي الأنسب؟",
-"إعادة القياس ومعايرة الجهاز لأن النتيجتين متعارضتان",
-"اعتماد قراءة الجهاز وحدها لأنه أدق من أي كاشف دائماً",
-"اعتماد نتيجة الكاشف وحدها وكتابة أن الجهاز تالف",
-"حساب متوسط النتيجتين وكتابته في التقرير مباشرة",
-"عند تعارض الأدلة نعيد الفحص قبل الحكم."
-]
+  ["حمض قوي رقمه 2 خُفّف بالماء 1000 مرة. ما رقمه الجديد تقريباً؟","5","3","1","7","كل تخفيف 10 مرات يرفع الرقم درجة، و1000 تعني ثلاث درجات: 2 + 3."],
+  ["محلول A رقمه 2 ومحلول B رقمه 6. كم مرة تركيز أيونات الهيدروجين في A أكبر؟","10000 مرة","4 مرات","3 مرات","400 مرة","فرق 4 درجات = 10 × 10 × 10 × 10."],
+  ["أيّ تغيّر يعني أن تركيز أيونات الهيدروجين زاد 10 مرات؟","انخفاض الرقم من 6 إلى 5","ارتفاع الرقم من 5 إلى 6","انخفاض الرقم من 6 إلى 4","ارتفاع الرقم من 6 إلى 7","كل درجة أقل = حموضة أكثر بـ 10 مرات."],
+  ["قاعدة قوية رقمها 12 خُفّفت بالماء 100 مرة. ما رقمها الجديد تقريباً؟","10","14","2","7","التخفيف يقرّب القاعدة من 7: كل 10 مرات تخفض الرقم درجة واحدة."],
+  ["محلول حمضي قوي رقمه 6 خُفّف بالماء 1000 مرة. قالت طالبة: «يصبح رقمه 9». ما الرد الصحيح؟","خطأ، يقترب من 7 ولا يتجاوزه","صحيح، لأن كل 10 مرات ترفع درجة","خطأ، يصبح رقمه 3 لأن الماء كثير","صحيح، لأن الماء مادة قاعدية قوية","تخفيف الحمض لا يحوّله إلى قاعدة مهما زاد الماء."],
+  ["أربع زجاجات بلا أسماء: خل، وماء نقي، وماء وصابون، ومزيل دهون قوي. لديك جهاز pH قرأ: 13، 3، 7، 10. ما ترتيب الزجاجات بحسب القراءات؟","مزيل الدهون، الخل، الماء، الصابون","الصابون، الخل، الماء، مزيل الدهون","مزيل الدهون، الماء، الخل، الصابون","الخل، مزيل الدهون، الصابون، الماء","13 قاعدة قوية، 3 حمض، 7 متعادل، 10 قاعدة أضعف."],
+  ["كم عبارة صحيحة؟ (١) رقم 3 أشد حموضة من 5 بمئة مرة. (٢) التعادل ينتج ملحاً وماءً. (٣) ورقة تباع الشمس تحدد رقم pH بدقة. (٤) رقم 8 قاعدة قوية جداً.","عبارتان","عبارة واحدة","ثلاث عبارات","أربع عبارات","الصحيحتان هما (١) و(٢)."],
+  ["بحيرة كان رقمها 7، وبعد أمطار حمضية صار 5. كم مرة زاد تركيز أيونات الهيدروجين؟ وما العلاج المناسب؟","100 مرة، ويضاف الجير بكمية محسوبة","مرتين، ويضاف الجير بكمية محسوبة","100 مرة، ويضاف الخل بكمية محسوبة","20 مرة، ويضاف الماء المقطر وحده","فرق درجتين يعني 10 × 10، والجير القاعدي يعادل الحموضة."],
+  ["حمض وقاعدة قويان، رقماهما 1 و13. خُلط لتر من الحمض مع نصف لتر من القاعدة. كيف يكون المزيج؟","حمضياً، لأن جزءاً من الحمض يبقى","متعادلاً، لأن الرقمين متقابلان","قاعدياً، لأن رقم القاعدة أكبر","متعادلاً، لأن الحجم الكلي زاد","لهما التركيز نفسه، ونصف اللتر يعادل نصف لتر فقط من الحمض."],
+  ["أيّ الأدلة يكفي لإثبات أن العينة حمضية؟","قراءة جهاز pH تساوي 3 مع تحوّل تباع الشمس الأزرق إلى الأحمر","طعمها اللاذع مع رائحتها النفاذة عند فتح الزجاجة","لونها الشفاف مع بقاء تباع الشمس الأحمر أحمر كما هو","قراءة جهاز pH تساوي 9 مع بقاء تباع الشمس الأحمر أحمر","الأدلة العلمية: الكاشف وجهاز القياس."],
+  ["محلول A لم يغيّر تباع الشمس الأحمر وحوّل الأزرق إلى أحمر. أُضيف إليه B قليلاً قليلاً حتى صار الرقم 7، ثم 9. ما طبيعة A وB؟","A حمض، وB قاعدة زادت عن حد التعادل","A قاعدة، وB حمض زاد عن حد التعادل","A حمض، وB ماء نقي أُضيف بكمية كبيرة","A متعادل، وB حمض أُضيف بكمية قليلة","الماء وحده لا يرفع الحمض إلى 9، فلا بد أن B قاعدة."],
+  ["قرأ جهاز pH الرقم 7 لعينة، لكن تباع الشمس الأزرق احمرّ قليلاً. ما التصرف العلمي الأنسب؟","إعادة القياس ومعايرة الجهاز لأن النتيجتين متعارضتان","اعتماد قراءة الجهاز وحدها لأنه أدق من أي كاشف دائماً","اعتماد نتيجة الكاشف وحدها وكتابة أن الجهاز تالف","حساب متوسط النتيجتين وكتابته في التقرير مباشرة","عند تعارض الأدلة نعيد الفحص قبل الحكم."]
 ]
 },
 "mgmtschools": {
