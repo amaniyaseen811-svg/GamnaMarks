@@ -90,6 +90,8 @@ body{font-family:'Tajawal',sans-serif;background:#050208;color:#fff;min-height:1
 .rules-skip.active{opacity:1;pointer-events:auto}
 .float-rules{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:#0D0818;border:2px solid rgba(245,158,11,.4);border-radius:30px;padding:8px 20px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;color:#F59E0B;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);display:none}
 .float-rules.on{display:block}
+.float-rules{bottom:calc(58px + env(safe-area-inset-bottom))}html.gpOpen #cgBreakBtn{display:none!important}
+#pgMap,#pgCh,#pgRules{padding-top:62px!important;padding-bottom:130px!important}
 
 .name-input{width:80%;max-width:300px;padding:14px;background:#0D0818;border:2px solid #F59E0B;border-radius:12px;color:#F59E0B;font-family:'Tajawal',sans-serif;font-size:20px;text-align:center;outline:none;display:block;margin:10px auto}
 .name-input::placeholder{color:rgba(245,158,11,.4)}
@@ -1395,15 +1397,22 @@ function showRulesRef(){
 function showMap(){
   var box=document.getElementById('mapList');var h='';
   for(var i=0;i<STAGES.length;i++){
-    var s=STAGES[i];var d=done[i];
-    h+='<div class="gn '+(d?'dn':'')+'" onclick="openStg('+i+')"><div style="width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0"><img src="'+CH[i]+'" style="width:100%;height:100%;object-fit:cover"></div><div class="gn-f"><h3>'+(i+1)+'. إنقاذ '+s.name+'</h3><p>القاعدة '+s.rn+': '+s.rule+'</p></div>'+(d?'<span>✅</span>':'')+'</div>';
+    var s=STAGES[i];var d=done[i];var lk=stgLocked(i);
+    h+='<div class="gn '+(d?'dn':'')+'"'+(lk?' style="opacity:.5"':'')+' onclick="openStg('+i+')"><div style="width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0"><img src="'+CH[i]+'" style="width:100%;height:100%;object-fit:cover"></div><div class="gn-f"><h3>'+(i+1)+'. إنقاذ '+s.name+'</h3><p>القاعدة '+s.rn+': '+s.rule+'</p></div>'+(d?'<span>✅</span>':lk?'<span>🔒</span>':'')+'</div>';
   }
   box.innerHTML=h;go('pgMap');
 }
+/* الغرف بالترتيب: ما بتنفتح غرفة قبل إنقاذ اللي قبلها (كانت الأخيرة تنفتح مباشرة وتعطي الفوز) */
+function stgLocked(i){return i>0&&!done[i]&&!done[i-1]}
+/* نتيجة كل غرفة بتنحسب مرة وحدة، حتى لو انلعبت أكثر من مرة */
+var stgRes={};
+function sumStg(){stagesCompleted=0;totalCorrect=0;totalWords=0;for(var k in stgRes){stagesCompleted++;totalCorrect+=stgRes[k][0];totalWords+=stgRes[k][1]}}
 
 function clean(s){return s.replace(/[\u064B-\u065F\u0670]/g,'')}
 
 function openStg(i){
+  if(stgLocked(i)){alert('🔒 أنقذ '+STAGES[i-1].name+' أولًا لتفتح هذه الغرفة.');return}
+  clearTimeout(chkT);chkBusy=false;
   if(!gameStartTime)startGameTimer();
   curS=i;curW=0;correct=0;lives=3;total=STAGES[i].words.length;wsData=[];
   var s=STAGES[i];var isBoy=BOY.indexOf(i)!==-1;
@@ -1454,9 +1463,11 @@ function clrSlots(){
   aLtrs=[];sIdx=0;
 }
 
+var chkBusy=false,chkT=0; /* ضغطتان سريعتان على «تحقّق» كانتا تُحسبان إجابتين */
 function chkAns(){
   var w=STAGES[curS].words[curW];var cl=clean(w.a);
-  if(sIdx<cl.length)return;
+  if(sIdx<cl.length||chkBusy)return;
+  chkBusy=true;clearTimeout(chkT);chkT=setTimeout(function(){chkBusy=false},900);
   var ua='';for(var i=0;i<aLtrs.length;i++)ua+=aLtrs[i].ch;
   var isBoy=BOY.indexOf(curS)!==-1;
   if(ua===cl){
@@ -1475,7 +1486,7 @@ function chkAns(){
     setTimeout(function(){
       if(lives>0){
         var ov=document.getElementById('ovNo');
-        ov.innerHTML='<img src="'+(isBoy?BOY_TRAPPED:TRAPPED)+'" class="ov-img"><div class="ov-txt" style="color:#EF4444">😈 خطأ!</div><div class="ov-sub">الإجابة: '+w.a+'\nلديك محاولة أخرى!</div><button class="btn btn-gold" style="width:auto;padding:12px 36px" onclick="closeOv(\'ovNo\');clrSlots()">حاول مرّة أخرى</button>';
+        ov.innerHTML='<img src="'+(isBoy?BOY_TRAPPED:TRAPPED)+'" class="ov-img"><div class="ov-txt" style="color:#EF4444">😈 خطأ!</div><div class="ov-sub">تذكّر القاعدة: '+STAGES[curS].rule+'\nلديك محاولة أخرى!</div><button class="btn btn-gold" style="width:auto;padding:12px 36px" onclick="closeOv(\'ovNo\');clrSlots()">حاول مرّة أخرى</button>';
         ov.classList.add('on');
       } else {
         var ov=document.getElementById('ovFail');
@@ -1491,7 +1502,7 @@ function nxtW(){curW++;if(curW>=STAGES[curS].words.length)finStg();else loadW()}
 
 function finStg(){
   var pct=Math.round((correct/total)*100);var passed=pct>=40;
-  if(passed){done[curS]=true;localStorage.setItem('cg5_done',JSON.stringify(done));stagesCompleted++;totalCorrect+=correct;totalWords+=total}
+  if(passed){done[curS]=true;localStorage.setItem('cg5_done',JSON.stringify(done));if(!stgRes[curS]||stgRes[curS][0]<correct)stgRes[curS]=[correct,total];sumStg()}
   if(passed&&curS===STAGES.length-1){go('pgWin');buildWin();return}
   var isBoy=BOY.indexOf(curS)!==-1;
   var ov=document.getElementById('ovStg');
@@ -1922,7 +1933,7 @@ document.write('<button id="cgBreakBtn" onclick="cgToggleBreak()" style="positio
   function startOnline(cfg){
     live=true;mis=0;CG_MODE='online';
     playerName=cfg.name||'لاعبة';
-    done={};stagesCompleted=0;totalCorrect=0;totalWords=0;gameStartTime=0;
+    done={};stgRes={};stagesCompleted=0;totalCorrect=0;totalWords=0;gameStartTime=0;
     cs=0;updSlide();go('pgStory');
     GMLive.refresh();
   }
@@ -1949,6 +1960,7 @@ document.write('<button id="cgBreakBtn" onclick="cgToggleBreak()" style="positio
     var st=0;for(var i=0;i<TOTAL;i++)if(done[i])st++;
     var fin=on('pgWin');if(fin)st=TOTAL;
     var cur=(on('pgCh')&&!done[curS])?correct:0;
+    if(stgRes[curS]&&!fin&&cur)cur=0;
     GMLive.report({step:st,pts:(totalCorrect+cur)*100,mis:mis,done:fin,won:fin});
   },1000);
 

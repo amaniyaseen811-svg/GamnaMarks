@@ -261,10 +261,14 @@
     return r;
   }
   function teamWinner() { var t = teamStats(); if (!t.A.pl.length || !t.B.pl.length) return ''; if (!(t.A.done && t.B.done)) return '';
-    if (t.A.pct !== t.B.pct) return t.A.pct > t.B.pct ? 'A' : 'B'; if (t.A.pts !== t.B.pts) return t.A.pts > t.B.pts ? 'A' : 'B'; return 'tie'; }
+    if (t.A.pct !== t.B.pct) return t.A.pct > t.B.pct ? 'A' : 'B'; 
+    /* المعدّل للّاعبة الواحدة مش المجموع، عشان الفريق الأكبر ما يفوز بس لأنه عدده أكثر. وإذا تساووا: الأقل أخطاء */
+    var av = function (x, k) { var n = 0; x.pl.forEach(function (p) { n += p[k] || 0; }); return Math.round(n / x.pl.length * 10); };
+    var a = av(t.A, 'pts'), b = av(t.B, 'pts'); if (a !== b) return a > b ? 'A' : 'B';
+    a = av(t.A, 'mis'); b = av(t.B, 'mis'); if (a !== b) return a < b ? 'A' : 'B'; return 'tie'; }
   function teamBarHTML() { var t = teamStats(); return '<div class="gml-tbar">' + ['A', 'B'].map(function (k) {
       return '<div style="--t:' + TEAMS[k].c + '"><i style="width:' + t[k].pct + '%"></i><span>' + TEAMS[k].e + ' ' + TEAMS[k].n + ' · ' + t[k].pct + '% · ' + t[k].pl.length + '</span></div>'; }).join('') + '</div>'; }
-  function lvlName(l) { return l === 'hard' ? '🔥 صعب' : (l === 'easy' ? '🟢 سهل' : '🙂 عادي'); }
+  function lvlName(l) { var c = S.cfg && S.cfg.lvlName && S.cfg.lvlName(l); if (c) return esc(c); return l === 'hard' ? '🔥 صعب' : (l === 'easy' ? '🟢 سهل' : '🙂 عادي'); }
 
   /* ---------------- screen 1: name + character ---------------- */
   function viewMe() {
@@ -332,7 +336,7 @@
         S.code = code; S.host = true; S.spec = $('gmlSpec').checked; S.mode = m;
         S.pid = 'p' + now().toString(36) + Math.random().toString(36).slice(2, 6);
         await withStore(function () {
-          return f.setDoc(roomDoc(), { game: S.cfg.game || 'game', mode: m, lvl: S.lvl, host: S.pid, hostName: S.name, state: 'lobby', created: now(), startAt: 0 });
+          return f.setDoc(roomDoc(), { game: S.cfg.game || 'game', mode: m, lvl: S.lvl, total: S.total, host: S.pid, hostName: S.name, state: 'lobby', created: now(), startAt: 0 });
         });
         await writeMe(true);
         listen(); viewLobby();
@@ -370,7 +374,7 @@
           pls.forEach(function (x) { var p = x.data(); if (!p.spec) cnt++; });
           if (cnt >= 2) { btn.disabled = false; err('هاي غرفة تحدّي ١ ضد ١ وفيها لاعبتين ⚔️'); return; }
         }
-        S.code = code; S.host = false; S.spec = false; S.mode = r.mode; S.lvl = r.lvl || 'normal';
+        S.code = code; S.host = false; S.spec = false; S.mode = r.mode; S.lvl = r.lvl || 'normal'; if (r.total) S.total = r.total; /* الكل بنفس مستوى وطول غرفة صاحبتها */
         /* رقم اللاعبة محفوظ لهاي الصفحة بس، عشان لو حدّثت الصفحة ترجع بنفس مكانها */
         var ssk = 'gml_pid_' + code, sp = '';
         try { sp = sessionStorage.getItem(ssk) || ''; } catch (e) { }
@@ -427,7 +431,7 @@
           (p.host ? '<div style="font-size:.65rem;color:#ffc107">👑 صاحبة الغرفة</div>' : '') + '</div>';
       }).join('') + '</div>' + tmPick + pick +
       '<div class="gml-sub" style="font-size:.82rem">' + (S.mode === 'teams'
-        ? '🛡️ كل فريق بيتقدّم بإجابات بناته: الفريق اللي بيوصل أبعد (وبعدها الأكثر نقاطاً) لما الكل يخلّص هو الفائز!'
+        ? '🛡️ كل فريق بيتقدّم بإجابات بناته: الفريق اللي بيوصل أبعد (وبعدها الأعلى بمعدّل النقاط، ثم الأقل أخطاء) لما الكل يخلّص هو الفائز!'
         : S.mode === 'duel'
         ? '⚔️ تحدّي بين طالبتين بس، كل وحدة على جهازها — الأسرع ' + W('goN') + ' هي الفائزة!'
         : S.mode === 'race'
@@ -494,6 +498,8 @@
     stopListen();
     if (f && code && !S.started) { try { f.deleteDoc(plDoc(pid)); } catch (e) { } }
     S.code = ''; S.players = {}; S.started = false; S.room = null; S.toasts = {}; S.avMoved = false;
+    /* غرفة ثانية بنفس الصفحة بتبدأ من صفر: لا نتيجة الغرفة القديمة ولا فريقها */
+    S.mine = { step: 0, pts: 0, mis: 0, done: false, won: false, runs: 0 }; S.lastSent = ''; S.tmSet = false; S.prev = {};
     if (chip) chip.style.display = 'none';
   }
 
@@ -538,9 +544,11 @@
   function ranked() {
     var pl = playersArr().filter(function (p) { return !p.spec; });
     return pl.slice().sort(function (a, b) {
-      if (a.done !== b.done) return a.done ? -1 : 1;
-      if (a.done && b.done) { if (a.won !== b.won) return a.won ? -1 : 1; return (ms(a.finAt) || 9e15) - (ms(b.finAt) || 9e15); }
-      return (b.step - a.step) || (b.pts - a.pts);
+      var aw = !!(a.done && a.won), bw = !!(b.done && b.won);
+      if (aw !== bw) return aw ? -1 : 1;
+      if (aw) return (ms(a.finAt) || 9e15) - (ms(b.finAt) || 9e15);
+      /* اللي ما فازت (خسرت أو لسا بتلعب): حسب وين وصلت ونقاطها. قبل كانت اللي تخسر أول تطلع مركزها أحسن */
+      return (b.step - a.step) || (b.pts - a.pts) || ((a.mis || 0) - (b.mis || 0));
     });
   }
   function teamPct(pl) {

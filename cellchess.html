@@ -980,8 +980,8 @@ function startLevel(lv){
  LASTLV=lv;
  if(MODE.online&&window.GMLive){
   try{GMLive.leave()}catch(e){}
-  GMLive.open({game:'cellchess',words:{go:'بتكمّل لوح الشطرنج',goN:'بإكمال لوح الشطرنج',did:'كمّلت لوح الشطرنج',you:'كمّلتي لوح الشطرنج',all:'يكمّل لوح الشطرنج',team:'كمّل لوح الشطرنج',bridge:'لوح الفريق',bicon:'♟️',build:'بتكمّل',built:'كمّلت',i0:'🔬',im:'🧬',ig:'👑'},total:clueCount(lv),lvl:'normal',modes:MODE.modes,
-   onStart:function(cfg){try{GMLive.refresh()}catch(e){}newGame(lv)},
+  GMLive.open({game:'cellchess',words:{go:'بتكمّل لوح الشطرنج',goN:'بإكمال لوح الشطرنج',did:'كمّلت لوح الشطرنج',you:'كمّلتي لوح الشطرنج',all:'يكمّل لوح الشطرنج',team:'كمّل لوح الشطرنج',bridge:'لوح الفريق',bicon:'♟️',build:'بتكمّل',built:'كمّلت',i0:'🔬',im:'🧬',ig:'👑'},total:clueCount(lv),lvl:'L'+lv,lvlName:l=>({L1:'١ – الجندي',L2:'٢ – الحصان',L3:'٣ – الوزير',L4:'٤ – الملك'})[l],modes:MODE.modes,
+   onStart:function(cfg){try{GMLive.refresh()}catch(e){}const m=/^L([1-4])$/.exec(cfg&&cfg.lvl||'');LASTLV=m?+m[1]:lv;newGame(LASTLV)},
    onBack:function(){go('levels')}});
   return;
  }

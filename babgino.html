@@ -3879,7 +3879,8 @@ function handleChoice(choice, glowEl, st) {
     } else {
       glowEl.classList.add('wrong');
       lives--;
-      totalMistakes += (currentStage === 2 ? 2 : 1);
+      /* الغلط بأول محطة ما إله محطة قبلها تتعوّض منها الروح، فكان يقفل المرحلة الثانية (١٩ من ٢٠) */
+      if (current > 0) totalMistakes += (currentStage === 2 ? 2 : 1);
       updateHUD();
       flashAndThen(flashWrong, () => {
         hideGlows();

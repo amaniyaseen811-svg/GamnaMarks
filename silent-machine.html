@@ -127,6 +127,11 @@ button{font-family:inherit}
   background:rgba(201,162,39,.2);color:var(--gold2);font-weight:800;font-size:13px}
 .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb .sc{font-weight:800;color:var(--gold2)}
+/* نتيجة الخصم فوق السؤال بسطر واحد، وشريط الوقت تحت ما يغطّي زر «التالي» */
+body:has(#quiz.on) #hwFab,body:has(#info.on) #hwFab,body:has(#lobby.on) #hwFab{display:none!important}
+#duelBar{padding:0 14px}#duelBar .lb{display:flex;gap:8px;margin:0;padding:0}#duelBar .lb li{flex:1;min-width:0;margin:4px 0;padding:5px 9px;gap:7px;font-size:14px}
+#duelBar .lb .rank{flex:0 0 22px;height:22px}#duelBar.hidden{display:none}
+#quiz .bottombar,#info .bottombar,#lobby .bottombar{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
 .lb li.me{border-color:var(--gold);background:rgba(201,162,39,.14)}
 
 input,select{width:100%;padding:14px;border-radius:12px;font-size:16px;font-family:inherit;
@@ -1288,6 +1293,7 @@ input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
   </div>
   <div class="tbar"><div class="tfill" id="tfill"></div></div>
   <div class="gears" id="quizGears"></div>
+  <div id="duelBar" class="hidden"><ul class="lb" id="duelList"></ul></div>
   <div class="pad" style="padding-top:4px">
     <div class="qhead">
       <div class="qnum" id="qNum"></div>
@@ -1295,7 +1301,6 @@ input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
     </div>
     <div class="opts" id="qOpts"></div>
     <div class="why hidden" id="qWhy"></div>
-    <div id="duelBar" class="hidden"><ul class="lb" id="duelList"></ul></div>
   </div>
   <div class="bottombar">
     <div class="row">
@@ -1718,6 +1723,9 @@ function pickLevel(lv){
   }
 }
 function beginGame(){
+  if(window.GMPlus && GMPlus.state.done) GMPlus.again();
+  siBreaksUsed = 0;
+  if(!(S.mode === "duel" && S.room)) $("duelBar").classList.add("hidden");
   S.stage = 0; S.idx = 0; S.score = 0; S.correct = 0; S.answers = [];
   S.hints = (S.level === 1 ? 3 : 0);
   openStageInfo(0);
@@ -1980,9 +1988,12 @@ function pushScore(done){
   db.collection(COL).doc(S.room).collection("players").doc(S.pid)
     .update({ score:S.score, correct:S.correct, done: !!done, at:Date.now() }).catch(()=>{});
 }
+const boardSubs = {};
 function listenRoomScores(targetId){
   if(!S.room || !netOK) return;
-  db.collection(COL).doc(S.room).collection("players").orderBy("score","desc")
+  /* غرفة جديدة بنفس الصفحة: نوقف متابعة الغرفة القديمة أولاً */
+  const old = boardSubs[targetId]; if(old) old();
+  boardSubs[targetId] = db.collection(COL).doc(S.room).collection("players").orderBy("score","desc")
     .onSnapshot(sn => {
       const arr = []; sn.forEach(d => arr.push({ id:d.id, ...d.data() }));
       const el = $(targetId); if(!el) return;
@@ -2002,7 +2013,7 @@ function detachRoom(){ detachRoomListenersOnly(); }
 setInterval(() => {
   if(S.mode === "duel" && S.room && $("quiz").classList.contains("on")){
     $("duelBar").classList.remove("hidden");
-    if(!$("duelList").dataset.on){ $("duelList").dataset.on = "1"; listenRoomScores("duelList"); }
+    if($("duelList").dataset.on !== S.room){ $("duelList").dataset.on = S.room; $("duelList").innerHTML = ""; listenRoomScores("duelList"); }
   }
 }, 1200);
 

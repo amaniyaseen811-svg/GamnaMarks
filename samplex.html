@@ -5146,17 +5146,33 @@ $('lobbyJoin').onclick=()=>lobbyEnter(false);
 $('lobbyCreate').onclick=()=>{
   const p=prompt(T('pwPrompt')); if(!gmPass(p)){ if(p!==null)alert(T('pwBad')); return; }
   gm.isTeacher=true;
-  if(!$('lobbyCode').value.trim()) $('lobbyCode').value="SCI"+Math.floor(Math.random()*900+100);
-  lobbyEnter(true);
+  const mine=$('lobbyCode').value.trim();
+  /* رمز جديد ما استعمله صف قبلنا، عشان ما تظهر أسماء بنات من حصة قديمة */
+  if(mine) lobbyEnter(true);
+  else freshCode().then(c=>{ $('lobbyCode').value=c; lobbyEnter(true); });
 };
+async function freshCode(){
+  const mk=()=>"SCI"+Math.floor(Math.random()*9000+1000);
+  if(await initFB()) for(let i=0;i<6;i++){ const c=mk(); try{ if(!(await db.collection(MODES_ROOM).doc(c).get()).exists) return c; }catch(e){ break; } }
+  return mk();
+}
 async function lobbyEnter(asTeacher){
   const ok=await initFB();
   if(!ok){ $('lobbyStatus').textContent=T('needFB'); return; }
   const code=($('lobbyCode').value.trim()||"").toUpperCase();
   const name=$('lobbyName').value.trim();
   if(!code||(!asTeacher&&!name)) return;
+  /* الطالبة بتلعب بنفس الطريقة اللي اختارتها صاحبة الغرفة، حتى لو كبست زر ثاني */
+  if(!asTeacher) try{
+    const cur=await db.collection(MODES_ROOM).doc(code).get(), m=cur.exists&&cur.data().mode;
+    if((m==="pvp"||m==="teams"||m==="challenge")&&m!==gm.mode){
+      gm.mode=m; $('teamPick').classList.toggle('hidden',m!=="teams");
+      $('setupTitle').textContent=T('m_'+(m==="challenge"?'ch':m)); paintModeBtn();
+    }
+  }catch(e){ console.warn(e); $('lobbyStatus').textContent=T('needFB'); return; }
   if(gm.mode==="teams"&&!asTeacher&&!gm.team){ $('lobbyStatus').textContent=T('pickTeam'); return; }
   gm.room=code; gm.me=name||"المعلّمة";
+  gm.isTeacher=!!asTeacher;
   gm.pid = (asTeacher?"T_":"P_")+Math.random().toString(36).slice(2,9);
   const ref=db.collection(MODES_ROOM).doc(code);
   try{
