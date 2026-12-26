@@ -30,6 +30,7 @@
     sessionMax: 100,       /* أعلى نقاط بالجلسة الوحدة */
     gameDayMax: 100,       /* أعلى نقاط من نفس اللعبة باليوم */
     invite: 10,            /* لكل مشتركة جديدة دخلت التطبيق من رابطك (بكود القناة) */
+    member: 0.2,           /* مكافأة المشتركة: 20% زيادة على رصيدها الدائم بس (ما بتدخل بمسابقة الشهر) */
     carry: 0.2,            /* هدية أول الشهر: 20% من نقاط الشهر الماضي */
     carryTop: 0.3,         /* وللأولى والثانية والثالثة: 30% */
     firstMonth: '202611'   /* أول شهر للمسابقة (للوحة الشرف) */
@@ -56,6 +57,8 @@
     'حمامة السلام 🕊️', 'نخلة عالية 🌴', 'بوصلة الطريق 🧭', 'شلال صافي 💧', 'مجرة سعيدة 🌌', 'ياسمينة بيضاء 🤍',
     'برتقالة يافا 🍊', 'ريشة فنانة 🎨', 'سهم الحكمة 🎯', 'مغامرة شجاعة 🗺️', 'خلية نشيطة 🧬', 'بركان الأفكار 🌋'];
 
+  var PCT = Math.round(RULES.member * 100);
+  var LS_MEM = 'gm_member', LS_MOVE = 'gm_pts_move', LS_SUBN = 'gm_sub_next', LS_SUBX = 'gm_sub_never';
   var LS_PROF = 'gm_pts_profile', LS_DEV = 'gm_pts_device', LS_BAN = 'gm_pts_banned';
 
   /* ---------- أدوات ---------- */
@@ -111,7 +114,7 @@
     if (!p || !p.pid) { p = guestProfile(); ls(LS_PROF, JSON.stringify(p)); }
     return p;
   }
-  function saveProfile(p) { ls(LS_PROF, JSON.stringify(p)); renderAll(); }
+  function saveProfile(p) { if (verifiedOf(p)) ls('gm_sub_ok', '1'); ls(LS_PROF, JSON.stringify(p)); renderAll(); }
   function displayOf(p) { return p.type === 'student' ? firstName(p.name) : (p.nick || 'لاعبة'); }
   function verifiedOf(p) { return p.type === 'student' || p.type === 'google'; }
   function logKey(pid) { return 'gm_pts_log_' + pid; }
@@ -236,14 +239,19 @@
   var syncTimer = null, syncing = false;
   function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms == null ? 2500 : ms); }
   function sync() {
-    if (syncing || !window.fetch || (navigator.onLine === false)) return;
-    var p = profile();
+    if (!window.fetch || (navigator.onLine === false)) return;
+    if (syncing) { scheduleSync(1500); return; }
+    var p = profile(), wrote = '';
     if (ls(LS_BAN) === p.pid) return;
     syncing = true;
     getDoc(p.pid).then(function (doc) {
       if (doc.banned) { ls(LS_BAN, p.pid); renderAll(); return; }
       var srv = []; try { srv = JSON.parse(doc.log || '[]'); } catch (e) {}
-      return Promise.all([loadInvites(p.pid), topOf(prevMonthKey(), 3).catch(function () { return null; })])
+      /* المشتركة بتضل تاخد نقاط الدعوات اللي انبعتت من رابطها القديم وهي زائرة */
+      var from = String(doc.from || p.from || '').split(',').filter(Boolean);
+      var invs = p.type === 'guest' && doc.moved ? Promise.resolve([]) :
+        Promise.all([p.pid].concat(from).map(loadInvites)).then(function (a) { return [].concat.apply([], a); });
+      return Promise.all([invs, topOf(prevMonthKey(), 3).catch(function () { return null; })])
         .then(function (r) { return { doc: doc, srv: srv, inv: r[0], top3: r[1] }; });
     }).then(function (x) {
       if (!x) return;
@@ -257,6 +265,7 @@
       var mt = monthTotals(log);
       Object.keys(mt).forEach(function (k) { months[k] = Math.max(months[k] || 0, mt[k]); });
       var total = 0; Object.keys(months).forEach(function (k) { total += months[k]; });
+      var bonus = bonusOf(p, total); total += bonus;
       ls(lifeKey(p.pid), JSON.stringify(months));
       /* هدية أول الشهر */
       var carries = {}; try { carries = JSON.parse(doc.carries || '{}'); } catch (e) {}
@@ -269,13 +278,26 @@
       carries[mk] = Math.max(carries[mk] || 0, gift);
       ls(carryKey(p.pid), JSON.stringify(carries));
       var out = { display: displayOf(p), type: p.type, klass: p.klass || '', verified: verifiedOf(p),
-        log: JSON.stringify(log), months: JSON.stringify(months), carries: JSON.stringify(carries), total: total, updated: new Date().toISOString() };
+        log: JSON.stringify(log), months: JSON.stringify(months), carries: JSON.stringify(carries), total: total, bonus: bonus, updated: new Date().toISOString() };
       var wj = weekJump(log);
       out.wkNow = wj.now; out.wkPrev = wj.prev; out.jump = wj.jump; out.jumpDay = dayKey();
       Object.keys(months).forEach(function (k) { if (k >= pk) out['m' + k] = months[k] + (carries[k] || 0); });
       if (carries[mk]) out['m' + mk] = (months[mk] || 0) + carries[mk];
+      /* الاشتراك: هلأ كله مجاني. النوع والتاريخ محفوظين عشان لما يصير في اشتراك مدفوع */
+      if (p.type === 'google') {
+        out.plan = doc.plan || 'free'; out.memberSince = doc.memberSince || dayKey();
+        ls(LS_MEM, JSON.stringify({ pid: p.pid, plan: out.plan, since: out.memberSince }));
+        var fr = String(doc.from || '').split(',').concat(String(p.from || '').split(',')).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+        if (fr.length) out.from = fr.join(',');
+      }
+      wrote = p.pid;
       return patchDoc(p.pid, out);
-    }).then(function () { syncing = false; renderAll(); welcomeMonth(); }, function () { syncing = false; });
+    }).then(function () {
+      syncing = false;
+      if (wrote && wrote !== profile().pid) scheduleSync(500);
+      else if (wrote) clearMoved(wrote);
+      renderAll(); welcomeMonth();
+    }, function () { syncing = false; });
   }
 
   /* ---------- ربط اللاعبة بالتقرير ---------- */
@@ -407,7 +429,10 @@
     Object.keys(mt).forEach(function (k) { o[k] = Math.max(o[k] || 0, mt[k]); });
     return o;
   }
-  function lifetime() { var m = lifeMonthsLocal(), t = 0; Object.keys(m).forEach(function (k) { t += m[k]; }); return t; }
+  function earnedLife() { var m = lifeMonthsLocal(), t = 0; Object.keys(m).forEach(function (k) { t += m[k]; }); return t; }
+  /* المكافأة بتنحسب دايماً من النقاط الأصلية، فما بتتكرر وما بتضيع بين الأجهزة */
+  function bonusOf(p, pts) { return p.type === 'google' ? Math.floor(pts * RULES.member) : 0; }
+  function lifetime() { var t = earnedLife(); return t + bonusOf(profile(), t); }
   function carryOf(mk) {
     mk = mk || monthKey();
     var c = lsJ(carryKey(profile().pid), {});
@@ -460,24 +485,178 @@
   /* ---------- الدخول بحساب Google (اختياري) ---------- */
   var FB_VER = '10.12.2';
   function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  /* منحمّل ملفات الدخول أول ما تنفتح شاشة الاشتراك، عشان المتصفح ما يمنع نافذة جوجل */
+  var authReady = null;
+  function loadAuth() {
+    if (window.firebase && firebase.auth) return Promise.resolve();
+    if (!authReady) {
+      authReady = loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js')
+        .then(function () { return loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth-compat.js'); });
+      authReady.catch(function () { authReady = null; });
+    }
+    return authReady;
+  }
+  /* جوجل بتمنع الدخول من المتصفح الصغير اللي جوّا تطبيقات التواصل */
+  function inAppBrowser() { return /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent); }
+  function parse(v, d) { try { return JSON.parse(v || '') || d; } catch (e) { return d; } }
+
+  /* نقاط الزائرة بتنتقل كلها للحساب: السجل + الرصيد الدائم + الهدية. بترجع true إذا انتقل إشي */
+  function mergeGuestInto(old, gdoc, pid, adoc) {
+    var isG = old.type === 'guest' && !gdoc.banned && ls(LS_BAN) !== old.pid;
+    var gLog = isG ? mergeLogs(parse(gdoc.log, []), lsJ(logKey(old.pid), [])) : [];
+    var all = mergeLogs(mergeLogs(parse(adoc.log, []), lsJ(logKey(pid), [])), gLog);
+    function maxed(a, b) { var o = {}; [a, b].forEach(function (m) { Object.keys(m).forEach(function (k) { o[k] = Math.max(o[k] || 0, +m[k] || 0); }); }); return o; }
+    var am = maxed(parse(adoc.months, {}), lsJ(lifeKey(pid), {}));
+    var gm = isG ? maxed(maxed(parse(gdoc.months, {}), lsJ(lifeKey(old.pid), {})), monthTotals(gLog)) : {};
+    var calcd = monthTotals(all), cut = prevMonthKey(), life = {};
+    [am, gm, calcd].forEach(function (m) { Object.keys(m).forEach(function (k) {
+      if (!/^\d{6}$/.test(k)) return;
+      /* الشهور القديمة (سجلها انمسح) بتنجمع، والشهرين الأخيرين بينحسبوا من السجل */
+      life[k] = k < cut ? (am[k] || 0) + (gm[k] || 0) : Math.max(calcd[k] || 0, am[k] || 0, gm[k] || 0);
+    }); });
+    var car = maxed(parse(adoc.carries, {}), lsJ(carryKey(pid), {}));
+    if (isG) car = maxed(car, maxed(parse(gdoc.carries, {}), lsJ(carryKey(old.pid), {})));
+    ls(logKey(pid), JSON.stringify(all)); ls(lifeKey(pid), JSON.stringify(life)); ls(carryKey(pid), JSON.stringify(car));
+    var moved = Object.keys(gm).some(function (k) { return gm[k] > 0; });
+    if (moved) {
+      ls(logKey(old.pid), '[]'); ls(lifeKey(old.pid), '{}'); ls(carryKey(old.pid), '{}');
+      ls(LS_MOVE, JSON.stringify({ from: old.pid, to: pid }));
+    }
+    return moved;
+  }
+  /* سطر الزائرة بينشال من الترتيب بس بعد ما نتأكد إن نقاطها انحفظت بالحساب */
+  function clearMoved(savedPid) {
+    var m = lsJ(LS_MOVE, null);
+    if (!m || m.to !== savedPid) return;
+    var out = { log: '[]', months: '{}', carries: '{}', total: 0, jump: 0, wkNow: 0, wkPrev: 0, moved: m.to, updated: new Date().toISOString() };
+    out['m' + monthKey()] = 0; out['m' + prevMonthKey()] = 0;
+    patchDoc(m.from, out).then(function () { ls(LS_MOVE, null); }, function () {});
+  }
+
   function googleSignIn() {
-    var go = function () {
+    if (inAppBrowser()) { toast(L('inapp')); return Promise.resolve(false); }
+    return loadAuth().then(function () {
       if (!firebase.apps.length) firebase.initializeApp({ apiKey: API_KEY, authDomain: PROJECT + '.firebaseapp.com', projectId: PROJECT });
       return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    };
-    var ready = window.firebase && firebase.auth ? Promise.resolve() :
-      loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js').then(function () { return loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth-compat.js'); });
-    return ready.then(go).then(function (res) {
-      var old = profile();
-      var np = { pid: 'go_' + res.user.uid, type: 'google', nick: old.nick || randomNick(), name: '', klass: old.type === 'student' ? '' : (old.klass || ''), chosen: true };
-      /* نقاط الزائرة على هاد الجهاز بتنتقل للحساب (الإيميل نفسه ما بينحفظ) */
-      if (old.type === 'guest') ls(logKey(np.pid), JSON.stringify(mergeLogs(lsJ(logKey(np.pid), []), lsJ(logKey(old.pid), []))));
-      saveProfile(np); scheduleSync(0);
-      toast('✅ تم التأكيد بحساب Google');
-    }).catch(function (e) {
-      toast('⚠️ ما زبط الدخول بـ Google — جربي مرة ثانية');
+    }).then(function (res) { return joinAs('go_' + res.user.uid); }).catch(function (e) {
+      var c = String(e && e.code || '');
+      if (/popup-closed|cancelled-popup/.test(c)) toast(L('anytime'));
+      else if (/popup-blocked/.test(c)) toast(L('blocked'));
+      else toast(L('failed'));
       if (window.console) console.warn('GMPoints Google sign-in:', e);
+      return false;
     });
+  }
+  function joinAs(pid) {
+    var old = profile();
+    if (old.pid === pid) { toast(L('already')); return Promise.resolve(true); }
+    return Promise.all([getDoc(pid), old.type === 'guest' ? getDoc(old.pid) : Promise.resolve({})]).then(function (d) {
+      var adoc = d[0], was = !!adoc.type;
+      var moved = mergeGuestInto(old, d[1], pid, adoc);
+      saveProfile({ pid: pid, type: 'google', nick: adoc.display || old.nick || randomNick(), name: '',
+        klass: (old.type === 'student' ? '' : old.klass) || adoc.klass || '', from: moved ? old.pid : '', chosen: true });
+      scheduleSync(0);
+      joinedBox(was, moved);
+      return true;
+    });
+  }
+
+  /* ---------- الاشتراك المجاني للزائرات ---------- */
+  function member() {
+    var p = profile(); if (p.type !== 'google') return null;
+    var m = lsJ(LS_MEM, null);
+    return m && m.pid === p.pid ? { plan: m.plan, since: m.since } : { plan: 'free', since: dayKey() };
+  }
+  function gamesPlayed() { return lsJ(logKey(profile().pid), []).filter(function (e) { return !/^ref/.test(e.p || ''); }).length; }
+  /* نصوص الاشتراك بلغات التطبيق الثمانية */
+  var TX = {
+    ar: {"title": "اشتراك مجاني يحفظ نقاطك", "locked": "انتهت مرات الدخول المجانية", "lockedSub": "لمتابعة اللعب، يلزم الاشتراك في التطبيق. الاشتراك مجاني.", "onDevice": "نقطة محفوظة على هذا الجهاز فقط", "bonus": "مكافأة الاشتراك: {p} دائمة", "becomes": "يصبح رصيدك الدائم {n} فور الاشتراك", "b1": "تبقى نقاطك معك حتى لو تغيّر جهازك", "b2": "يمكنك الفوز ببطولة الشهر", "b3": "تبقى رتبتك الدائمة محفوظة", "b4": "يمكنك تفعيل إشعارات الألعاب الجديدة", "join": "اشتراك مجاني بحساب جوجل", "later": "لاحقًا", "close": "إغلاق", "note": "يظهر لقبك فقط، ولا يظهر بريدك الإلكتروني للاعبين. إن كنت دون 13 عامًا، فاستأذن والديك أولًا.", "left": "بقي لك {n} من {t} مرات دخول مجانية", "joined": "مبارك! تم الاشتراك", "back": "أهلًا بعودتك!", "inBal": "نقطة في رصيدك الدائم", "ofBonus": "منها {n} نقطة مكافأة الاشتراك", "moved": "انتقلت جميع نقاطك إلى حسابك", "other": "لاستعادة نقاطك على جهاز آخر، ادخل بالحساب نفسه.", "bell": "أريد إشعارات الألعاب الجديدة", "play": "هيّا نلعب", "wait": "لحظة...", "inapp": "لا يسمح جوجل بالاشتراك من داخل هذا التطبيق. انسخ الرابط وافتحه في متصفح هاتفك.", "copy": "نسخ الرابط", "copied": "تم نسخ الرابط", "anytime": "لا بأس، يمكنك الاشتراك في أي وقت", "blocked": "منع المتصفح نافذة جوجل، اضغط الزر مرة أخرى", "failed": "لم يكتمل الاشتراك، تأكد من الاتصال بالإنترنت وحاول مرة أخرى", "already": "أنت مشترك بالفعل"},
+    en: {"title": "Subscribe free and keep your points", "locked": "Your free entries are used up", "lockedSub": "To keep playing, please subscribe. It is free.", "onDevice": "points saved on this device only", "bonus": "Subscriber bonus: {p} forever", "becomes": "Your permanent balance becomes {n} as soon as you subscribe", "b1": "Your points stay with you even if you change device", "b2": "You can win the monthly championship", "b3": "Your permanent rank stays saved", "b4": "You can turn on alerts for new games", "join": "Subscribe free with Google", "later": "Later", "close": "Close", "note": "Only your nickname is shown. Players never see your email. If you are under 13, ask a parent first.", "left": "{n} of {t} free entries left", "joined": "Congratulations! You are subscribed", "back": "Welcome back!", "inBal": "points in your permanent balance", "ofBonus": "including a {n}-point subscriber bonus", "moved": "All your points moved to your account", "other": "To get your points on another device, sign in with the same account.", "bell": "Tell me about new games", "play": "Let's play", "wait": "One moment...", "inapp": "Google does not allow signing in from inside this app. Copy the link and open it in your phone's browser.", "copy": "Copy link", "copied": "Link copied", "anytime": "No problem, you can subscribe any time", "blocked": "The browser blocked the Google window. Press the button again", "failed": "Subscription not completed. Check your internet and try again", "already": "You are already subscribed"},
+    fr: {"title": "Abonnement gratuit pour garder tes points", "locked": "Tes entrées gratuites sont épuisées", "lockedSub": "Pour continuer à jouer, abonne-toi. C'est gratuit.", "onDevice": "points enregistrés sur cet appareil seulement", "bonus": "Bonus d'abonnement : {p} pour toujours", "becomes": "Ton solde permanent passe à {n} dès l'abonnement", "b1": "Tes points te suivent même si tu changes d'appareil", "b2": "Tu peux gagner le championnat du mois", "b3": "Ton rang permanent reste enregistré", "b4": "Tu peux activer les alertes de nouveaux jeux", "join": "S'abonner gratuitement avec Google", "later": "Plus tard", "close": "Fermer", "note": "Seul ton pseudo est affiché. Les joueurs ne voient jamais ton e-mail. Si tu as moins de 13 ans, demande d'abord à tes parents.", "left": "Il te reste {n} entrées gratuites sur {t}", "joined": "Bravo ! Abonnement réussi", "back": "Content de te revoir !", "inBal": "points dans ton solde permanent", "ofBonus": "dont {n} points de bonus d'abonnement", "moved": "Tous tes points sont passés sur ton compte", "other": "Pour retrouver tes points sur un autre appareil, utilise le même compte.", "bell": "Me prévenir des nouveaux jeux", "play": "Jouons", "wait": "Un instant...", "inapp": "Google n'autorise pas la connexion depuis cette application. Copie le lien et ouvre-le dans le navigateur du téléphone.", "copy": "Copier le lien", "copied": "Lien copié", "anytime": "Pas de souci, tu peux t'abonner quand tu veux", "blocked": "Le navigateur a bloqué la fenêtre Google. Appuie encore", "failed": "Abonnement non terminé. Vérifie Internet et réessaie", "already": "Tu as déjà un abonnement"},
+    es: {"title": "Suscripción gratis para guardar tus puntos", "locked": "Se acabaron tus entradas gratis", "lockedSub": "Para seguir jugando, suscríbete. Es gratis.", "onDevice": "puntos guardados solo en este dispositivo", "bonus": "Bono de suscripción: {p} para siempre", "becomes": "Tu saldo permanente será {n} al suscribirte", "b1": "Conservas tus puntos aunque cambies de dispositivo", "b2": "Puedes ganar el campeonato del mes", "b3": "Tu rango permanente queda guardado", "b4": "Puedes activar avisos de juegos nuevos", "join": "Suscribirse gratis con Google", "later": "Más tarde", "close": "Cerrar", "note": "Solo se muestra tu apodo. Los jugadores no ven tu correo. Si tienes menos de 13 años, pide permiso a tus padres.", "left": "Te quedan {n} de {t} entradas gratis", "joined": "¡Felicidades! Ya tienes suscripción", "back": "¡Qué bueno verte otra vez!", "inBal": "puntos en tu saldo permanente", "ofBonus": "incluye {n} puntos de bono", "moved": "Todos tus puntos pasaron a tu cuenta", "other": "Para recuperar tus puntos en otro dispositivo, entra con la misma cuenta.", "bell": "Avisarme de juegos nuevos", "play": "¡A jugar!", "wait": "Un momento...", "inapp": "Google no permite entrar desde esta aplicación. Copia el enlace y ábrelo en el navegador del teléfono.", "copy": "Copiar enlace", "copied": "Enlace copiado", "anytime": "No pasa nada, puedes suscribirte cuando quieras", "blocked": "El navegador bloqueó la ventana de Google. Pulsa otra vez", "failed": "Suscripción incompleta. Revisa tu conexión e inténtalo de nuevo", "already": "Ya tienes suscripción"},
+    sv: {"title": "Prenumerera gratis och behåll dina poäng", "locked": "Dina gratis besök är slut", "lockedSub": "Prenumerera för att fortsätta spela. Det är gratis.", "onDevice": "poäng sparade bara på den här enheten", "bonus": "Prenumerantbonus: {p} för alltid", "becomes": "Ditt permanenta saldo blir {n} när du prenumererar", "b1": "Poängen följer med även om du byter enhet", "b2": "Du kan vinna månadens mästerskap", "b3": "Din permanenta rang sparas", "b4": "Du kan slå på aviseringar om nya spel", "join": "Prenumerera gratis med Google", "later": "Senare", "close": "Stäng", "note": "Bara ditt smeknamn visas. Spelare ser aldrig din e-post. Är du under 13 år, fråga en förälder först.", "left": "{n} av {t} gratis besök kvar", "joined": "Grattis! Du prenumererar nu", "back": "Välkommen tillbaka!", "inBal": "poäng i ditt permanenta saldo", "ofBonus": "varav {n} poäng i bonus", "moved": "Alla dina poäng har flyttats till ditt konto", "other": "Logga in med samma konto för att få dina poäng på en annan enhet.", "bell": "Meddela mig om nya spel", "play": "Nu spelar vi", "wait": "Ett ögonblick...", "inapp": "Google tillåter inte inloggning i den här appen. Kopiera länken och öppna den i telefonens webbläsare.", "copy": "Kopiera länk", "copied": "Länken är kopierad", "anytime": "Inga problem, du kan prenumerera när som helst", "blocked": "Webbläsaren blockerade Googles fönster. Tryck igen", "failed": "Prenumerationen slutfördes inte. Kontrollera internet och försök igen", "already": "Du prenumererar redan"},
+    ru: {"title": "Бесплатная подписка сохранит ваши очки", "locked": "Бесплатные входы закончились", "lockedSub": "Чтобы играть дальше, оформите подписку. Это бесплатно.", "onDevice": "очков сохранено только на этом устройстве", "bonus": "Бонус за подписку: {p} навсегда", "becomes": "После подписки постоянный баланс станет {n}", "b1": "Очки сохранятся даже при смене устройства", "b2": "Можно победить в чемпионате месяца", "b3": "Ваш постоянный ранг сохранится", "b4": "Можно включить уведомления о новых играх", "join": "Подписаться бесплатно через Google", "later": "Позже", "close": "Закрыть", "note": "Виден только ваш псевдоним. Игроки не видят вашу почту. Если вам нет 13 лет, сначала спросите родителей.", "left": "Осталось бесплатных входов: {n} из {t}", "joined": "Поздравляем! Подписка оформлена", "back": "С возвращением!", "inBal": "очков на постоянном балансе", "ofBonus": "из них {n} — бонус за подписку", "moved": "Все ваши очки перенесены в аккаунт", "other": "Чтобы вернуть очки на другом устройстве, войдите в тот же аккаунт.", "bell": "Сообщать о новых играх", "play": "Играем", "wait": "Минутку...", "inapp": "Google не разрешает вход внутри этого приложения. Скопируйте ссылку и откройте её в браузере телефона.", "copy": "Скопировать ссылку", "copied": "Ссылка скопирована", "anytime": "Ничего страшного, подписаться можно в любое время", "blocked": "Браузер заблокировал окно Google. Нажмите ещё раз", "failed": "Подписка не завершена. Проверьте интернет и попробуйте снова", "already": "Подписка уже оформлена"},
+    zh: {"title": "免费订阅,保留你的积分", "locked": "免费进入次数已用完", "lockedSub": "继续玩需要订阅,订阅是免费的。", "onDevice": "积分仅保存在此设备上", "bonus": "订阅奖励:永久 {p}", "becomes": "订阅后你的永久积分将变为 {n}", "b1": "更换设备,积分仍会保留", "b2": "可以赢得月度冠军", "b3": "你的永久等级会一直保存", "b4": "可以开启新游戏通知", "join": "用谷歌账号免费订阅", "later": "以后再说", "close": "关闭", "note": "只显示你的昵称,其他玩家看不到你的邮箱。未满13岁请先征得父母同意。", "left": "免费进入次数还剩 {n}/{t}", "joined": "恭喜!订阅成功", "back": "欢迎回来!", "inBal": "永久积分", "ofBonus": "其中 {n} 分是订阅奖励", "moved": "你的所有积分已转入账号", "other": "在其他设备上用同一账号登录即可找回积分。", "bell": "有新游戏时通知我", "play": "开始玩", "wait": "请稍候...", "inapp": "谷歌不允许在此应用内登录。请复制链接,在手机浏览器中打开。", "copy": "复制链接", "copied": "链接已复制", "anytime": "没关系,随时都可以订阅", "blocked": "浏览器拦截了谷歌窗口,请再按一次", "failed": "订阅未完成,请检查网络后重试", "already": "你已经订阅了"},
+    hi: {"title": "मुफ़्त सदस्यता लें और अपने अंक बचाएँ", "locked": "आपके मुफ़्त प्रवेश पूरे हो गए", "lockedSub": "खेलना जारी रखने के लिए सदस्यता लें। यह मुफ़्त है।", "onDevice": "अंक केवल इसी डिवाइस पर सहेजे हैं", "bonus": "सदस्यता बोनस: हमेशा के लिए {p}", "becomes": "सदस्यता लेते ही आपका स्थायी शेष {n} हो जाएगा", "b1": "डिवाइस बदलने पर भी अंक आपके साथ रहेंगे", "b2": "आप महीने की चैंपियनशिप जीत सकते हैं", "b3": "आपकी स्थायी रैंक सुरक्षित रहेगी", "b4": "नए खेलों की सूचनाएँ चालू कर सकते हैं", "join": "गूगल से मुफ़्त सदस्यता लें", "later": "बाद में", "close": "बंद करें", "note": "केवल आपका उपनाम दिखता है। खिलाड़ी आपका ईमेल नहीं देखते। 13 साल से कम उम्र हो तो पहले माता-पिता से पूछें।", "left": "{t} में से {n} मुफ़्त प्रवेश बचे हैं", "joined": "बधाई हो! सदस्यता मिल गई", "back": "फिर से स्वागत है!", "inBal": "अंक आपके स्थायी शेष में", "ofBonus": "इनमें {n} अंक सदस्यता बोनस हैं", "moved": "आपके सभी अंक खाते में आ गए", "other": "दूसरे डिवाइस पर अंक पाने के लिए उसी खाते से प्रवेश करें।", "bell": "नए खेलों की सूचना दें", "play": "चलो खेलें", "wait": "एक पल...", "inapp": "गूगल इस ऐप के अंदर से प्रवेश की अनुमति नहीं देता। लिंक कॉपी करके फ़ोन के ब्राउज़र में खोलें।", "copy": "लिंक कॉपी करें", "copied": "लिंक कॉपी हो गया", "anytime": "कोई बात नहीं, कभी भी सदस्यता लें", "blocked": "ब्राउज़र ने गूगल की विंडो रोक दी। बटन फिर दबाएँ", "failed": "सदस्यता पूरी नहीं हुई। इंटरनेट जाँचें और फिर कोशिश करें", "already": "आपकी सदस्यता पहले से है"}
+  };
+  function lang() { var l = ls('pv_lang'); return TX[l] ? l : 'ar'; }
+  function L(k, o) { return TX[lang()][k].replace(/\{(\w)\}/g, function (_, x) { return o && o[x] != null ? o[x] : ''; }); }
+  /* بعد الاشتراك: بيرجع للعبة اللي كان بده يفتحها */
+  function goOn() { var h = window.GMGate && GMGate.take(); if (h) setTimeout(function () { location.href = h; }, 900); return !!h; }
+  function copyLink() {
+    var u = ROOT || location.href, ok = function () { toast('✅ ' + L('copied')); };
+    var old = function () { var t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) {} t.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old();
+  }
+  /* بالصفحة الرئيسية: إذا خلصت المرات، بطاقة اللعبة بتفتح شاشة الاشتراك بدل اللعبة */
+  function guardCards() {
+    window.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a.game-card') : null;
+      if (!a || !window.GMGate || /ipa-academy/.test(a.getAttribute('href')) || GMGate.may(GMGate.pageOf(a.getAttribute('href')))) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      GMGate.remember(a.href); subscribeBox(false, true);
+    }, true);
+  }
+  function subscribeBox(auto, locked) {
+    var app = inAppBrowser(); if (!app) loadAuth().catch(function () {});
+    var p = profile(), pts = earnedLife(), box = document.createElement('div'); box.className = 'gmp'; box.id = 'gmpSub'; box.dir = lang() === 'ar' ? 'rtl' : 'ltr';
+    if (box.dir === 'ltr') box.style.cssText = 'direction:ltr;text-align:left';
+    var g = window.GMGate, bold = function (x) { return '<b style="color:#86efac">' + x + '</b>'; };
+    box.innerHTML = '<div style="text-align:center;font-size:56px;line-height:1.1">' + (locked ? '🔒' : '⭐') + '</div>' +
+      '<h3 style="font-size:24px">' + L(locked ? 'locked' : 'title') + '</h3>' +
+      (locked ? '<div class="gmpSub" style="font-size:17px;opacity:1">' + L('lockedSub') + '</div>' : '') +
+      (!locked && g && !g.subscribed() ? '<div class="gmpSub" style="font-size:15px;opacity:1">🎮 ' + L('left', { n: g.left(), t: g.FREE }) + '</div>' : '') +
+      (pts ? '<div class="gmpWin" style="font-size:16px">' + esc(p.nick || '') + '<br><b style="font-size:28px">' + pts + '</b> ' + L('onDevice') + '</div>' : '') +
+      '<div class="gmpWin" style="font-size:16px;background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55)">🎁 ' + L('bonus', { p: bold('<bdi>+' + PCT + '%</bdi>') }) +
+      (pts ? '<br><span style="font-size:14px">' + L('becomes', { n: bold(pts + Math.floor(pts * RULES.member)) }) + '</span>' : '') + '</div>' +
+      '<div class="gmpHow" style="font-size:15px">🔒 ' + L('b1') + '<br>🏆 ' + L('b2') + '<br>🏅 ' + L('b3') + '<br>🔔 ' + L('b4') + '</div>' +
+      (app ? '<div class="gmpWin" style="font-size:15px;margin-top:10px">📱 ' + L('inapp') + '</div>' : '') +
+      '<div class="gmpBtns"><button class="gmpBtn main" id="gmpJoin" style="flex-basis:100%;font-size:19px;padding:14px">' + (app ? '🔗 ' + L('copy') : '⭐ ' + L('join')) + '</button>' +
+      '<button class="gmpBtn" id="gmpX" style="flex-basis:100%;font-size:16px">' + L(locked ? 'close' : 'later') + '</button></div>' +
+      '<div class="gmpNote" style="font-size:13px">' + L('note') + '</div>' +
+      (lang() === 'ar' ? '<div class="gmpNote" style="font-size:14px;opacity:1">🏫 طالبة في مدرسة عمر بن عبد العزيز؟ <button id="gmpOmari" style="background:none;border:none;color:#7dd3fc;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:6px">الدخول بالرمز السرّي</button></div>' : '');
+    openModal(box);
+    var m = document.getElementById('gmpModal');
+    var later = function () { if (g) g.take(); if (!locked) ls(LS_SUBN, String(gamesPlayed() + 3)); closeModal(); };
+    box.querySelector('#gmpX').onclick = later;
+    m.onclick = function (e) { if (e.target === m) later(); };
+    var om = box.querySelector('#gmpOmari'); if (om) om.onclick = studentLogin;
+    var j = box.querySelector('#gmpJoin');
+    j.onclick = function () {
+      if (app) { copyLink(); return; }
+      if (j.disabled) return;
+      j.disabled = true; j.textContent = '⏳ ' + L('wait');
+      googleSignIn().then(function (ok) { if (!ok) { j.disabled = false; j.textContent = '⭐ ' + L('join'); } });
+    };
+  }
+  function joinedBox(was, moved) {
+    var p = profile(), bn = bonusOf(p, earnedLife()), box = document.createElement('div'); box.className = 'gmp'; box.id = 'gmpJoined';
+    if (lang() !== 'ar') box.style.cssText = 'direction:ltr;text-align:left';
+    var bell = document.getElementById('gmPushBtn') && window.Notification && Notification.permission === 'default';
+    box.innerHTML = '<div style="text-align:center;font-size:70px;line-height:1.1">🎉</div>' +
+      '<h3 style="font-size:24px">' + L(was ? 'back' : 'joined') + '</h3>' +
+      '<div class="gmpWin" style="font-size:16px">⭐ ' + esc(p.nick) + '<br><b style="font-size:30px">' + lifetime() + '</b> ' + L('inBal') +
+      (bn ? '<br><span style="font-size:14px;color:#86efac">🎁 ' + L('ofBonus', { n: bn }) + '</span>' : '') + '</div>' +
+      '<div class="gmpSub" style="font-size:15px">' + (moved ? L('moved') + ' ✅<br>' : '') + L('other') + '</div>' +
+      '<div class="gmpBtns">' + (bell ? '<button class="gmpBtn" id="gmpBell" style="flex-basis:100%">🔔 ' + L('bell') + '</button>' : '') +
+      '<button class="gmpBtn main" id="gmpX" style="flex-basis:100%;font-size:18px;padding:12px">' + L('play') + ' 🚀</button></div>';
+    openModal(box);
+    box.querySelector('#gmpX').onclick = function () { closeModal(); goOn(); };
+    if (bell) box.querySelector('#gmpBell').onclick = function () { closeModal(); document.getElementById('gmPushBtn').click(); };
+  }
+  /* الشاشة بتطلع لحالها بس بالصفحة الرئيسية، بعد أول لعبة، ومش فوق أي شاشة ثانية */
+  var askTimer = null;
+  function askSubscribe(tries) {
+    clearTimeout(askTimer);
+    var p = profile();
+    if (p.type !== 'guest' || !(tries > 0) || (window.GMGate && GMGate.subscribed())) return;
+    var must = false; try { must = !!sessionStorage.getItem('gm_sub_go'); } catch (e) {}
+    var n = gamesPlayed(), next = Math.min(+ls(LS_SUBN) || 1, n + 3);
+    if (!must && (ls(LS_SUBX) || ls(LS_BAN) === p.pid || n < 1 || n < next)) return;
+    var el = document.elementFromPoint(innerWidth / 2, innerHeight / 2), busy = document.hidden || !el;
+    for (; el && el !== document.body && !busy; el = el.parentElement) if (getComputedStyle(el).position === 'fixed') busy = true;
+    if (busy || document.getElementById('gmpModal')) { askTimer = setTimeout(function () { askSubscribe(tries - 1); }, must ? 700 : 3000); return; }
+    subscribeBox(true, must);
   }
 
   /* ---------- الواجهة ---------- */
@@ -554,7 +733,7 @@
     clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = '0'; }, 3800);
   }
   function badgeTxt(p, name) {
-    var ic = p.type === 'student' ? '🏫' : p.type === 'google' ? '✅' : '👤';
+    var ic = p.type === 'student' ? '🏫' : p.type === 'google' ? '⭐ مشتركة' : '👤';
     /* الطالبة بيظهر جنب اسمها صفها وشعبتها */
     var k = p.klass ? ' <span style="font-size:12px;opacity:.8">(' + esc(p.klass) + ')</span>' : '';
     return esc(name) + k + '<span class="gmpTag">' + ic + '</span>';
@@ -619,7 +798,7 @@
       if (gift) h += '<div style="font-size:13px;margin:-4px 0 8px">🎁 منها ' + gift + ' نقطة هدية من الشهر الماضي</div>';
       var wj = weekJump(lsJ(logKey(p.pid), []));
       if (wj.jump) h += '<div style="font-size:13px;margin:-4px 0 8px;color:#86efac">🚀 تقدّمتِ هالأسبوع +' + wj.jump + ' نقطة عن الأسبوع الماضي — كمّلي!</div>';
-      h += '<div class="gmpMe" style="background:rgba(252,211,77,.12)"><div>🔒 رصيدك الدائم<br><span style="font-size:13px;opacity:.85">ما بيتصفّر أبداً · رتبتك: ' + rk.r.icon + ' ' + rk.r.label + '</span></div><b style="color:#fcd34d">' + life + '</b></div>';
+      h += '<div class="gmpMe" style="background:rgba(252,211,77,.12)"><div>🔒 رصيدك الدائم<br><span style="font-size:13px;opacity:.85">ما بيتصفّر أبداً · رتبتك: ' + rk.r.icon + ' ' + rk.r.label + (p.type === 'google' ? '<br>🎁 منها ' + bonusOf(p, earnedLife()) + ' نقطة مكافأة الاشتراك (+' + PCT + '%)' : '') + '</span></div><b style="color:#fcd34d">' + life + '</b></div>';
       if (rk.next) h += '<div style="font-size:13px">باقيلك ' + (rk.next.pts - life) + ' نقطة للرتبة ' + rk.next.icon + ' ' + rk.next.label + '</div><div class="gmpBar"><i style="width:' + Math.min(100, Math.round((life - rk.r.pts) / (rk.next.pts - rk.r.pts) * 100)) + '%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></i></div>';
       if (titles.length) h += '<div style="margin-top:8px">' + titles.map(function (t) { return '<span class="gmpTag" style="font-size:13px;background:rgba(252,211,77,.25);display:inline-block;margin:2px">👑 بطلة شهر ' + esc(monthName(t.mk)) + '</span>'; }).join('') + '</div>';
       h += '<div style="height:8px"></div>';
@@ -660,15 +839,17 @@
       '📤 كل مشتركة جديدة تدخل التطبيق من رابطك وتلعب: ' + RULES.invite + ' · 📺 وإذا اشتركت بالقناة: ' + RULES.invite + ' كمان<br>' +
       '<span style="font-size:12px;opacity:.75">أعلى نقاط من نفس اللعبة باليوم: ' + RULES.gameDayMax + '</span><br>' +
       '🔒 <b>رصيدك الدائم</b> بيجمع كل نقاطك من أول يوم وما بيتصفّر أبداً، وعليه بتطلع رتبتك (' + RANKS.slice(1).map(function (r) { return r.icon + ' ' + r.label + ' ' + r.pts; }).join(' · ') + ')<br>' +
+      '⭐ تحصل المشتركة على مكافأة دائمة: +' + PCT + '% على رصيدها الدائم، ولا تدخل في مسابقة الشهر<br>' +
       '🎁 أول كل شهر بتبلّش المسابقة من جديد، وبتاخدي هدية ' + Math.round(RULES.carry * 100) + '% من نقاط الشهر الماضي (والأولى والثانية والثالثة ' + Math.round(RULES.carryTop * 100) + '%)</div>';
     h += '<div class="gmpBtns">' +
+      (p.type === 'guest' && !banned ? '<button class="gmpBtn main" data-gmp="join" style="flex-basis:100%">⭐ اشتركي مجانًا واحفظي نقاطك</button>' : '') +
       '<button class="gmpBtn' + (p.chosen ? '' : ' main') + '" data-gmp="choose">' + (p.chosen ? '🔄 طريقة المشاركة' : '🎯 اختاري طريقة مشاركتك') + '</button>' +
       (p.type !== 'student' ? '<button class="gmpBtn" data-gmp="nick">🎭 غيّري لقبك</button>' : '') +
       (mine >= TIERS[0].pts && !banned ? '<button class="gmpBtn" data-gmp="cert">📜 شهادتي</button>' : '') +
       (!banned ? '<button class="gmpBtn main" data-gmp="share" style="flex-basis:100%">📤 شاركي التطبيق (+' + RULES.invite + ' للتطبيق و+' + RULES.invite + ' للقناة) · دخلوا ' + invitedCount() + ' · اشتركوا ' + invitedCount('refsub') + '</button>' : '') +
       '</div>';
     h += '<div class="gmpNote">🏫 طالبات مدرسة عمر بن عبد العزيز الثانوية للبنات: بتدخلي باسمك وكودك السري، وبتنربط نقاطك باسمك من أي جهاز.<br>' +
-      '✅ فائزة الشهر لازم تكون طالبة أو حساب مأكّد · 👤 الزائرات بيظهروا بلقب، والإيميل ما بينحفظ ولا بيظهر لحدا.</div>';
+      '✅ فائزة الشهر لازم تكون طالبة أو مشتركة ⭐ · 👤 الزائرات بيظهروا بلقب، والإيميل ما بيظهر للاعبات.</div>';
     return h;
   }
   function bind(el) {
@@ -677,6 +858,7 @@
         e.stopPropagation();
         var a = b.getAttribute('data-gmp');
         if (a === 'google') googleSignIn();
+        if (a === 'join') subscribeBox();
         else if (a === 'choose') chooser();
         else if (a === 'nick') pickNick();
         else if (a === 'cert') showCert();
@@ -752,20 +934,22 @@
 
   /* ---------- اختيار طريقة المشاركة ---------- */
   function chooser() {
+    loadAuth().catch(function () {});
     var p = profile();
     var box = document.createElement('div'); box.className = 'gmp';
     box.innerHTML = '<h3>🎯 كيف بدك تشاركي بالمسابقة؟</h3><div class="gmpSub">اختاري وحدة — وبتقدري تغيّريها بعدين</div>' +
       '<button class="gmpBtn main gmpBig" data-c="student">🏫 طالبة (مدرسة عمر بن عبد العزيز الثانوية للبنات)<small>نقاطك بتنحسب باسمك من أي جهاز، وإلك كل الجوائز</small></button>' +
       '<button class="gmpBtn gmpBig" data-c="outside">🎒 طالبة من مدرسة ثانية<small>بتختاري صفك وشعبتك ومدرستك، وبتظهري بلقب</small></button>' +
-      '<button class="gmpBtn gmpBig" data-c="google">✅ حساب Google<small>نقاطك محفوظة من أي جهاز، وبتظهري بلقب</small></button>' +
-      '<button class="gmpBtn gmpBig" data-c="guest">👤 زائرة<small>بلقب جاهز، ونقاطك محفوظة على هاد الجهاز بس</small></button>' +
-      (p.chosen ? '<div class="gmpNote">طريقتك الحالية: ' + (p.type === 'student' ? '🏫 طالبة — ' + esc(p.name) : (p.type === 'google' ? '✅ Google' : '👤 زائرة') + (p.klass ? ' — ' + esc(p.klass) : '')) + '</div>' : '') +
+      '<button class="gmpBtn gmpBig" data-c="google">⭐ مشتركة (مجانًا بحساب جوجل)<small>نقاطك محفوظة على أي جهاز، ويظهر لقبك فقط</small></button>' +
+      '<button class="gmpBtn gmpBig" data-c="guest">👤 زائرة<small>' + (window.GMGate ? GMGate.FREE : 5) + ' مرات لعب مجانية، ثم الاشتراك المجاني</small></button>' +
+      (p.chosen ? '<div class="gmpNote">طريقتك الحالية: ' + (p.type === 'student' ? '🏫 طالبة — ' + esc(p.name) : (p.type === 'google' ? '⭐ مشتركة' : '👤 زائرة') + (p.klass ? ' — ' + esc(p.klass) : '')) + '</div>' : '') +
       '<div class="gmpBtns"><button class="gmpBtn" id="gmpX">إغلاق</button></div>';
     openModal(box);
     box.querySelector('[data-c="student"]').onclick = studentInfo;
     box.querySelector('[data-c="google"]').onclick = function () { closeModal(); googleSignIn(); };
     box.querySelector('[data-c="outside"]').onclick = outsideInfo;
     box.querySelector('[data-c="guest"]').onclick = function () {
+      ls(LS_SUBX, null);
       var q = profile(); if (q.type !== 'guest') q = guestProfile();
       q.chosen = true; saveProfile(q); scheduleSync(0); pickNick();
     };
@@ -792,6 +976,7 @@
         var school = String(box._sch || '').replace(/[<>]/g, '').trim().slice(0, 30);
         if (!g || !sc) { box.querySelector('#gmpOutNote').textContent = 'اختاري صفك وشعبتك ✍'; return; }
         var q = profile(); if (q.type === 'student') q = guestProfile();
+        ls(LS_SUBX, null);
         q.klass = g + ' ' + sc + (school ? ' — ' + school : ''); q.school = school; q.chosen = true;
         saveProfile(q); scheduleSync(0); closeModal();
         toast('🎒 أهلاً فيكِ! بتظهري: ' + (q.nick || '') + ' (' + q.klass + ')');
@@ -801,6 +986,7 @@
   }
   /* الرمز الشخصي بيضل جوّا الألعاب بس: هون بس بنشرحلها كيف تربط نقاطها */
   function studentInfo() {
+    ls(LS_SUBX, '1');   /* طالبة عمرية: ما بنعرض عليها الاشتراك */
     var q = profile(); q.chosen = true; saveProfile(q);
     var box = document.createElement('div'); box.className = 'gmp';
     box.innerHTML = '<h3>🏫 أهلاً فيكِ يا طالبة مدرسة عمر بن عبد العزيز!</h3>' +
@@ -851,7 +1037,7 @@
           if (inp.value.length !== 4) { note.textContent = 'الرمز 4 أرقام ✍'; return; }
           if (pinHash((R.salt || '') + '|' + sec.name + '|' + name + '|' + inp.value) === sec.pins[i]) {
             onPlayer(name, sec.name, true); scheduleSync(0); closeModal();
-            toast('🏫 أهلاً ' + firstName(name) + '! نقاطك صارت باسمك'); return;
+            toast('🏫 أهلاً ' + firstName(name) + '! نقاطك صارت باسمك'); goOn(); return;
           }
           tries++; inp.value = '';
           note.textContent = tries >= 3 ? '❌ الرمز غلط. إذا نسيتيه اسألي المعلمة' : '❌ الرمز غلط، جربي مرة كمان';
@@ -948,6 +1134,7 @@
     award: award, onPlayer: onPlayer, share: shareApp, inviteLink: inviteLink, profile: profile, monthPoints: monthPoints,
     lifetime: lifetime, carry: carryOf, rank: function () { return rankOf(lifetime()); }, hall: loadHall, RANKS: RANKS,
     mount: mountBoard, open: openBoardModal, choose: chooser, badge: addBadge, sync: sync, google: googleSignIn,
+    subscribe: subscribeBox, member: member, _join: joinAs,
     boards: loadBoards,
     _calc: calc, _totals: monthTotals, _code: claimCode, RULES: RULES, TIERS: TIERS
   };
@@ -955,7 +1142,13 @@
   var me = document.currentScript;
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-gmp-board]'), mountBoard);
-    if (me && me.getAttribute('data-badge')) { addBadge(); addTeacher(); }
+    if (me && me.getAttribute('data-badge')) {
+      addBadge(); addTeacher();
+      guardCards();
+      var waiting = false; try { waiting = !!sessionStorage.getItem('gm_sub_go'); } catch (e) {}
+      setTimeout(function () { askSubscribe(waiting ? 600 : 100); }, waiting ? 300 : 5000);
+      window.addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(function () { askSubscribe(100); }, 1500); });
+    }
     if (me && me.getAttribute('data-promo')) setTimeout(function () { promo(); }, 700);
     scheduleSync(1500);
     if (/contest|index/i.test(location.pathname) || location.pathname.slice(-1) === '/') setTimeout(checkWinner, 1800);

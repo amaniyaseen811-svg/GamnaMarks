@@ -1,3 +1,43 @@
+/* GamnaMarks — الزائر بيدخل الألعاب 5 مرات، وبعدها لازم يشترك (الاشتراك مجاني)
+   - المرة = فتح لعبة. تحديث الصفحة أو الرجوع لنفس اللعبة خلال نص ساعة ما بينحسب مرة جديدة
+   - المشترك، وطالبة العمرية اللي دخلت برمزها، وجهاز المعلمة: بدون حد
+   - لتغيير العدد: غيّري FREE تحت */
+(function (w) {
+  if (w.GMGate) return;
+  var FREE = 5, SAME_MS = 30 * 60000, K = 'gm_free_entries', KOK = 'gm_sub_ok', KGO = 'gm_sub_go';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function list() { try { var a = JSON.parse(get(K) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function subscribed() {
+    if (get(KOK) === '1' || get('gm_teacher') === '1') return true;
+    try { var p = JSON.parse(get('gm_pts_profile') || 'null'); if (p && (p.type === 'google' || p.type === 'student')) { set(KOK, '1'); return true; } } catch (e) {}
+    return false;
+  }
+  function recent(page) { return list().filter(function (x) { return x.p === page && Date.now() - x.t < SAME_MS; })[0]; }
+  function pageOf(href) {
+    var p = String(href || '').split(/[?#]/)[0].split('/').filter(Boolean), last = p.pop() || '';
+    if (/^index(\.html?)?$/i.test(last) && p.length) last = p.pop();
+    try { last = decodeURIComponent(last); } catch (e) {}
+    return last.replace(/\.html?$/i, '');
+  }
+  function left() { return Math.max(0, FREE - list().length); }
+  function may(page) { return subscribed() || left() > 0 || !!recent(page); }
+  w.GMGate = {
+    FREE: FREE, left: left, subscribed: subscribed, may: may, pageOf: pageOf,
+    ok: function () { set(KOK, '1'); },
+    remember: function (href) { try { sessionStorage.setItem(KGO, href); } catch (e) {} },
+    take: function () { try { var h = sessionStorage.getItem(KGO); sessionStorage.removeItem(KGO); return h; } catch (e) { return null; } },
+    /* بتنادى من gm-report.js أول ما تفتح اللعبة. بترجع false إذا انتهت المرات */
+    enter: function (page) {
+      if (subscribed()) return true;
+      if (recent(page)) return true;
+      if (left() <= 0) return false;
+      var a = list(); a.push({ p: page, t: Date.now() }); set(K, JSON.stringify(a));
+      return true;
+    }
+  };
+})(window);
+
 /* GamnaMarks — التقرير النهائي الموحّد لكل لعبة
    - بيسأل الطالب عن اسمه وصفّه أول ما تفتح اللعبة
    - بيحسب الوقت الفعلي للعب (بدون وقت التوقف اللحظي أو لما الصفحة مسكّرة)
@@ -25,6 +65,13 @@
     return last.replace(/\.html?$/i, '') || 'game';
   })();
   var sc = document.currentScript;
+  /* الزائر: 5 مرات لعب مجانية، وبعدها بيرجع للصفحة الرئيسية وبتطلعله شاشة الاشتراك */
+  if (window.GMGate && !GMGate.enter(page)) {
+    GMGate.remember(location.href);
+    window.GMReport = new Proxy({}, { get: function () { return function () {}; } });
+    location.replace((sc && sc.src ? sc.src.replace(/gm-report\.js(\?.*)?$/i, '') : '') + 'index.html');
+    return;
+  }
   var GAME = (sc && sc.getAttribute('data-game')) || '';
   /* قوائم الطالبات (gm-roster.js بنفس مجلد هاد الملف) */
   var ROSTER_SRC = (sc && sc.src) ? sc.src.replace(/gm-report\.js(\?.*)?$/i, 'gm-roster.js') : 'gm-roster.js';
