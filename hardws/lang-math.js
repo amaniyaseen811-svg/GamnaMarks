@@ -35,7 +35,7 @@ GMHardWSBanks.grammar = { name: 'قواعد اللغة العربية', s3: [
         ["«لن يسعى الكسولُ إلى المجد». ما علامة نصب «يسعى»؟", "الفتحة المقدرة على الألف للتعذر", "الفتحة المقدرة على الياء للثقل", "الفتحة الظاهرة على الألف", "حذف حرف العلة من آخر الفعل", "المضارع المعتل بالألف تُقدّر عليه الفتحة."],
         ["«لم يدعُ المظلومُ إلا ربَّه». ما علامة جزم «يدعُ»؟", "حذف حرف العلة (الواو)", "السكون الظاهر على آخره", "حذف النون من آخره", "السكون المقدر على العين", "المضارع المعتل الآخر يُجزم بحذف حرف العلة."],
         ["«المسلمون لن يتخلّوا عن أرضهم». ما علامة نصب «يتخلّوا»؟", "حذف النون لأنه من الأفعال الخمسة", "الفتحة الظاهرة على الواو لأنه معتل", "الفتحة المقدرة على الألف للتعذر", "حذف حرف العلة لأنه معتل الآخر", "الأفعال الخمسة تُنصب وتُجزم بحذف النون."],
-        ["«رأيتُ المعلماتِ مجتهداتٍ». ما علامة نصب «المعلماتِ»؟", "الكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم", "الفتحة الظاهرة لأنه جمع تكسير منصوب", "الياء نيابة عن الفتحة لأنه جمع سالم", "الكسرة المقدرة لأنه ممنوع من الصرف", "جمع المؤنث السالم يُنصب بالكسرة."],
+        ["«رأيتُ المعلماتِ مجتهداتٍ». ما علامة نصب «المعلماتِ»؟", "الكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم", "الفتحة الظاهرة على آخره لأنه جمع تكسير منصوب", "الياء نيابة عن الفتحة لأنه جمع سالم", "الكسرة المقدرة لأنه ممنوع من الصرف", "جمع المؤنث السالم يُنصب بالكسرة."],
         ["«سلّمتُ على أخيك». ما علامة جرّ «أخيك»؟", "الياء لأنه من الأسماء الخمسة", "الكسرة الظاهرة لأنه اسم مفرد", "الفتحة لأنه ممنوع من الصرف", "الياء لأنه جمع مذكر سالم", "الأسماء الخمسة تُرفع بالواو وتُنصب بالألف وتُجرّ بالياء."],
         ["«صلّيتُ في مساجدَ كثيرةٍ». ما علامة جرّ «مساجدَ»؟", "الفتحة نيابة عن الكسرة لأنه ممنوع من الصرف", "الفتحة المقدرة لأنه اسم مقصور مجرور", "الكسرة المقدرة لأنه جمع تكسير نكرة", "الفتحة نيابة عن الكسرة لأنه جمع مؤنث سالم", "«مساجد» على صيغة منتهى الجموع، فهي ممنوعة من الصرف."],
         ["«كان أبوك كريماً». ما إعراب «أبوك»؟", "اسم كان مرفوع بالواو لأنه من الأسماء الخمسة", "خبر كان مرفوع بالواو لأنه من الأسماء الخمسة", "اسم كان مرفوع بالضمة المقدرة على الواو", "فاعل مرفوع بالواو لأنه جمع مذكر سالم", "كان ترفع الاسم وتنصب الخبر."],
@@ -67,10 +67,10 @@ GMHardWSBanks.ifclauses = { name: 'If Clauses (الجمل الشرطية)', ltr:
 ['If she studies hard, she ______ the exam.', 'will pass', 'would pass', 'passed', 'passes always', 'Real future possibility → Type 1.'],
 ['If I had money, I ______ a new phone.', 'would buy', 'will buy', 'buy', 'bought', 'Type 2: past simple + would.'],
 ['Unless you hurry, you ______ the bus.', 'will miss', 'would miss', 'missed', 'miss', '«Unless» = if … not; Type 1.'],
-['Which sentence is Type 0?', 'If you mix red and blue, you get purple.', 'If I see her, I will tell her.', 'If I were rich, I would travel.', 'If he came, I would be happy.', 'Type 0 describes facts.'],
+['Which sentence is Type 0?', 'If you mix red and blue, you get purple.', 'If I see her tomorrow, I will tell her.', 'If I were rich, I would travel a lot.', 'If he came early, I would be happy.', 'Type 0 describes facts.'],
 ['If plants don’t get water, they ______.', 'die', 'would die', 'died', 'will died', 'A general fact → Type 0.'],
 ['If he ______ late again, the teacher will be angry.', 'is', 'were', 'will be', 'would be', 'Type 1: present in the if-clause.'],
-['What does Type 2 express?', 'An imaginary or unlikely situation in the present/future', 'A scientific fact', 'A real future plan', 'A past action', 'e.g. If I were you…'],
+['What does Type 2 express?', 'An imaginary or unlikely situation in the present/future', 'A scientific fact that is always true in the present/future', 'A real plan that will probably happen in the near future', 'A finished action that happened at a known time in the past', 'e.g. If I were you…'],
 ['If you ______ the button, the door opens.', 'press', 'pressed', 'will press', 'would press', 'Type 0: present + present.'],
 ['If we ______ early, we will catch the train.', 'leave', 'left', 'would leave', 'will leave', 'No «will» in the if-clause of Type 1.']
 ], s4: [
@@ -78,14 +78,14 @@ GMHardWSBanks.ifclauses = { name: 'If Clauses (الجمل الشرطية)', ltr:
 ['Find the mistake: «If it will rain, we will cancel the trip.»', '«will rain» should be «rains»', '«will cancel» should be «cancel»', '«If» should be «Unless»', 'There is no mistake', 'We don’t use «will» in the if-clause.'],
 ['«You won’t pass unless you study.» Which sentence has the same meaning?', 'If you don’t study, you won’t pass.', 'If you study, you won’t pass.', 'If you studied, you would pass.', 'You pass if you don’t study.', 'unless = if … not.'],
 ['I don’t have a car, so I can’t drive you. → If I ______ a car, I ______ you.', 'had / would drive', 'have / will drive', 'had / will drive', 'have / would drive', 'Unreal present → Type 2.'],
-['Which situation needs Type 1, not Type 2?', 'The sky is cloudy; rain is likely tomorrow.', 'Becoming a fish.', 'Meeting a dinosaur today.', 'Being the sun.', 'Type 1 = real, possible future.'],
+['Which situation needs Type 1, not Type 2?', 'The sky is cloudy; rain is likely tomorrow.', 'You are a fish; you swim in the deep sea.', 'You meet a dinosaur on your way to school today.', 'You are the sun; you shine on the whole world.', 'Type 1 = real, possible future.'],
 ['If water ______ 0°C, it ______.', 'reaches / freezes', 'reached / would freeze', 'will reach / freezes', 'reaches / would freeze', 'A scientific fact → Type 0.'],
-['«If she knew the answer, she would tell us.» What do we understand?', 'She doesn’t know the answer.', 'She knows the answer.', 'She told us the answer.', 'She will know tomorrow.', 'Type 2 shows an unreal present.'],
+['«If she knew the answer, she would tell us.» What do we understand?', 'She doesn’t know the answer.', 'She knows the answer well.', 'She told us the answer.', 'She will tell us tomorrow.', 'Type 2 shows an unreal present.'],
 ['Choose the correct order: «we / if / will / go / it / sunny / is / to the beach»', 'If it is sunny, we will go to the beach.', 'If it will be sunny, we go to the beach.', 'We will go if sunny is it to the beach.', 'If is it sunny, we will go to the beach.', 'Condition + comma + result.'],
 ['Which is correct without a comma?', 'We will stay home if it rains.', 'We will stay home, if it rains.', 'If it rains we stays home.', 'If rains it, we will stay home.', 'No comma when the if-clause comes second.'],
 ['«If I ______ (be) the principal, I ______ (give) longer breaks.»', 'were / would give', 'am / will give', 'was / will give', 'be / would give', 'Imaginary → Type 2.'],
 ['Rewrite with «unless»: «If you don’t water the plant, it will die.»', 'Unless you water the plant, it will die.', 'Unless you don’t water the plant, it will die.', 'Unless you water the plant, it won’t die.', 'Unless the plant dies, you water it.', '«Unless» already contains «not».'],
-['Which sentence is NOT correct?', 'If I would have time, I would help you.', 'If I had time, I would help you.', 'If I have time, I will help you.', 'If you heat butter, it melts.', 'We don’t use «would» in the if-clause.']
+['Which sentence is NOT correct?', 'If I would have time, I would help you.', 'If I had time, I would help you.', 'If I have time, I will help you.', 'If you heat butter, it always melts.', 'We don’t use «would» in the if-clause.']
 ]};
 
 /* ===== نُونا وحَرْفوش — الحروف الإنجليزية (رياض الأطفال) ===== */
