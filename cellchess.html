@@ -1458,11 +1458,10 @@ legal=function(b,i){return S&&S.easy?(S.step===3&&i===S.sel?S.tos:[]):_legalEz(b
 function ezReplies(b){const out=[];for(let i=0;i<64;i++)if(b[i]&&b[i].c==='b')for(const t of _legalEz(b,i))if(!b[t]){if(!inCheck(apply(b,i,t),'w'))out.push([i,t])}return out}
 function ezMoves(i){return _legalEz(B,i).filter(t=>!(B[t]&&B[t].t==='K')&&!(B[i].t==='P'&&t<8)&&ezReplies(apply(B,i,t)).length>0)}
 
-function ezFilm(){ezE('introOv').classList.add('on');introPlay('cellchess-easy.mp4');vEl().onended=()=>introEnd()}
 function ezHome(){
  leaveLive();go('easy');
  ezE('ezBody').innerHTML=`<p class="sub">رقعة شطرنج كاملة، ولا تحتاجين إلى معرفة الشطرنج. لكِ في كل مرحلة ثلاثون دقيقة وثلاث فرص، والخطأ يُخرج القطعة من اللعبة!</p>
- <div class="card ezhow"><div><i>١</i><span>اضغطي على أي قطعة عليها علامة سؤال، فتقول لكِ جملة.</span></div><div><i>٢</i><span>اختاري الجواب الصحيح، فيظهر فوق القطعة.</span></div><div><i>٣</i><span>حرّكيها إلى مربع أخضر، أو كُلي قطعة المنافس.</span></div><div><i>✖</i><span>الجواب الخاطئ أو الحركة الخاطئة يُخرجان القطعة من اللعبة.</span></div></div><button class="big" style="margin-bottom:12px" onclick="ezFilm()">🎬 كيف ألعب؟</button>`+
+ <div class="card ezhow"><div><i>١</i><span>اضغطي على أي قطعة عليها علامة سؤال، فتقول لكِ جملة.</span></div><div><i>٢</i><span>اختاري الجواب الصحيح، فيظهر فوق القطعة.</span></div><div><i>٣</i><span>حرّكيها إلى مربع أخضر، أو كُلي قطعة المنافس.</span></div><div><i>✖</i><span>الجواب الخاطئ أو الحركة الخاطئة يُخرجان القطعة من اللعبة.</span></div></div>`+
  EZ_ROUNDS.map((r,k)=>{const open=k===0||EZDONE[k-1]!=null,d=EZDONE[k];return `<button class="ezr ${d!=null?'done':''}" ${open?'':'disabled'} onclick="ezCards(${k})"><i>${AR(k+1)}</i><span>${r.name} – ${EZ_LV[k].n}<small>${r.goal}</small></span><b>${d!=null?'⭐'.repeat(d):open?'ابدئي':'🔒'}</b></button>`}).join('');
 }
 const ezSheet=k=>EZ_ROUNDS[k].pts.map(([a,l])=>`<div class="ezc"><div><b>${a}</b><ul>${l.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`).join('');
