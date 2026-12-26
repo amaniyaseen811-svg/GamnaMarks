@@ -3137,10 +3137,10 @@ R.match=(c,z)=>{
  const L=document.createElement('div');L.className='mcol';
  const Rt=document.createElement('div');Rt.className='mcol';
  let sel=null,done=0;
- c.left.forEach((t,i)=>{const e=document.createElement('div');e.className='mit';e.textContent=t;
+ c.left.forEach((tx,i)=>{const e=document.createElement('div');e.className='mit';e.textContent=tx;
    e.onclick=()=>{document.querySelectorAll('.mit').forEach(x=>x.classList.remove('sel'));
      e.classList.add('sel');sel=i;};L.appendChild(e);});
- c.right.forEach((t,j)=>{const e=document.createElement('div');e.className='mit';e.textContent=t;
+ c.right.forEach((tx,j)=>{const e=document.createElement('div');e.className='mit';e.textContent=tx;
    e.onclick=()=>{ if(sel===null){G.toast(t('pickLeft'));return;}
      const p=c.pairs.find(p=>p[0]===sel&&p[1]===j);
      if(p){ L.children[sel].classList.add('done');L.children[sel].classList.remove('sel');
@@ -3154,8 +3154,8 @@ R.match=(c,z)=>{
 R.sort=(c,z)=>{
  const pool=document.createElement('div');pool.className='chips';pool.style.marginBottom='10px';
  const bins=document.createElement('div');bins.className='bins';
- let sel=null,placed=0;const state={};
- c.items.forEach((t,i)=>{const e=document.createElement('div');e.className='chip';e.textContent=t;
+ let sel=null,placed=0;const chipEls=[];
+ c.items.forEach((tx,i)=>{const e=document.createElement('div');e.className='chip';e.textContent=tx;chipEls.push(e);
   e.onclick=()=>{if(e.classList.contains('placed'))return;
     document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
     e.classList.add('sel');sel=i;};
@@ -3165,7 +3165,7 @@ R.sort=(c,z)=>{
   b.onclick=()=>{ if(sel===null){G.toast(t('pickCard'));return;}
     if(c.key[sel]!==k){b.classList.add('shakeit');setTimeout(()=>b.classList.remove('shakeit'),400);
       G.wrong(t('wrongBin'));return;}
-    const chip=pool.children[sel];chip.classList.remove('sel');chip.classList.add('placed');
+    const chip=chipEls[sel];chip.classList.remove('sel');chip.classList.add('placed');
     b.querySelector('.chips').appendChild(chip);
     sel=null;placed++;
     if(placed===c.items.length)setTimeout(()=>G.right(),250);};
@@ -3212,12 +3212,12 @@ R.fill=(c,z)=>{
 };
 
 R.table=(c,z)=>{
- const t=document.createElement('table');t.className='tbl';
+ const tb=document.createElement('table');tb.className='tbl';
  let h='<tr>'+c.head.map((x,i)=>'<th>'+(tc(G.gidx,'p',i)||x)+'</th>').join('')+'</tr>';
  c.rows.forEach(r=>{h+='<tr>'+r.map(cell=>
    /^[0-9]+$/.test(cell) ? `<td><input class="fin" inputmode="numeric" data-a="${cell}"></td>` : `<td>${cell}</td>`
  ).join('')+'</tr>';});
- t.innerHTML=h;z.appendChild(t);
+ tb.innerHTML=h;z.appendChild(tb);
  const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:14px';
  b.textContent=t('check');
  b.onclick=()=>{const ins=[...z.querySelectorAll('.fin')];

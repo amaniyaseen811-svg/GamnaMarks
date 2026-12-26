@@ -791,7 +791,7 @@ function hearts(){$('#hearts').textContent='❤'.repeat(3-S.errors)+'♡'.repeat
 /* ---------- MODAL ---------- */
 function modal(html,bind){$('#mbox').innerHTML=html;$('#modal').classList.add('on');bind&&bind();}
 function closeM(){$('#modal').classList.remove('on');}
-$('#helpBtn').onclick=()=>modal(`<h2>القواعد</h2><p style="text-align:right">ثلاثة أخطاء في الفصل تعيده من بدايته. 10 نقاط للسؤال من أول محاولة و5 بعد الخطأ. التوقف الطارئ مرة واحدة لمدة 20 ثانية. ${S.level==='hard'?'في المستوى الصعب تكتبون الإجابة بأنفسكم.':''}</p><button class="btn" id="mOk">متابعة</button>`,()=>$('#mOk').onclick=closeM);
+$('#helpBtn').onclick=()=>modal(`<h2>القواعد</h2><p style="text-align:right">ثلاثة أخطاء في الفصل تعيده من بدايته. 10 نقاط للسؤال من أول محاولة و5 بعد الخطأ. التوقف الطارئ مرة واحدة لمدة 20 ثانية. ${S.level==='hard'?'في المستوى الصعب لا يظهر تلميح بعد الخطأ.':''}</p><button class="btn" id="mOk">متابعة</button>`,()=>$('#mOk').onclick=closeM);
 let RZP=false;
 function rzPause(){if(RZP)return;if(S.pauseUsed){modal(`<h2>التوقف مستخدم</h2><p class="muted">التوقف اللحظي مرة واحدة بكل مرحلة.</p><button class="btn" id="mOk">متابعة</button>`,()=>$('#mOk').onclick=closeM);return;}
   S.pauseUsed=true;RZP=true;const wasP=S.paused;S.paused=true;['#pauseBtn','#topPause'].forEach(s=>{const b=$(s);if(b){b.disabled=true;b.style.opacity=.35;}});
