@@ -41,7 +41,7 @@ const KanaaErrorSystem = {
   showErrorAlert(errorCount) {
     const colors = ['#fbbf24', '#f97316', '#ef4444'];
     const messages = [
-      '⚠️ خطأ واحد — تركيزي أكثر!',
+      '⚠️ خطأ واحد — ركّزي أكثر!',
       '🔴 خطآن — آخر فرصة!',
       '❌ ثلاثة أخطاء — اللعبة انتهت!'
     ];
@@ -82,7 +82,7 @@ const KanaaErrorSystem = {
           يا ${playerName}، وصلتِ إلى ثلاثة أخطاء.
         </p>
         <p style="font-size: 15px; color: var(--clay3); margin-top: 8px;">
-          استعيدي من جديد وركّزي أكثر على الأسئلة!
+          ابدئي من جديد وركّزي أكثر على الأسئلة!
         </p>
         <button class="btn gold mt2" id="restart">العبي من جديد 🔁</button>
         <button class="btn ghost mt" id="home">الرئيسية</button>
@@ -91,7 +91,7 @@ const KanaaErrorSystem = {
 
     document.getElementById('screens').innerHTML = gameOverHTML;
     document.getElementById('restart').onclick = () => location.reload();
-    document.getElementById('home').onclick = () => window.history.back();
+    document.getElementById('home').onclick = () => { location.href = 'index.html?home=1'; };
   },
 
   getRemainingErrors() {

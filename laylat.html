@@ -109,6 +109,8 @@ button:disabled{opacity:.45;cursor:default}
 .ring b{width:62px;height:62px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center}
 .story{max-height:46vh;overflow:auto;padding-left:4px}
 .helpbtn{background:linear-gradient(135deg,#5ad1ff,#b5ecff)}
+/* ما في كأس إذا انتهى الوقت قبل ما تخلّص */
+.nocup #cupImg,.nocup #cupEmoji{display:none!important}
 </style>
 </head>
 <body>
@@ -518,7 +520,7 @@ function endGame(kind){
 }
 function showCup(){
  const t=S.endKind==='done'?(S.st===LAST_ST?'🎉 كشفتِ السرّ وعادت الأنوار! انتهت ليلة انطفاء المدينة':'🎉 عبرتِ كلّ بوابات '+STAGE_NAMES[S.st]):'🔦 نفدت البطارية.. حاولي مرة أخرى';
- document.getElementById('cupTitle').textContent=t;
+ document.getElementById('cupTitle').textContent=t;document.getElementById('cupImg').parentNode.classList.toggle('nocup',S.endKind!=='done');
  const pct=Math.round(S.ok/S.total*100);
  document.getElementById('cupText').innerHTML=`<p>${S.exam?'📝 امتحان الصف — '+esc(MODE.name)+'<br>':''}${STAGE_NAMES[S.st]} · المستوى ${S.L.n} (${S.L.t})<br>النقاط: <b>${AR(S.score)}</b> · إجابات صحيحة: <b>${AR(S.ok)}</b> من ${AR(S.total)} (${AR(pct)}٪)<br>البوابات المفتوحة: <b>${AR(S.gi)}</b> من ${AR(S.G.length)} · بطارية الكشّاف الباقية: <b>${fmt(S.time)}</b></p>`;
  let rk='';

@@ -146,6 +146,8 @@ body.ez #ezMsg{min-height:0}body.ez #ezTray:empty{display:none}
 .ezhow div{display:flex;align-items:center;margin:4px 0;font-weight:700}.ezhow i{background:var(--accent);color:#10203a}
 .ezr{display:flex;align-items:center;width:100%;text-align:right;margin-bottom:10px;padding:13px;background:var(--panel2);color:var(--ink);border:2px solid #3a5278}.ezr>i{background:var(--accent);color:#10203a}.ezr>span{flex:1}.ezr small{display:block;font-weight:400;opacity:.85;font-size:.9rem}.ezr b{color:var(--accent)}.ezr.done{border-color:var(--good)}
 .ezc{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid #d4af3755;border-radius:14px;padding:10px 12px;margin-bottom:9px}.ezc .pc{width:46px;height:46px;flex:none}.ezc .pc svg{width:100%;height:100%}.ezc b{color:var(--accent);font-size:1.1rem}.ezc p{font-size:1.02rem}
+/* ما في كأس إذا ما اكتمل المستوى */
+.nocup #cupImg,.nocup #cupEmoji{display:none!important}
 </style>
 </head>
 <body>
@@ -706,7 +708,7 @@ function endGame(kind){
  S.over=true;S.endKind=kind;stopTimer();updHud();document.getElementById('progBar').style.width='100%';
  const t={win:'🏆 كش مات! أسقطتِ ملك المنافس.',lose:'💔 سقط ملكك… لم تُحمَ المادة الوراثية!',draw:'🤝 تعادل: لا حركات متاحة.',done:'🎉 انتهت جمل المستوى!',slips:'💔 ثلاثة أخطاء تُنهي المستوى الرابع! راجعي البطاقات وحاولي من جديد.',time:'⏰ انتهت الثلاثون دقيقة! هذه نتيجتك.'}[kind];
  try{const k='cellchess_best_'+S.lv;const old=+localStorage.getItem(k)||0;if(S.score>old)localStorage.setItem(k,S.score)}catch(e){}
- openModal(`<h2>${t}</h2><p>نقاطك: <b>${S.score}</b> — خرج منك: <b>${S.lost}</b></p><button class="big" style="margin-top:12px" onclick="closeModal();showCup()">🏆 استلمي الكأس ←</button>`);
+ openModal(`<h2>${t}</h2><p>نقاطك: <b>${S.score}</b> — خرج منك: <b>${S.lost}</b></p><button class="big" style="margin-top:12px" onclick="closeModal();showCup()">🏆 النتيجة ←</button>`);
 }
 function confirmExit(){stopTimer();openModal(`<h2>الخروج من اللعبة؟</h2><div class="grid2" style="margin-top:10px"><button onclick="closeModal();S.over=true;go('home')">نعم</button><button class="sec" onclick="closeModal();if(S.lv>=3&&!S.busy)startTimer()">متابعة اللعب</button></div>`)}
 function setMsg(t,c){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+c}
@@ -1047,7 +1049,9 @@ setInterval(function(){
 /* --- نهاية الجولة: الكأس --- */
 function showCup(){
  const t={win:'🏆 كش مات! أسقطتِ ملك المنافس',lose:'سقط الملك… لكن معلوماتك ربحت',draw:'🤝 تعادل',done:'🎉 أنهيتِ جمل المستوى',slips:'💔 ثلاثة أخطاء تُنهي المستوى الرابع! راجعي البطاقات وحاولي من جديد.',time:'⏰ انتهت الثلاثون دقيقة'}[S.endKind]||'🎉 أحسنتِ';
- document.getElementById('cupTitle').textContent=t;
+ /* الكأس ونقاطه لمن أنهت المستوى، أو أجابت عن نصف الجمل على الأقل */
+ const won=S.endKind==='win'||S.endKind==='done'||S.endKind==='draw'||(S.endKind!=='slips'&&S.ok*2>=S.clues.length);
+ document.getElementById('cupTitle').textContent=t;document.getElementById('cupImg').parentNode.classList.toggle('nocup',!won);
  let material=0;B.forEach(p=>{if(p&&p.c==='w'&&p.t!=='K')material++});
  document.getElementById('cupText').innerHTML=`<p>${S.exam?'📝 امتحان الصف — '+esc(MODE.name)+'<br>':''}المستوى ${S.lv} · النقاط: <b>${S.score}</b><br>جمل صحيحة: <b>${S.ok}</b> من ${S.clues.length} · قطعك الباقية: <b>${material}</b> من 15</p>`;
  let rk='';
@@ -1058,7 +1062,7 @@ function showCup(){
  document.getElementById('cupLive').innerHTML=lv;
  try{if(window.GMReport){
   GMReport.add((S.exam?'امتحان الصف':'اللعبة')+' — المستوى '+S.lv,S.ok,S.clues.length);
-  GMReport.score(S.score);GMReport.trophy();}}catch(e){}
+  GMReport.score(S.score);if(won)GMReport.trophy();}}catch(e){}
  go('cup');
 }
 /* --- المارد والجوائز الأربع --- */
