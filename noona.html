@@ -1889,7 +1889,10 @@ function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
 
+/* طلعت من غرفة الصف ورجعت تلعب لحالها: ما عاد نكتب فوق نتيجتها بالغرفة */
+function leaveRoom(){ if(!online.on||online.role!=='student')return; if(unsubRoom){unsubRoom();unsubRoom=null} online.on=false; const lb=document.getElementById('liveBoard'); if(lb)lb.innerHTML=''; }
 function pickMode(m){
+  leaveRoom();
   mode=m;
   const n = m==='solo'?1:m==='duo'?2:4;
   let h='';
@@ -1925,10 +1928,12 @@ function openLearn(){
   setBG(stage);
   show('s-learn');
 }
+/* الدور بيكمّل من المرحلة السابقة، عشان كل لاعب ياخد نفس عدد الأسئلة */
+function firstTurn(){let n=0;for(let i=0;i<stage;i++)n+=STAGES[i].qs.length;return n%players.length}
 function startStage(){
   qi=0;
-  players.forEach(p=>{p.hearts=3;p.out=false});
-  turn=0; renderQ();
+  players.forEach(p=>{p.hearts=3;p.out=false;p.s0=p.score});
+  turn=firstTurn(); renderQ();
 }
 
 /* ===== شريط اللاعبين ===== */
@@ -2097,7 +2102,7 @@ function endStage(){
     : (last ? 'المفاتيح الثلاثة معك… بوّابة كوكب الحروف جاهزة! 🌌'
             : `أحسنتم! الآن إلى <b>${STAGES[stage+1].name}</b>`);
   const btn=document.getElementById('seBtn');
-  if(dead){ btn.textContent='أعد المرحلة 🔄'; btn.onclick=()=>{players.forEach(p=>{p.hearts=3});qi=0;turn=0;renderQ()} }
+  if(dead){ btn.textContent='أعد المرحلة 🔄'; btn.onclick=()=>{/* إعادة المرحلة بترجّع نقاطها كمان، وإلا بتتجمّع مرتين */players.forEach(p=>{p.hearts=3;p.score=p.s0||0});qi=0;turn=firstTurn();renderQ()} }
   else if(last){ btn.textContent='استلم كأسك 🏆'; btn.onclick=openCup }
   else { btn.textContent='المرحلة التالية ▶'; btn.onclick=()=>{stage++;openLearn()} }
   show('s-stage-end');

@@ -1846,6 +1846,7 @@ let answered=false, timeLeft=Q_SECONDS, timerInterval=null;
 let soundOn=true, paused=false;
 let gameSeconds=GAME_MINUTES*60, clockInterval=null, clockRunning=false;
 let answeredTotal=0, correctTotal=0;
+let levelBest=[0,0,0], levelStars=[0,0,0];   // نتيجة هاي الجولة لكل مرحلة
 
 /* ---------- الحفظ ---------- */
 const SAVE_KEY='pv_sally_progress';
@@ -1865,7 +1866,7 @@ function loadProgress(){
 function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(progress));}catch(e){}}
 function resetProgress(){
   progress={unlocked:1,stars:[0,0,0],best:0,giftIdx:-1};
-  saveProgress(); totalScore=0; answeredTotal=0; correctTotal=0;
+  saveProgress(); totalScore=0; answeredTotal=0; correctTotal=0; levelBest=[0,0,0]; levelStars=[0,0,0];
   restartTime(); renderHome();
 }
 
@@ -2277,7 +2278,10 @@ function endLevel(won){
   clearInterval(timerInterval);
   if(!won){ showScreen('gameOver'); return; }
   const stars = mistakes===0?3:(mistakes<=2?2:1);
-  totalScore+=score;
+  /* كل مرحلة بتنحسب مرة وحدة بأحسن نتيجة: قبل كانت إعادة المرحلة الأولى تجمّع نقاط بلا نهاية */
+  levelBest[currentLevel]=Math.max(levelBest[currentLevel],score);
+  levelStars[currentLevel]=Math.max(levelStars[currentLevel],stars);
+  totalScore=levelBest.reduce((a,b)=>a+b,0);
   progress.stars[currentLevel]=Math.max(progress.stars[currentLevel]||0,stars);
   if(currentLevel+1>progress.unlocked-1) progress.unlocked=Math.min(LEVELS.length,currentLevel+2);
   if(totalScore>progress.best) progress.best=totalScore;
@@ -2484,7 +2488,10 @@ function revealGift(i){
 /* ============================================================
    أنماط اللعب: فردي / جماعي / نتائج المعلّمة
    ============================================================ */
-let gameMode='solo', playerName='', roomCode='';
+let gameMode='solo', playerName='', roomCode='', roomPrev=0;
+/* نفس الغرفة حتى لو انكتب الكود بأرقام عربية أو فراغات أو حروف صغيرة */
+function cleanRoom(r){ return r.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,'').toUpperCase(); }
+function escH(x){ return String(x==null?'':x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); }
 
 function pickMode(m){
   gameMode = m;
@@ -2507,11 +2514,14 @@ function pickMode(m){
 
 function doJoin(){
   const n=document.getElementById('pName').value.trim();
-  const r=document.getElementById('pRoom').value.trim();
+  const r=cleanRoom(document.getElementById('pRoom').value);
   const msg=document.getElementById('joinMsg');
   if(n.length<2){ msg.textContent='✍️ اكتب اسمك أولًا'; return; }
   if(r.length<1){ msg.textContent='✍️ اكتب كود الغرفة'; return; }
   playerName=n; roomCode=r;
+  /* الغرفة بتبدأ من صفر، وبدون ما تنزل نتيجة سابقة أعلى لنفس الاسم */
+  totalScore=0; answeredTotal=0; correctTotal=0; levelBest=[0,0,0]; levelStars=[0,0,0]; roomPrev=0; restartTime();
+  if(window.PV && window.PV.ready) window.PV.list(r).then(rows=>{ const o=rows.find(x=>x.name===n); if(o&&roomCode===r) roomPrev=o.score||0; }).catch(()=>{});
   const pill=document.getElementById('roomPill');
   pill.style.display=''; pill.textContent='👤 '+n+' • '+r;
   document.getElementById('boardBtn').style.display   = (gameMode==='class')   ? '' : 'none';
@@ -2523,12 +2533,13 @@ function doJoin(){
 function saveScore(){
   if(gameMode==='solo' || !playerName || !roomCode) return;
   if(!(window.PV && window.PV.ready)) return;
-  const stars=progress.stars.reduce((a,b)=>a+b,0);
+  if(totalScore<roomPrev) return;
+  const stars=levelStars.reduce((a,b)=>a+b,0);
   window.PV.save({
     room: roomCode, name: playerName, mode: gameMode,
     score: totalScore, stars: stars,
     correct: correctTotal, answered: answeredTotal,
-    levels: progress.unlocked-1
+    levels: levelStars.filter(x=>x>0).length
   }).catch(()=>{});
 }
 
@@ -2538,7 +2549,7 @@ function loadBoard(forTeacher){
   const wrap=document.getElementById(forTeacher?'teacherWrap':'boardWrap');
   const roomEl=document.getElementById(forTeacher?'teacherRoom':'boardRoom');
   roomEl.textContent='الغرفة: '+(roomCode||'—');
-  wrap.innerHTML='<div class="note">⏳ جاري التحميل…</div>';
+  if(!wrap.querySelector('table')) wrap.innerHTML='<div class="note">⏳ جاري التحميل…</div>';
   if(!(window.PV && window.PV.ready)){ wrap.innerHTML='<div class="note">⚠️ ما في اتصال بالإنترنت</div>'; return; }
   window.PV.list(roomCode).then(rows=>{
     if(!rows.length){ wrap.innerHTML='<div class="note">ما في نتائج بعد — أول ما يخلّص أحد مرحلة بتظهر هون.</div>'; return; }
@@ -2546,12 +2557,17 @@ function loadBoard(forTeacher){
     rows.forEach((r,i)=>{
       const me=(r.name===playerName)?' class="me"':'';
       const rank=(i===0)?'<span class="rank1">🥇</span>':(i===1?'🥈':(i===2?'🥉':(i+1)));
-      h+=`<tr${me}><td>${rank}</td><td>${r.name||''}</td><td>${r.score||0}</td><td>${'⭐'.repeat(r.stars||0)||'—'}</td><td>${r.correct||0}/${r.answered||0}</td></tr>`;
+      h+=`<tr${me}><td>${rank}</td><td>${escH(r.name)}</td><td>${r.score||0}</td><td>${'⭐'.repeat(r.stars||0)||'—'}</td><td>${r.correct||0}/${r.answered||0}</td></tr>`;
     });
     h+='</table>';
     wrap.innerHTML=h;
   }).catch(()=>{ wrap.innerHTML='<div class="note">⚠️ ما قدرت أجيب النتائج</div>'; });
 }
+
+/* اللوحة بتتحدّث لحالها كل ٦ ثواني وهي مفتوحة */
+setInterval(()=>{ if(!roomCode||document.hidden) return;
+  if(currentScreen==='board') loadBoard();
+  else if(currentScreen==='teacher' && document.getElementById('teacherPanel').style.display!=='none') loadBoard(true); },6000);
 
 /* شاشة المعلّمة */
 function checkTeacher(){

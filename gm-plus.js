@@ -26,10 +26,10 @@
       how: ['ابحثي في البيت عن آثار المهندس يوسف، وحلّي لغز كل مكان.', 'كل إجابة صحيحة تضيف دليلًا إلى حقيبة الأدلة 🎒.', 'إن احتجتِ مساعدة فاضغطي «💡 دليل إضافي».', 'في النهاية يواجهك مارد الغرفة بأسئلة سريعة.'] },
     'lock': { modes: 1, pages: 1, how: ['تابعي القصة مع المحقّق، واقرئي كل دليل جيدًا.', 'ادرسي الجدول قبل أن ينتهي وقته؛ ستحتاجين معلوماته.', 'رتّبي مراحل المسار لتفتحي القفل ذا الخانات الثلاث.', 'في النهاية اختاري السارق، ولكِ محاولتان فقط.'] },
     'castle': { timer: 1, music: 'maya_music.mp3', how: ['ادرسي قواعد التصغير أولًا، ويمكنك الرجوع إليها من زر «📖 القواعد».', 'كل واحد من أبناء الملك محبوس في غرفة، ولكل غرفة قاعدة.', 'رتّبي الحروف لتكوّني التصغير الصحيح، ثم اضغطي «✅ تحقّق».', 'لكِ ثلاث محاولات في كل كلمة.'] },
-    'samplex': { room: "gm.room||gm.mode==='shared'", story: { v: 'samplex-intro-v.mp4', h: 'samplex-intro-h.mp4' }, timer: 1, err: 1, errReset: '#screen-end', how: ['اقرئي المشهد وتأمّلي الدليل، ثم اختاري تفسيره.', 'كل إجابة صحيحة تكشف جزءًا من المقياس المطموس.', 'المستوى الثاني من القصة يُفتح بعد إغلاق ملف المستوى الأول.', 'لكِ ثلاث فرص للخطأ، ثم يعود التحقيق من بدايته.'] },
+    'samplex': { room: "gm.room", party: "gm.mode==='shared'", story: { v: 'samplex-intro-v.mp4', h: 'samplex-intro-h.mp4' }, timer: 1, err: 1, errReset: '#screen-end', how: ['اقرئي المشهد وتأمّلي الدليل، ثم اختاري تفسيره.', 'كل إجابة صحيحة تكشف جزءًا من المقياس المطموس.', 'المستوى الثاني من القصة يُفتح بعد إغلاق ملف المستوى الأول.', 'لكِ ثلاث فرص للخطأ، ثم يعود التحقيق من بدايته.'] },
     'ifclauses': { timer: 1, cup: 'كأس أكاديمية إلمورا', how: ['ساعدي رَيّان في إنقاذ أصدقائه: كل مشهد جملة شرطية ناقصة.', 'اختاري الكلمة التي تُكمل الجملة، وانتبهي لنوع الشرط (0 أو 1 أو 2).', 'زر 📖 يعرض القاعدة في أي وقت.', 'لكِ ثلاث أرواح، وكل خطأ ينقص روحًا.'] },
-    'khaleej_alabtal': { story: { v: 'khaleej-intro-v.mp4', h: 'khaleej-intro-h.mp4' }, err: 1, errReset: '#scLevelDone', how: ['اختاري المهمة، واقرئي قصة المرحلة مع القائد راكسون.', 'احسبي ناتج الضرب، ثم اضغطي الإجابة الصحيحة.', 'كل إجابة صحيحة بعشر نقاط.', 'لكِ ثلاث فرص للخطأ في كل مهمة.'] },
-    'noona': { room: "online.on&&online.role==='student'", init: "hook('judge',function(a){return a?1:-1})", noauto: 1, how: ['اضغطي على البطاقات أولًا لتسمعي الحرف والكلمة.', 'انظري إلى الصورة، ثم اختاري الحرف أو الكلمة الصحيحة.', 'في المرحلة الثالثة رتّبي الحروف لتبني الكلمة.', 'لكِ ثلاثة قلوب ❤️ في كل مرحلة، ولكل مرحلة مفتاح 🔑.'] },
+    'khaleej_alabtal': { party: "state.mode==='duel'||state.mode==='team'", story: { v: 'khaleej-intro-v.mp4', h: 'khaleej-intro-h.mp4' }, err: 1, errReset: '#scLevelDone', how: ['اختاري المهمة، واقرئي قصة المرحلة مع القائد راكسون.', 'احسبي ناتج الضرب، ثم اضغطي الإجابة الصحيحة.', 'كل إجابة صحيحة بعشر نقاط.', 'لكِ ثلاث فرص للخطأ في كل مهمة.'] },
+    'noona': { room: "online.on&&online.role==='student'", party: "mode!=='solo'", init: "hook('judge',function(a){return a?1:-1})", noauto: 1, how: ['اضغطي على البطاقات أولًا لتسمعي الحرف والكلمة.', 'انظري إلى الصورة، ثم اختاري الحرف أو الكلمة الصحيحة.', 'في المرحلة الثالثة رتّبي الحروف لتبني الكلمة.', 'لكِ ثلاثة قلوب ❤️ في كل مرحلة، ولكل مرحلة مفتاح 🔑.'] },
     'noran': { how: ['راجعي صفحة المعلومات قبل البدء، فأسئلة القسم الثاني فيها أفخاخ.', 'أجيبي عن خمسة عشر سؤالًا في كل بوابة لتحصلي على مفتاحها.', 'لكل سؤال عشرون ثانية، ولكل فريق ثلاثة قلوب.', 'اسألي نفسك دائمًا: ما الفعل الذي قام به المدير فعلًا؟'] },
     'sirr-alkhait': { how: ['في المشغل رسائل غامضة وقطع باترون وقياسات ناقصة، وعليكِ حلّها.', 'كل تحدٍّ بشكل مختلف: اضغطي أو رتّبي أو صِلي حسب المطلوب.', 'لكل سؤال عشرون ثانية.', 'في النهاية افتحي الصندوق الأسود وواجهي المارد.'] },
     'silent-machine': { room: "S.room", music: 'arch-bgm.m4a', genie: 1, how: ['في كل ترس قصة عن مدرسة من مدارس الإدارة، فاقرئيها أولًا.', 'أجيبي عن الأسئلة لتعود الآلة إلى الحركة.', 'المتدرّبة لها تلميحات ومحاولتان، والمديرة التنفيذية محاولة واحدة ووقت محدّد.'] },
@@ -80,6 +80,8 @@
     if (C.room) try { return !!(0, eval)(C.room); } catch (e) {}
     return false;
   }
+  /* مجموعة على جهاز واحد (C.party): البوابات بتطلع عادي، بس غلط وحدة ما بينهي اللعبة على الكل */
+  function party() { if (C.party) try { return !!(0, eval)(C.party); } catch (e) {} return live(); }
   function hold(on) { try { if (window.GMControls && GMControls.hold) GMControls.hold(on); } catch (e) {} }
 
   /* ============ الشكل ============ */
@@ -186,8 +188,8 @@
     /* ساعة اللعبة نفسها بتنقل لهالشريط، لأنها كانت تغطّي العنوان والأزرار فوق */
     var pc = !C.timer && !C.unity && document.getElementById('pvkClock');
     if (pc && /\d/.test(pc.textContent)) { h += '<span class="' + (pc.classList.contains('pvk-low') ? 'low' : '') + '">⏱ ' + AR(pc.textContent.replace(/[^\d:]/g, '')) + '</span>'; }
-    if (C.err && !live()) h += '<span>' + '❤️'.repeat(Math.max(0, S.hearts)) + '🖤'.repeat(3 - Math.max(0, S.hearts)) + '</span>';
-    if (S.lv && !live()) h += '<span>🔑 ' + AR(S.ch) + '</span>';
+    if (C.err && !party()) h += '<span>' + '❤️'.repeat(Math.max(0, S.hearts)) + '🖤'.repeat(3 - Math.max(0, S.hearts)) + '</span>';
+    if (S.lv && !party()) h += '<span>🔑 ' + AR(S.ch) + '</span>';
     if (S.pl.length) h += '<span class="tn">دور ' + esc(S.pl[S.turn].n) + '</span><span>' + AR(S.pl[0].p) + ' : ' + AR(S.pl[1].p) + '</span>';
     if (bar.__h !== h) { bar.__h = h; bar.innerHTML = h; bar.__t = Date.now(); }
     /* يونيتي: الشريط بيبيّن ٦ ثواني بس لما يتغيّر إشي، عشان ما يغطّي عنوان اللعبة */
@@ -219,7 +221,7 @@
   function wrong() {
     S.no++;
     if (S.pl.length && !C.unity) S.turn = 1 - S.turn;
-    if (C.err && !live()) { S.hearts--; if (S.hearts <= 0) nST(function () { over('💔 انتهت الفرص الثلاث', 'راجعي الشرح، ثم ابدئي من جديد. كل محاولة تقرّبك أكثر.'); }, 1200); }
+    if (C.err && !party()) { S.hearts--; if (S.hearts <= 0) nST(function () { over('💔 انتهت الفرص الثلاث', 'راجعي الشرح، ثم ابدئي من جديد. كل محاولة تقرّبك أكثر.'); }, 1200); }
     paint();
   }
   function watch() {
@@ -265,13 +267,13 @@
     S.gate = true;
     var q = x.q, L = LV[S.lv], d = x.ltr ? ' dir="ltr" style="text-align:left"' : '', left = L.qt, iv = 0;
     var who = S.pl.length ? '<p>الدور على: <b style="color:#ffd76a">' + esc(S.pl[S.turn].n) + '</b></p>' : '';
-    show('<h2>' + L.ic + ' بوابة التحدّي</h2>' + who + '<p>' + (S.lv ? 'الفرص الباقية: ' + AR(S.ch) : '') + (left ? ' · ⏱ <b id="gpT">' + AR(left) + '</b> ثانية' : '') + '</p><div class="q"' + d + '>' + esc(q[0]) + '</div>' +
+    show('<h2>' + L.ic + ' بوابة التحدّي</h2>' + who + '<p>' + (S.lv && !party() ? 'الفرص الباقية: ' + AR(S.ch) : '') + (left ? ' · ⏱ <b id="gpT">' + AR(left) + '</b> ثانية' : '') + '</p><div class="q"' + d + '>' + esc(q[0]) + '</div>' +
       shuf(q.slice(1, 5)).map(function (o) { return '<button class="op"' + d + '>' + esc(o) + '</button>'; }).join('') + '<div id="gpF"></div>');
     function end(ok, btn) {
       clearInterval(iv); S.gAll++;
       all('.op').forEach(function (b) { b.disabled = true; if (b.textContent === q[1]) b.classList.add('gY'); }); if (!ok && btn) btn.classList.add('gX');
       try { GMReport[ok ? 'correct' : 'wrong'](); } catch (e) {}
-      if (ok) { S.gOk++; if (S.pl.length) S.pl[S.turn].p += 20; } else if (S.lv) S.ch--;
+      if (ok) { S.gOk++; if (S.pl.length) S.pl[S.turn].p += 20; } else if (S.lv && !party()) S.ch--;
       if (S.pl.length) S.turn = 1 - S.turn;
       var dead = S.lv && S.ch <= 0;
       $('#gpF').innerHTML = '<p>' + (ok ? '✅ أحسنتِ! فُتحت البوابة.' : btn ? '❌ ليست صحيحة.' : '⏰ انتهى الوقت.') + '</p>' + (q[5] ? '<p' + d + '>💡 ' + esc(q[5]) + '</p>' : '') + '<button class="go" id="gpN">' + (dead ? 'متابعة' : !ok && S.lv === 3 ? 'سؤال آخر لفتح البوابة ←' : 'أكملي اللعب ←') + '</button>';

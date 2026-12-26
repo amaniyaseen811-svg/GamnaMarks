@@ -3323,6 +3323,8 @@ function mpStartListening() {
   
   const ref = db.collection(MP_COLLECTION).doc(state.mp.roomCode);
   state.mp.unsubscribe = ref.onSnapshot(function(snap) {
+    /* المباراة خلصت وصاحبة الغرفة طلعت: نترك النتيجة ظاهرة للباقي */
+    if (!snap.exists && screens.result.classList.contains('active')) return;
     if (!snap.exists) {
       showCelebration2('error', 2500, 'الغرفة أُغلقت', 'الخصم خرج من الغرفة');
       setTimeout(function(){ showScreen('mpMenu'); }, 2500);
@@ -3728,7 +3730,8 @@ function mpShowResult(data) {
   // Update the /11 to show opponent's score
   const scoreCard = document.querySelector('.result-score');
   if (scoreCard) {
-    scoreCard.innerHTML = myScore + '<small> - ' + oppScore + '</small>';
+    /* نحافظ على خانة النتيجة نفسها: كانت تنمحي، وبعدها أي نمط ثاني بنفس الجلسة يعلّق عند النتيجة */
+    scoreCard.innerHTML = '<span id="resultScore">' + myScore + '</span><small> - ' + oppScore + '</small>';
   }
   
   showScreen('result');
@@ -3739,6 +3742,7 @@ function mpShowResult(data) {
 }
 
 async function mpLeaveRoom() {
+  const unit = document.querySelector('.result-score small'); if (unit) unit.textContent = '/11';
   if (state.mp.unsubscribe) { try { state.mp.unsubscribe(); } catch(e){} state.mp.unsubscribe = null; }
   const db = state.mp.db;
   const code = state.mp.roomCode;
@@ -3887,6 +3891,8 @@ function crStartListening() {
   
   const ref = db.collection(CR_COLLECTION).doc(state.cr.roomCode);
   state.cr.unsubscribe = ref.onSnapshot(function(snap) {
+    /* المباراة خلصت وصاحبة الغرفة طلعت: نترك النتيجة ظاهرة للباقي */
+    if (!snap.exists && screens.result.classList.contains('active')) return;
     if (!snap.exists) {
       showCelebration2('error', 2500, 'الغرفة أُغلقت', 'المعلمة أنهت الجلسة');
       setTimeout(function(){ showScreen('crMenu'); }, 2500);
@@ -4002,7 +4008,16 @@ async function crToggleReady() {
   }
 }
 
+/* وقت لكل سؤال بنمط الصف: قبل كان السؤال يعلّق إذا طالبة طلعت أو ما جاوبت */
+const CLASS_Q_MS = 30000;
+function crTimer() {
+  startQuestionTimer(state.cr.isTeacher, function() {
+    const d = state.cr.roomData;
+    if (d && d.currentQuestion && !d.currentQuestion.resolved) crResolveQuestion(d, true);
+  }, CLASS_Q_MS);
+}
 function crEnterGame() {
+  setTimeout(crTimer, 100);
   state.questionIndex = state.cr.roomData.currentQuestionIndex || 0;
   state.score = 0;
   state.locked = false;
@@ -4053,6 +4068,7 @@ function crRenderGameState(data) {
     catch(e) { console.error('[CR] transition error:', e); state.questionIndex = data.currentQuestionIndex; }
     state.cr.answered = false;
     state.locked = false;
+    crTimer();
   }
   
   // Reset if new question started
@@ -4073,7 +4089,7 @@ function crRenderGameState(data) {
   }
   
   // React to resolution
-  if (data.currentQuestion && data.currentQuestion.resolved && !state.cr._resolvedQ) {
+  if (data.currentQuestion && data.currentQuestion.resolved && state.cr._resolvedQ !== data.currentQuestionIndex) {
     state.cr._resolvedQ = data.currentQuestionIndex;
     state.locked = true;
     
@@ -4137,7 +4153,7 @@ function crRenderLeaderboard(data) {
   lb.classList.add('show');
 }
 
-async function crResolveQuestion(data) {
+async function crResolveQuestion(data, force) {
   if (!state.cr.isTeacher) return;
   const cq = data.currentQuestion;
   if (!cq || cq.resolved) return;
@@ -4146,7 +4162,7 @@ async function crResolveQuestion(data) {
   const answerIds = Object.keys(answers);
   const totalStudents = Object.keys(data.students || {}).length;
   
-  if (answerIds.length === 0) return;
+  if (answerIds.length === 0 && !force) return;
   
   // Find first correct answer
   let winnerId = null;
@@ -4159,8 +4175,9 @@ async function crResolveQuestion(data) {
   }
   
   // Resolve if: someone answered correctly, OR all students answered
-  const shouldResolve = (winnerId !== null) || (answerIds.length >= totalStudents);
+  const shouldResolve = (winnerId !== null) || (answerIds.length >= totalStudents) || force;
   if (!shouldResolve) return;
+  stopQuestionTimer();
   
   const db = state.mp.db;
   const ref = db.collection(CR_COLLECTION).doc(state.cr.roomCode);
@@ -4194,18 +4211,20 @@ async function crAdvanceQuestion(data) {
 }
 
 function crShowResult(data) {
+  stopQuestionTimer();
   const students = data.students || {};
   const ids = Object.keys(students).sort(function(a,b){ return (students[b].score||0) - (students[a].score||0); });
   const me = students[state.cr.myId];
   
-  let medal, rank, msg;
+  let medal = '🏁', rank = 'انتهت المباراة!', msg = '';
   if (state.cr.isTeacher) {
     // Teacher sees full ranking
     const winner = ids.length > 0 ? students[ids[0]] : null;
     medal = '🏫'; rank = 'انتهت المباراة!';
-    msg = winner ? ('🏆 الفائزة: ' + winner.name + ' بـ ' + winner.score + ' نقطة') : 'لم يلعب أحد';
+    const firsts = ids.filter(function(k){ return winner && students[k].score === winner.score; }).map(function(k){ return students[k].name; });
+    msg = !winner ? 'لم يلعب أحد' : firsts.length > 1 ? ('🤝 تعادل: ' + firsts.join(' و ') + ' بـ ' + winner.score + ' نقطة') : ('🏆 الفائزة: ' + winner.name + ' بـ ' + winner.score + ' نقطة');
   } else if (me) {
-    const myRank = ids.indexOf(state.cr.myId) + 1;
+    const myRank = ids.filter(function(k){ return (students[k].score || 0) > (me.score || 0); }).length + 1; /* المتعادلات بنفس المركز */
     if (myRank === 1) { medal = '🥇'; rank = 'الأولى! 🎉'; msg = 'نقاطك: ' + me.score + ' من ' + QUESTIONS.length; }
     else if (myRank === 2) { medal = '🥈'; rank = 'المركز الثاني'; msg = 'نقاطك: ' + me.score; }
     else if (myRank === 3) { medal = '🥉'; rank = 'المركز الثالث'; msg = 'نقاطك: ' + me.score; }
@@ -4373,6 +4392,8 @@ function tmStartListening() {
   
   const ref = db.collection(TM_COLLECTION).doc(state.tm.roomCode);
   state.tm.unsubscribe = ref.onSnapshot(function(snap) {
+    /* المباراة خلصت وصاحبة الغرفة طلعت: نترك النتيجة ظاهرة للباقي */
+    if (!snap.exists && screens.result.classList.contains('active')) return;
     if (!snap.exists) {
       showCelebration2('error', 2500, 'الغرفة أُغلقت', 'المعلمة أنهت الجلسة');
       setTimeout(function(){ showScreen('tmMenu'); }, 2500);
@@ -5189,12 +5210,13 @@ function stopQuestionTimer() {
 function sfxTick()     { tone(1200, 0.05, 'sine', 0.10); }
 function sfxTimeUp()   { tone(300, 0.35, 'sawtooth', 0.16); }
 
-function startQuestionTimer(isAuthority, onExpire) {
+function startQuestionTimer(isAuthority, onExpire, ms) {
+  const LIMIT = ms || RACE_GRACE_MS;
   stopQuestionTimer();
   const el  = $('raceTimer');
   const arc = $('raceTimerArc');
   const num = $('raceTimerNum');
-  const endsAt = Date.now() + RACE_GRACE_MS;
+  const endsAt = Date.now() + LIMIT;
   let fired = false;
   let lastSec = -1;
   if (el) { el.style.display = 'block'; el.classList.remove('urgent', 'warn'); }
@@ -5202,7 +5224,7 @@ function startQuestionTimer(isAuthority, onExpire) {
   function tick() {
     const left = Math.max(0, endsAt - Date.now());
     const secs = Math.ceil(left / 1000);
-    const frac = left / RACE_GRACE_MS;
+    const frac = left / LIMIT;
 
     if (arc) arc.style.strokeDashoffset = (RT_CIRC * (1 - frac)).toFixed(2);
     if (num) num.textContent = secs;
@@ -5312,9 +5334,17 @@ function tmShowResult(data) {
   const winnerTeam = teams[winnerTid];
   const myStudent = (data.students || {})[state.tm.myId];
   const iAmWinner = myStudent && myStudent.teamId === winnerTid;
+  const top = winnerTeam ? (winnerTeam.score || 0) : 0;
+  const tied = teamIds.filter(function(t){ return (teams[t].score || 0) === top; });
   
   let medal, rank, msg;
-  if (state.tm.isTeacher) {
+  if (tied.length > 1) {
+    medal = '🤝'; rank = 'تعادل!';
+    msg = tied.map(function(t){ return teams[t].name; }).join(' و ') + ' — ' + top + ' هدف لكل فريق';
+  } else if (!state.tm.isTeacher && (!myStudent || !teams[myStudent.teamId])) {
+    medal = '🏆'; rank = 'انتهت المباراة!';
+    msg = 'الفائز: ' + (winnerTeam ? winnerTeam.name : '—');
+  } else if (state.tm.isTeacher) {
     medal = '🏆'; rank = 'انتهت المباراة!';
     msg = 'الفائز: ' + (winnerTeam ? winnerTeam.name : '—') + ' بـ ' + (winnerTeam ? winnerTeam.score : 0) + ' هدف';
   } else if (iAmWinner) {

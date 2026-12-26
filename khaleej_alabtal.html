@@ -1911,7 +1911,7 @@ function confirmSetup(){
   const ins=[...document.querySelectorAll('.name-in')];
   const defs=['المجموعة الأولى','المجموعة الثانية','المجموعة الثالثة','المجموعة الرابعة','المجموعة الخامسة','المجموعة السادسة'];
   state.players=ins.map((el,i)=>({
-    name:(el.value.trim()||(ins.length===1?'لاعبة':defs[i])),color:PCOL[i],score:0,correct:0
+    name:(el.value.trim()||(ins.length===1?'لاعبة':state.mode==='duel'?['اللاعبة الأولى','اللاعبة الثانية'][i]:defs[i])),color:PCOL[i],score:0,correct:0
   }));
   renderLevels();
 }
@@ -1963,6 +1963,9 @@ function closeTableOverlay(){
 /* ================= اللعب ================= */
 function startLevel(idx){
   state.level=idx; state.qs=buildQuestions(idx); state.i=0; state.score=0; state.turn=0;
+  /* كل لاعبة أو مجموعة بتاخد نفس عدد الأسئلة */
+  if(isMulti()){const n=state.players.length;state.qs=state.qs.slice(0,state.qs.length-state.qs.length%n);}
+  state.wait=false;
   state.answered=new Array(state.qs.length).fill(null);
   state.timeLeft=TOTAL_SECONDS; state.paused=false;
   state.players.forEach(p=>{p.score=0;p.correct=0;});
@@ -2077,7 +2080,7 @@ function renderQ(){
 }
 function answer(v,btn){
   const q=state.qs[state.i], ok=(v===q.ans);
-  state.answered[state.i]=v;
+  state.answered[state.i]=v; state.wait=true;
   document.querySelectorAll('.ans').forEach(b=>b.disabled=true);
 
   if(state.mode==='exam'){
@@ -2096,12 +2099,14 @@ function answer(v,btn){
   setTimeout(nextOrEnd, ok?900:1500);
 }
 function nextOrEnd(){
+  state.wait=false;
   if(isMulti()) state.turn=(state.turn+1)%state.players.length;
   if(state.i<state.qs.length-1){ state.i++; renderQ(); }
   else finishRound();
 }
-function skipQ(){ nextOrEnd(); }
-function prevQ(){ if(state.i>0){ state.i--; renderQ(); } }
+/* الضغط على «التالي» مباشرة بعد الإجابة كان ينطّ سؤال ويلخبط الأدوار */
+function skipQ(){ if(state.wait)return; nextOrEnd(); }
+function prevQ(){ if(state.wait)return; if(state.i>0){ state.i--; if(isMulti())state.turn=(state.turn+state.players.length-1)%state.players.length; renderQ(); } }
 
 /* ================= النهايات ================= */
 function finishRound(){
